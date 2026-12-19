@@ -1,0 +1,31 @@
+# Verification by milestone
+
+Use synthetic inputs in CI. Label permitted live checks separately and record commands, failures and skips.
+
+- Bootstrap. Check required docs, local links, template values, ignore exceptions and tool availability.
+- A. Lint, types, unit tests, clean migration replay and mock worker to dashboard. Deny anonymous and cross-owner row, object and download access. Inspect client bundle and logs for secrets.
+- B. Freeze UTC time at 168 hours and either side. Test date-only ambiguity, updated-only, reposts, closure, multiple origins and distinct locations. Include internships, junior and senior roles, Nigeria, compatible global, US-only and unknown remote. Exercise malformed HTML, blocked redirects, private IPs, pagination, 429, timeouts and partial failure versus zero.
+- C. Verify exact, partial, unknown and absent categories, stable ranking, mandatory gaps and lab versus commercial years. Reject injected instructions and invalid schemas.
+- D. Block invented skills, numbers, dates, titles, credentials, context changes and unapproved wording. Compare extracted DOCX/PDF text, special characters, long page breaks and visual layout. Reject failed renders and unauthorized downloads.
+- E/F. Verify all eligible records remain visible, stable sorting, run locks, retries, missed runs, budget limits, digest privacy and export idempotency. Check container build, backup recovery, rollback and actual hosted run separately.
+- Forms and outreach. Use synthetic forms. Check no submission or sending path. Test same-name collisions, stale/former staff, unrelated and assigned recruiters, unavailable email, evidence, injection, duplicate contacts, owner isolation, manual confirmation, replies and opt-outs.
+
+## Acceptance examples
+
+Use owner A, unrelated user B and anonymous requests. Freeze evaluation at 12 December 2026 08:00 UTC. Each row describes an expected result, not a completed test.
+
+| Phase | Input or action | Expected observation |
+| --- | --- | --- |
+| A | Replay one synthetic import and fetch its row and object as each identity | One labeled job for A. B and anonymous requests denied even with the UUID |
+| B | Compatible job published 5 December at 08:00 UTC, then advance one second | Active at exactly 168 hours, then excluded. A fresh update cannot restore it |
+| B | Only 5 December supplied without a time | Needs Verification because the interval straddles the cutoff |
+| B | Lagos onsite junior, worldwide senior explicitly accepting Nigeria, UK-only remote, ambiguous EMEA and internship | First two eligible, UK-only and internship excluded, EMEA queued with evidence |
+| B | Two feeds share a requisition, a separate location has another ID, a third feed times out | Two jobs with provenance, partial run and no false closure |
+| C | Replay the [rubric example](SCORING.md) with missing candidate skills versus absent employer preferences | Scores 75 and 88 respectively. Show reduced confidence for omitted category |
+| D | Eleven eligible jobs scoring 75 and one scoring 74 with enough budget | At most ten automatic packets, remainder available. Replays respect the same daily cap |
+| D | Change one metric after approval or fail PDF rendering | No ready packet. Preserve original and prior approved versions |
+| E | Discover at 23:30 UTC, repeat after midnight UTC | Same Lagos discovery day, one new job. Later days retain fresh jobs only in Active among the two views |
+| E | Interrupt after persistence, restart twice, then simulate uncertain digest delivery | No duplicate records, charges or blind resend. Show unresolved delivery |
+| F | Move the scheduled trigger from Actions to Azure | Only one active scheduler. Record actual execution and alert on overdue run |
+| 8 | Unclear permission or a form control that may submit | Manual packet only. No automated interaction |
+| 9 | Same contact across two boards declines after a manually confirmed message | One contact-job pair, no reminder or further outreach. Digest contains counts only |

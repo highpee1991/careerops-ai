@@ -1,0 +1,32 @@
+﻿## Suggested data model
+UUIDs, timestamps stored UTC, unique constraints, indexes, foreign keys, versioned records, retention policy and idempotency keys.
+- profiles, profile_versions, career_facts, approved_bullet_variants, evidence_sources
+- sources, employer_boards, source_runs, search_runs
+- jobs (canonical), job_sources (multiple origins), job_versions, eligibility_decisions
+- job_requirements, job_matches (profile version + job version + rubric version), match_evidence
+- application_packages, generated_documents (private paths/hashes/versions), application_events
+- preferences, confirmed_screening_answers, notification_runs
+- professional_contacts, contact_sources, job_contact_matches, outreach_drafts, outreach_events, contact_suppressions, followup_tasks (owner-scoped, with normalized company/contact IDs for dedupe)
+Contact records: business name/title, current company, professional profile URL if permitted, explicitly published work email or public recruiting URL if available, evidence URL, observed date, verification state, relationship-to-job reason, relevance score, confidence, contact status and suppression. Never store hidden/private contact information. Outreach events: vacancy/contact/channel, draft version, factual evidence IDs, created/sent/response timestamps (sent only after manual confirmation), status, next reminder and opt-out. Prevent repeat outreach to the same person about the same position and duplicate contacts across listings.
+
+Every private row/file must have an owner identifier. Require authenticated configured owner; disable public signup or enforce server-side owner allowlist. RLS for data plus private object policies. Server-only worker credentials scoped to configured owner and necessary operations; never expose privileged keys to frontend. Short-lived signed downloads only after authorization or authenticated download. Test cross-user row/object access.
+
+Jobs: title, company, location/country, work mode, employment type, level, salary/currency/period only if explicitly published, posted_at with precision and source evidence, last_updated_at, first_seen_at, last_seen_at, source IDs/URLs, canonical/apply URL, sanitized description, requirements, open/closed status, date confidence, eligibility reason/quote, fit score/breakdown/confidence, matched/missing skills, provenance and trust flags. Null means unknown. Never invent data.
+
+Adapted from [the build guide](../CareerOps_AI_Codex_Build_Guide.md). These are requirements. See [progress](PROGRESS.md) for implementation status.
+
+## Identity and replay rules
+
+Include owner_id in private uniqueness constraints and enforce owner-consistent references. Authorize rows and object paths independently.
+
+| Record | Identity and update rule |
+| --- | --- |
+| Daily run and stage | Owner, logical date and run purpose identify the run. Track attempts separately. Key stage output by run, stage, subject and input version |
+| Source observation | Provider, board and stable listing ID identify an origin. Preserve canonical URL, first and last seen, original date precision and supporting quote |
+| Canonical job | Stable UUID across origins. Version material changes. Preserve original age and application history through reposts |
+| Eligibility and match | Store evaluation time, reasons and rule version. Reuse matches only for the same profile, job and rubric versions |
+| Packet | Bind job, profile, approved content and template versions. Store hashes for both formats. Never overwrite the master |
+| Contact and outreach | Resolve verified identity within employer, then link to canonical job. Keep draft versions and manual events. Check suppression before each suggestion or reminder |
+| Notification | One logical digest per run and owner channel. Persist delivery status and provider reference separately from attempts |
+
+Use null for unknown values. Track retention preferences, deletion of private artifacts and minimal suppression state. Never merge people on name alone.
