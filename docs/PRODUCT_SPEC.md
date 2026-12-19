@@ -50,3 +50,7 @@ Today uses the first discovery date in Africa/Lagos and shows the decision along
 ### Review and privacy
 
 Follow [security controls](SECURITY.md) throughout. Require owner confirmation of contact identity and current employment. Show only verified published business channels and mark missing ones unavailable. Support deletion, suppress declined contacts and deduplicate reminders across sources. Keep contact relevance independent of candidate fit. See the [delivery plan](ROADMAP.md) and [acceptance scenarios](TEST_PLAN.md).
+
+## D.1 expanded discovery
+
+The owner can inspect excluded, uncertain and eligible jobs separately, manage research candidates, pause approved providers, rank search phrases and save permitted job descriptions. Eligible results sort by match score then keyword coverage, publication and ID. Unscored leads remain visible. A role query is never a claim of experience. Include explicit Africa-wide remote coverage with restriction checks. Review [observations and limitations](DISCOVERY_RESEARCH.md) before Phase E.

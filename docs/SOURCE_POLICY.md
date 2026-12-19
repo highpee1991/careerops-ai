@@ -60,3 +60,11 @@ Greenhouse, Lever and Ashby use reviewed boards in config/sources.json. Paystack
 ### Nigeria alert plan
 
 Keep Jobberman, MyJobMag, local employers, LinkedIn and Indeed manual until source-specific permission is confirmed. Start with permitted listing fields entered by the owner. Before any mailbox integration, document retention rights, obtain explicit owner authorization and limit reads to the approved label. Extract listing IDs, original timestamps, location evidence and public URLs only. Discard tracking links, attachments, sender identifiers and private message text. Never treat receipt date as publication. Validate and deduplicate through the same pipeline. No mailbox connector is active.
+
+## D.1 additions
+
+See [provider research](DISCOVERY_RESEARCH.md) for access status and data limitations. Keep Remote OK name and followable job links, never use its logo. One API page per 12 hours, feed date only. Grafana Labs and Andela joined the reviewed board list. Workable remains disabled. Unknown rights mean no scanning. A public employer candidate is only a lead. New board approvals require official career-page evidence and provider review in source configuration plus a corresponding reviewed registry entry. TeamApt is an alias of Moniepoint. No mailbox read or automated webpage capture is authorized.
+
+## Second board pilot
+
+Jumia and Cloudflare use only the existing [Greenhouse Job Board API](https://developers.greenhouse.io/job-board.html) public GET with content, one page per board, six-hour minimum interval and no paid services. Keep public listing URLs, employer names and source attribution in private storage. Use first_published only. [Evidence and pilot results](DISCOVERY_RESEARCH.md) describe verification. Neither board grants an assumption of Nigeria eligibility. The registration command accepts a reviewed configuration key, never a caller-supplied destination.

@@ -24,6 +24,14 @@
       "CI/CD"
     ]
   },
+  "remoteok": {
+    "docs": "https://remoteok.com/api",
+    "reviewed": "2026-12-19",
+    "credit": "Remote OK",
+    "date": "feed date only, original unverified",
+    "cooldown_hours": 12,
+    "pages": 1
+  },
   "jobicy": {
     "docs": "https://jobicy.com/jobs-rss-feed",
     "reviewed": "2026-12-19",
@@ -56,6 +64,30 @@
     "cooldown_hours": 6,
     "pages": 1,
     "boards": [
+      {
+        "slug": "cloudflare",
+        "company": "Cloudflare",
+        "domain": "www.cloudflare.com",
+        "proof": "https://www.cloudflare.com/careers/jobs/",
+        "reviewed": "2026-12-19",
+        "approved": true
+      },
+      {
+        "slug": "jumia",
+        "company": "Jumia",
+        "domain": "group.jumia.com",
+        "proof": "https://group.jumia.com/careers?location=nigeria",
+        "reviewed": "2026-12-19",
+        "approved": true
+      },
+      {
+        "slug": "grafanalabs",
+        "company": "Grafana Labs",
+        "domain": "grafana.com",
+        "proof": "https://grafana.com/about/careers/open-positions/",
+        "reviewed": "2026-12-19",
+        "approved": true
+      },
       {
         "slug": "moniepoint",
         "company": "Moniepoint",
@@ -108,6 +140,24 @@
       }
     ]
   },
+  "workable": {
+    "docs": "https://workable.readme.io/reference/jobs-1",
+    "reviewed": "2026-12-19",
+    "credit": "Workable",
+    "date": "published_on, original status unverified",
+    "cooldown_hours": 12,
+    "pages": 1,
+    "boards": [
+      {
+        "slug": "kuda",
+        "company": "Kuda",
+        "domain": "kuda.com",
+        "proof": "https://www.kuda.com/careers/",
+        "reviewed": "2026-12-19",
+        "approved": false
+      }
+    ]
+  },
   "ashby": {
     "docs": "https://developers.ashbyhq.com/docs/public-job-posting-api",
     "reviewed": "2026-12-19",
@@ -116,6 +166,14 @@
     "cooldown_hours": 6,
     "pages": 1,
     "boards": [
+      {
+        "slug": "andela",
+        "company": "Andela",
+        "domain": "andela.com",
+        "proof": "https://www.andela.com/for-talent",
+        "reviewed": "2026-12-19",
+        "approved": true
+      },
       {
         "slug": "M-KOPA",
         "company": "M-KOPA",

@@ -41,13 +41,38 @@ type Health = {
 	detail: string;
 };
 const labels: Record<string, string> = {
+	remoteok: "Remote OK",
 	wwr: "We Work Remotely",
 	himalayas: "Himalayas",
 	jobicy: "Jobicy",
 	remotive: "Remotive",
 	manual: "Manual import",
 };
+const fields = [
+	"providers",
+	"employer",
+	"title",
+	"category",
+	"location",
+	"mode",
+	"experience",
+	"application",
+];
+const decisions = [
+	"Eligible",
+	"Expired",
+	"Verify date",
+	"Verify restrictions",
+	"Verify location",
+	"Internship",
+	"Incompatible location",
+	"Closed",
+	"Outside scope",
+];
 const views: Record<string, string> = {
+	...Object.fromEntries(
+		decisions.map((d) => [d, `decision=eq.${encodeURIComponent(d)}`]),
+	),
 	"All leads": "or=(decision.eq.Eligible,decision.like.Verify*)",
 	"70%+ keywords": "coverage=gte.70",
 	Active: "decision=eq.Eligible",
@@ -80,7 +105,7 @@ export default async function Discovery({
 	params,
 }: {
 	token: string;
-	params: { view?: string; page?: string };
+	params: Record<string, string | undefined>;
 }) {
 	const view =
 		params.view && Object.hasOwn(views, params.view)
@@ -90,8 +115,23 @@ export default async function Discovery({
 		10000,
 		Math.max(1, Number.parseInt(params.page || "1", 10) || 1),
 	);
+	const filters = new URLSearchParams();
+	const keep = new URLSearchParams();
+	for (const f of [...fields, "score", "since"]) {
+		const v = params[f];
+		if (typeof v !== "string" || !v || v.length > 100) continue;
+		if (f === "score") {
+			if (!/^([0-9]{1,2}|100)$/.test(v)) continue;
+			filters.set("score", `gte.${v}`);
+		} else if (f === "since") {
+			if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v)))
+				continue;
+			filters.set("earliest", `gte.${v}T00:00:00+01:00`);
+		} else filters.set(f, `ilike.*${v.replace(/[^a-zA-Z0-9 .+-]/g, "")}*`);
+		keep.set(f, v);
+	}
 	const href = (key: string, num = 1) =>
-		`/?view=${encodeURIComponent(key)}&page=${num}`;
+		`/?view=${encodeURIComponent(key)}&page=${num}&${keep}`;
 	let rows: Row[],
 		health: Health[],
 		counts: {
@@ -104,7 +144,7 @@ export default async function Discovery({
 	try {
 		const [jobs, runs, stats] = await Promise.all([
 			api(
-				`/rest/v1/job_search?${views[view]}&order=coverage.desc.nullslast,score.desc.nullslast,latest.desc.nullslast,id&limit=11&offset=${(page - 1) * 10}`,
+				`/rest/v1/discovery_filters?${views[view]}&${filters}&order=score.desc.nullslast,coverage.desc.nullslast,latest.desc.nullslast,id&limit=11&offset=${(page - 1) * 10}`,
 				token,
 			),
 			api("/rest/v1/source_health?order=source", token),
@@ -125,6 +165,7 @@ export default async function Discovery({
 		<div className="discovery">
 			<div className="flex flex-wrap justify-between items-center">
 				<h1>Job discovery</h1>
+				<a href="/discovery">Watchlist, imports &amp; scan history</a>
 				<a href="/profile">Career profile &amp; scoring →</a>
 			</div>
 			<p>Nigeria & worldwide remote · All times in Lagos</p>
@@ -143,6 +184,39 @@ export default async function Discovery({
 					success.
 				</p>
 				<Compare />
+				<details>
+					<summary>Filter results</summary>
+					<form>
+						<input type="hidden" name="view" value={view} />
+						<div className="grid gap-3 sm:grid-cols-2">
+							{[...fields, "score", "since"].map((f) => (
+								<label key={f}>
+									{f === "providers"
+										? "Source"
+										: f === "score"
+											? "Minimum score"
+											: f === "since"
+												? "Published since (Lagos)"
+												: f === "mode"
+													? "Work mode"
+													: f[0].toUpperCase() + f.slice(1)}
+									<input
+										name={f}
+										defaultValue={keep.get(f) ?? ""}
+										type={
+											f === "since" ? "date" : f === "score" ? "number" : "text"
+										}
+										maxLength={100}
+									/>
+								</label>
+							))}
+						</div>
+						<button className="mt-3 mr-4" type="submit">
+							Apply filters
+						</button>
+						<a href="/">Clear</a>
+					</form>
+				</details>
 			</article>
 			<details>
 				<summary>Source status · {health.length} feeds and boards</summary>
@@ -174,15 +248,17 @@ export default async function Discovery({
 				</div>
 			</details>
 			<nav className="flex flex-wrap gap-2 my-6">
-				{Object.keys(views).map((key) => (
-					<a
-						key={key}
-						aria-current={view === key ? "page" : undefined}
-						href={href(key)}
-					>
-						{key}
-					</a>
-				))}
+				{Object.keys(views)
+					.filter((k) => !decisions.includes(k) || view === k)
+					.map((key) => (
+						<a
+							key={key}
+							aria-current={view === key ? "page" : undefined}
+							href={href(key)}
+						>
+							{key}
+						</a>
+					))}
 			</nav>
 			{!rows.length && (
 				<p>

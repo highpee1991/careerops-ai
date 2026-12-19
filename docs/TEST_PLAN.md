@@ -56,3 +56,13 @@ The automated suite covers altered titles, dates, employers, certifications, met
 ## Phase D layout verification follow-up
 
 Run npm.cmd run check:layout after renderer changes and inspect all generated page images. Windows LibreOffice 26.8.3.1 and the native PDF renderer both produced one page for the short sample and two for the long sample. All six pages passed automated checks and visual review. Native Word rendering remains untested.
+
+## D.1 checks
+
+Run npm.cmd test, npm.cmd run lint, npm.cmd run typecheck, npm.cmd run build, node scripts/web-smoke.mjs and npm.cmd run integration. Run locked worker checks as above. The extension test mocks only the action and tabs APIs. Gmail tests use synthetic base64url text envelopes, no accounts. The SQL test covers duplicate replay, historical conflict, the exact time boundary and isolation.
+
+For a fresh D.1 test stack, use the Phase C instructions with private/phase-d1-check and project careerops-phase-d1-check on ports 55321 and 55322. Only one test stack may occupy these ports. Set $env:CAREEROPS_DISCOVERY_TEST='1' before npm.cmd run test:profile in that shell. Run Get-Content supabase/tests/discovery.sql -Raw | docker exec -i supabase_db_careerops-phase-d1-check psql -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null. The transactional SQL test rolls back. The profile suite retires its previous synthetic postings and uses a distinct batch identity. Repeat tests consume the ten-packet daily limit. Preserve it and use a fresh isolated stack or wait for the next day. No production fixture reset.
+
+## Board registration and office evidence
+
+Exercise new employer insertion, untouched seed update, repeated registration, paused targets, conflicting edits, disabled targets and a concurrent change. Test ambiguous hybrid locations, foreign office lists, Nigeria alternatives and nonengineering cloud mentions. Verify failed scans have unknown outcome counts while successful empty scans report zero. Rerun the profile suite after dashboard changes.

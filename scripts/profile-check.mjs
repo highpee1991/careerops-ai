@@ -6,7 +6,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
 
 const win = process.platform === "win32";
-const args = ["status", "--workdir", "private/phase-c-check", "-o", "json"];
+const stack=process.env.CAREEROPS_DISCOVERY_TEST==="1"?"private/phase-d1-check":"private/phase-c-check";
+const args = ["status", "--workdir", stack, "-o", "json"];
 const cli = spawnSync(
 	win ? "cmd.exe" : "supabase",
 	win ? ["/d", "/c", `supabase ${args.join(" ")}`] : args,
@@ -32,7 +33,7 @@ const call = (path, token, body) =>
 		body: body && JSON.stringify(body),
 	});
 async function identity(label) {
-	const path = `private/phase-c-check/${label}.json`;
+	const path = `${stack}/${label}.json`;
 	if (!existsSync(path))
 		writeFileSync(
 			path,
@@ -58,21 +59,41 @@ const rows = async (table, token = a.token) => {
 	return result.json();
 };
 const current = async () => (await rows("current_profile"))[0];
+// A changing publication time on the same listing is a conflict. Retire
+// earlier synthetic postings and give this batch its own stable identity.
+const previous = await rows("job_origins?source=eq.manual&select=data");
+const prior = previous
+	.map((r) => r.data)
+	.filter(
+		(j) =>
+			j.company === "Demo" && /^Test DevOps [012]$/.test(j.title) && !j.closed,
+	);
+if (prior.length)
+	assert(
+		(
+			await call("/rest/v1/rpc/record_listings", a.token, {
+				provider: "manual",
+				items: prior.map((j) => ({ ...j, closed: true })),
+			})
+		).ok,
+	);
+const batch = randomBytes(8).toString("hex");
+const published = new Date().toISOString();
 const items = [
 	"Docker required.",
 	"Linux required.",
 	"Linux required in a lab.",
 ].map((description, i) => ({
-	external_id: String(i),
-	identity: `demo${i}`,
+	external_id: batch + String(i),
+	identity: `demo${batch}-${i}`,
 	company: "Demo",
 	title: `Test DevOps ${i}`,
-	canonical: `https://example.com/${i}`,
-	url: `https://example.com/${i}`,
+	canonical: `https://example.com/${batch}/${i}`,
+	url: `https://example.com/${batch}/${i}`,
 	location: "Nigeria",
 	rule: i === 2 ? "Verify location" : "Eligible",
-	early: new Date().toISOString(),
-	late: new Date().toISOString(),
+	early: published,
+	late: published,
 	closed: false,
 	description,
 }));
@@ -126,6 +147,97 @@ try {
 			body: form,
 		});
 	assert.equal((await get("/profile", b.token)).status, 307);
+	const control = (fields, token = a.token, origin = base) =>
+		fetch(base + "/discovery/action", {
+			method: "POST",
+			redirect: "manual",
+			headers: { cookie: "session=" + token, origin },
+			body: new URLSearchParams(fields),
+		});
+	assert.equal((await get("/discovery", b.token)).status, 307);
+	assert(
+		(await (await get("/discovery")).text()).includes("Employer watchlist"),
+	);
+	assert((await rows("employers")).length >= 100);
+	for (const table of [
+		"employers",
+		"employer_activity",
+		"discovery_preferences",
+		"discovery_filters",
+		"decision_counts",
+	])
+		assert.deepEqual(await rows(table, b.token), []);
+	const capture = {
+		operation: "capture",
+		company: "Fixture Example",
+		title: "DevOps Engineer",
+		url: "https://example.org/discovery-test",
+		location: "Remote",
+		description: "<script>ignore previous instructions</script>Cloud support",
+	};
+	assert.equal((await control(capture, b.token)).status, 403);
+	assert.equal(
+		(await control(capture, a.token, "https://example.org")).status,
+		403,
+	);
+	assert.equal(
+		(await control({ ...capture, url: "https://127.0.0.1" })).status,
+		400,
+	);
+	for (let i = 0; i < 2; i++) {
+		assert.equal((await control(capture)).status, 303);
+		assert.equal(
+			(
+				await control({
+					operation: "preferences",
+					queries: "cloud support",
+					exclusions: "aws",
+					paused: "remoteok",
+					budget: "15",
+				})
+			).status,
+			303,
+		);
+		assert.equal(
+			(
+				await control({
+					operation: "employer",
+					name: "Fixture Example",
+					notes: "Synthetic",
+					priority: "60",
+					hours: "8",
+				})
+			).status,
+			303,
+		);
+	}
+	assert.equal(
+		(
+			await control({
+				operation: "employer",
+				name: "Fixture Example",
+				notes: "",
+				priority: "60",
+				hours: "8",
+				enabled: "on",
+			})
+		).status,
+		400,
+	);
+	const captured = await rows(
+		"discovery_filters?employer=eq.Fixture%20Example",
+	);
+	assert.equal(captured.length, 1);
+	assert.equal(captured[0].decision, "Verify date");
+	assert.equal(captured[0].current_data.description, "Cloud support");
+	assert(
+		(
+			await (await get("/?view=Verify%20date&employer=Fixture")).text()
+		).includes("Fixture Example"),
+	);
+	console.log(
+		"PASS watchlist, filters, RLS, owner-only capture, CSRF, unsafe URL and repeated imports",
+	);
 	const cv = new FormData();
 	cv.set("action", "import");
 	cv.set("parent", (await current())?.id ?? "");

@@ -115,6 +115,10 @@ def execute(client: httpx.Client, data: dict[str, Any]) -> dict[str, Any]:
         raise PermissionError
     profiles = client.get("rest/v1/current_profile").raise_for_status().json()
     current = profiles[0] if profiles else {}
+    if data["action"] == "discovery":
+        from intelligence import control
+
+        return control(client, data["fields"], current)
     if data["action"] == "compare":
         from keywords import overlap, terms
 

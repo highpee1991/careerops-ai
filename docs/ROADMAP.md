@@ -89,3 +89,7 @@ Implemented the CV usability correction locally. Next discovery work covers part
 ## Discovery quality pilot
 
 Use Greenhouse first_published where supplied. Measure additional boards by unique eligible jobs and verified fit per week. Trial adjacent cloud support, Linux administration and deployment roles with explicit relevant stack evidence. Check Nigerian employer career sites first. Preserve current eligibility gates and evaluate aggregator provenance before enabling new feeds.
+
+## D.1 acceptance gate before E
+
+[Research and measurements](DISCOVERY_RESEARCH.md) cover the December pilot. Registry, new board trials, taxonomy, owner capture, mock email, controls and analytics are implemented locally. Validate the corrected Remote OK adapter live after cooldown, resolve partial providers and establish a multi-run trend. Confirm permitted mail formats and live authorization separately. Hold Phase E for owner review. Scheduling activation is still pending.

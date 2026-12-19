@@ -45,3 +45,11 @@ Use distinct local vocabulary overlap for discovery, including unconfirmed uploa
 ## Discovery audit
 
 Adopt the employer watchlist approach from [Jhunt](https://github.com/ShayanHussainSB/jhunt) and evaluate provenance and employer-link deduplication from [AIHawk](https://github.com/feder-cr/Jobs_Applier_AI_Agent/blob/main/docs/data-sources.md). Treat [JobMatchAI](https://github.com/wadekarg/JobMatchAI) and [Job Tracker](https://github.com/YasminElsaddik/Job-tracker-extension-) as user-assisted capture references. No third-party data import, automatic applications or mailbox integration. Greenhouse first_published is distinct from updated_at.
+
+## 19 December 2026 / D.1
+
+Use reviewed provider configuration as the network allowlist, with owner-managed SQL state for priority, frequency and activation. Restrict generated search text to public phrases. Keep date uncertainty when historical intervals disagree. A new observation cannot rejuvenate an older vacancy. Use an extension launcher without page permissions while extraction rights remain unverified. Keep Gmail offline and defer dataset ingestion. No active schedule was found, so expose the daily command without installing a scheduler. No automatic applications or messages.
+
+## 19 December 2026 / Board registration
+
+Adding reviewed boards should not require a migration per employer. Use explicit local registration after review in the checked-in allowlist. Preserve existing pauses and reject edits that conflict with proof or identity. Restrict office exclusions to labelled, complete lists of recognized foreign locations in nonremote roles. Leave vague, mixed or open-ended evidence in review. Preserve original run metrics when correcting current decisions.

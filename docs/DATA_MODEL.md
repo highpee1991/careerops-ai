@@ -46,3 +46,13 @@ application_events stores append-only manual statuses, timestamps, notes and sub
 ## 19 December 2026 · CV comparison and discovery
 
 Owner-scoped keyword_comparisons bind term sets and optional percentages to profile, vacancy and revision. Security-invoker job_search and search_counts expose current comparisons for eligible and verification rows. Source profiles store paragraph styles and contact links with facts. Historical packet content retains its own ordered blocks.
+
+## D.1 additive migrations
+
+20261219000900 adds employers, discovery_preferences, run metrics, completion times, historical publication conflict review, decision_counts and run_quality. The seed covers existing and new owners. Employer keys normalize case and punctuation. Provider plus slug is unique per owner. Unknown geography, teams, industry and hiring evidence remain null until researched. Source and slug identify board integration. The employer_activity view from 20261219001000 derives scan history and unique counts. discovery_filters exposes employer, mode, title, category, experience, provider list and latest manual application state. Migration 20261219001100 records the Andela review and Kuda candidate link and provides last-seven measured provider_trends. Views use security invoker. Legacy metrics remain null.
+
+A final decision is exclusive. Run diagnostics can overlap. New means canonical first_seen_at during the scan. Known is the remainder of observed canonical IDs. Duplicate observations within a run and irrelevant titles are separate. Strong means score at least 70 at scan time. The keyword coverage threshold on the dashboard is independent. Precision is represented by the stored UTC interval. Conflicting observations require review unless already excluded or stale. Content history is retained.
+
+## D.1 second pilot
+
+20261219001200 associates the untouched Jumia seed with the reviewed Greenhouse board. Cloudflare is registered through the authenticated CLI. 20261219001300 updates cached Cloudflare rules with explicit office or scope evidence, preserving observation timestamps and appending seven changed versions locally. Three older reclassifications remain expired under SQL precedence. Source history remains a snapshot at scan time.

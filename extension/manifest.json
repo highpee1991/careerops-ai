@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Save to CareerOps",
+  "version": "1.0.0",
+  "description": "Open the private manual review form. Does not read the current page.",
+  "action": {
+    "default_title": "Save to CareerOps"
+  },
+  "background": {
+    "service_worker": "save.js"
+  }
+}

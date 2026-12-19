@@ -106,6 +106,11 @@ class Listing(BaseModel):
     posted: str | int | None = None
     updated: str | None = None
     expires: str | int | None = None
+    feed_date: str | None = None
+    captured_at: str | None = None
+    alert_source: str | None = None
+    message_hash: str | None = None
+    received_at: str | None = None
     closed: bool = False
     restrictions: str = ""
 
@@ -135,11 +140,25 @@ ROLE = re.compile(
 )
 
 
+# Restrict exclusion to complete, explicitly labelled foreign office lists.
+# City mentions in company boilerplate or open-ended lists are not evidence.
+FOREIGN_OFFICE = r"(?:austin, (?:tx|texas)|san francisco, (?:ca|california)|germany|sweden|amsterdam|lisbon|london|paris|dublin|singapore|new york|bengaluru)"
+FOREIGN_OFFICE_LIST = re.compile(
+    rf"\bavailable locations?\s*[:-]\s*{FOREIGN_OFFICE}(?:,\s*{FOREIGN_OFFICE}){{0,15}}"
+    r"(?=\s+(?:about the role|job title|role summary|what you.ll do)\b|$)",
+    re.IGNORECASE,
+)
+
+
 def gate(j: Listing) -> str:
     title = j.title.lower()
     overlap = (
         re.search(
             r"\b(?:engineering|engineer|operations|administrator|technical support|sysadmin|architect|developer)\b",
+            title,
+        )
+        and re.search(
+            r"\b(support|linux|systems?|deployment|automation|operations|developer (?:platform|experience|productivity)|reliability|production)\b",
             title,
         )
         and len(
@@ -153,7 +172,8 @@ def gate(j: Listing) -> str:
         >= 3
     )
     if (not ROLE.search(title) and not overlap) or re.search(
-        r"\b(sales|recruiter|marketing|account executive|civil)\b", title
+        r"\b(customer service|administrative assistant|accounting|alliances|partnerships manager|sales|recruiter|marketing|account executive|civil)\b",
+        title,
     ):
         return "Outside scope"
     if re.search(r"\b(interns?|internships?)\b", title + " " + j.employment.lower()):
@@ -165,6 +185,16 @@ def gate(j: Listing) -> str:
     ):
         return "Outside scope"
     loc = j.location.lower()
+    if (
+        loc in {"hybrid", "in-office", "on-site", "onsite"}
+        and FOREIGN_OFFICE_LIST.search(j.description)
+        and not re.search(
+            r"\b(?:nigeria|lagos|abuja|worldwide|africa-wide)\b",
+            j.description,
+            re.IGNORECASE,
+        )
+    ):
+        return "Incompatible location"
     body = loc + " " + title + " " + j.description.lower()
     if re.search(
         r"\b(?:americas|amer|latam|apac|asia|mexico|china|london|nairobi|san francisco|serbia|brazil|taiwan|japan|poland|argentina|spain|italy|south america|north america)\b",
@@ -197,15 +227,35 @@ def gate(j: Listing) -> str:
         body,
     ):
         return "Verify restrictions"
+    if re.search(
+        r"\b(?:must (?:have|hold)|require[sd]?) (?:a |an )?(?:us|uk|eu|canadian|american) (?:passport|work permit|citizenship|clearance)",
+        body,
+    ):
+        return "Incompatible location"
     if j.restrictions or re.search(
         r"work authori[sz]|visa|sponsor(ship)?\b|residency|citizen|time ?zones?|utc[ +\-]|eligible to work|right to work|must be located|must reside|must be based|only (?:open|available)|work permit|remote\s*[-:]\s*(?:usa?\b|uk\b|canada|europe)|eligible hiring locations|based in|us zone|country restrictions|applicants from|located in",
         body,
     ):
         return "Verify restrictions"
+    if re.search(
+        r"\b(?:south africa|ghana|kenya|egypt|morocco|germany|france|brazil|india|australia|uk|canada|eu|us|usa|united states|europe)[ -]+(?:residents? |applicants? )?only\b|\b(?:nigeria (?:excluded|ineligible)|not (?:open|available) (?:to|in) nigeria)\b",
+        body,
+    ):
+        return "Incompatible location"
+    if re.search(
+        r"\b(?:restricted to|candidates (?:in|from)|must (?:live|reside|work)|only (?:hiring|considering|accepting)|limited to|eligible countries|country list)\b",
+        body,
+    ):
+        return "Verify restrictions"
     if nigeria:
         return "Eligible"
+    if re.search(
+        r"\b(?:hybrid|on[ -]?site|in.office|select countries|restricted to|only in|excluding|except|not available in)\b",
+        body,
+    ):
+        return "Verify restrictions"
     if (j.remote or "remote" in loc) and re.fullmatch(
-        r"(?:remote[ ,:()\-]*)?(worldwide|anywhere in the world|anywhere|global|worldwide remote)\)?",
+        r"(?:remote[ ,:()\-]*)?(africa|africa-wide|africa remote|worldwide|anywhere in the world|anywhere|global|worldwide remote)\)?",
         loc,
     ):
         return "Eligible"

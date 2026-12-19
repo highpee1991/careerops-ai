@@ -2,12 +2,16 @@ import argparse
 import json
 import os
 import re
+import socket
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
 from feeds import POLICY, ROOT, Result, collect
-from listings import Listing, canonical, dates, gate
+from intelligence import candidate_rows, identity, queries
+from listings import Listing, canonical, dates, gate, link
 from pydantic import TypeAdapter, ValidationError
 from status import refresh
 
@@ -28,11 +32,34 @@ def observation(j: Listing) -> dict[str, Any]:
     )
 
 
+def missing_listings(
+    result: Result, previous: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """Only a complete, nonempty employer snapshot can signal disappearance."""
+    if result.status != "success" or not result.observed_ids:
+        return []
+    return [
+        {
+            **row["data"],
+            "rule": "Verify restrictions",
+            "provider_status": "missing from board",
+        }
+        for row in previous
+        if row["external_id"] not in result.observed_ids
+        and row["data"].get("rule") == "Eligible"
+        and not row["data"].get("closed")
+    ]
+
+
 def store(
     client: httpx.Client,
     source: str,
     board: dict[str, str],
     manual: list[Listing] | None = None,
+    searches: list[str] | None = None,
+    budget: list[int] | None = None,
+    employers: set[str] | None = None,
+    frequency: int = 0,
 ) -> bool:
     name = source + (":" + board["slug"] if board else "")
     last = (
@@ -40,6 +67,11 @@ def store(
         .raise_for_status()
         .json()
     )
+    if frequency and last:
+        previous = datetime.fromisoformat(last[0]["started_at"])
+        if previous + timedelta(hours=frequency) > datetime.now(UTC):
+            print(name, "deferred by employer frequency")
+            return str(last[0]["outcome"]) in {"success", "partial"}
     if (
         last
         and last[0]["retry_at"]
@@ -64,7 +96,12 @@ def store(
     saved = 0
     try:
         result = (
-            collect(source, board)
+            collect(
+                source,
+                board,
+                searches=searches,
+                page_limit=budget[0] if budget else 100,
+            )
             if manual is None
             else Result(items=manual, seen=len(manual), pages=1)
         )
@@ -79,6 +116,73 @@ def store(
             saved = len(result.items)
     except (httpx.HTTPError, ValueError) as error:
         result.problem = "Storage: " + type(error).__name__
+    if budget:
+        budget[0] -= max(result.pages, 1)
+    metrics: dict[str, Any] = {
+        "duplicates": result.duplicates,
+        "irrelevant": result.irrelevant,
+        "valid": result.seen - result.invalid,
+    }
+    if not saved and result.status == "success":
+        metrics.update(
+            {
+                "new": 0,
+                "known": 0,
+                "unique": 0,
+                "fresh": 0,
+                "strong": 0,
+                "decisions": {},
+            }
+        )
+    if saved and employers is not None:
+        try:
+            quality = (
+                client.post("rpc/run_quality", json={"run_id": run["id"]})
+                .raise_for_status()
+                .json()
+            )
+            metrics.update(quality)
+            metrics["duplicates"] += saved - quality["unique"]
+            candidates = candidate_rows(result.items, employers)
+            if candidates:
+                client.post(
+                    "employers",
+                    headers={"Prefer": "resolution=ignore-duplicates"},
+                    json=candidates,
+                ).raise_for_status()
+        except (httpx.HTTPError, KeyError, ValueError, TypeError):
+            result.problem = (
+                result.problem + " Registry or analytics incomplete"
+            ).strip()
+    if result.invalid_fields:
+        result.problem = (
+            result.problem
+            + " Invalid: "
+            + json.dumps(result.invalid_fields, sort_keys=True)
+        ).strip()
+    if board and result.observed_ids and result.status == "success":
+        try:
+            previous = (
+                client.get(
+                    "job_origins",
+                    params={
+                        "source": "eq." + name,
+                        "data->>rule": "eq.Eligible",
+                        "select": "external_id,data",
+                        "limit": 100,
+                    },
+                )
+                .raise_for_status()
+                .json()
+            )
+            missing = missing_listings(result, previous)
+            if missing:
+                client.post(
+                    "rpc/record_listings", json={"provider": name, "items": missing}
+                ).raise_for_status()
+            metrics["missing_review"] = len(missing)
+        except (httpx.HTTPError, ValueError, KeyError, TypeError):
+            result.problem = "Board reconciliation incomplete"
     delay = re.search(r"429 wait (\d+)", result.problem)
     if delay:
         retry = max(
@@ -90,6 +194,8 @@ def store(
         params={"id": "eq." + run["id"]},
         json={
             "outcome": outcome,
+            "metrics": metrics,
+            "finished_at": datetime.now(UTC).isoformat(),
             "scanned": result.seen,
             "retained": saved,
             "pages": result.pages,
@@ -115,6 +221,79 @@ def store(
     return outcome != "failed"
 
 
+def register_board(client: httpx.Client, target: str) -> str:
+    """Register one explicitly reviewed target, never overwrite edits or resume a pause."""
+    source, _, slug = target.partition(":")
+    if source not in {"greenhouse", "lever", "ashby"} or not re.fullmatch(
+        "[a-zA-Z0-9_-]+", slug
+    ):
+        raise ValueError("Unknown target")
+    matches = [
+        b
+        for b in POLICY[source]["boards"]
+        if b.get("slug") == slug and b.get("approved") is True
+    ]
+    if len(matches) != 1:
+        raise ValueError("Board not approved")
+    board = matches[0]
+    if not all(board.get(k) for k in ("proof", "domain", "company", "reviewed")):
+        raise ValueError("Incomplete review")
+    proof = link(board["proof"])
+    site = link("https://" + board["domain"])
+    reviewed = datetime.strptime(board["reviewed"], "%Y-%m-%d").replace(tzinfo=UTC)
+    key = identity(board["company"])
+    if not key or reviewed > datetime.now(UTC):
+        raise ValueError("Invalid review")
+    params = {"identity_key": "eq." + key}
+    rows = client.get("employers", params=params).raise_for_status().json()
+    values = {
+        "provider": source,
+        "slug": slug,
+        "verified_at": reviewed.isoformat(),
+        "enabled": True,
+        "evidence": proof,
+        "website": site,
+        "careers": proof,
+    }
+    if not rows:
+        client.post(
+            "employers", json={**values, "name": board["company"]}
+        ).raise_for_status()
+        return "registered"
+    row = rows[0]
+    if (row["provider"], row["slug"]) == (source, slug) and row["verified_at"]:
+        return "already enabled" if row["enabled"] else "already registered, paused"
+    empty = (
+        "provider",
+        "slug",
+        "verified_at",
+        "careers",
+        "website",
+        "evidence",
+        "notes",
+    )
+    if (
+        row["name"] != board["company"]
+        or row["enabled"]
+        or any(row[k] is not None for k in empty)
+    ):
+        raise ValueError("Existing employer needs review")
+    result = client.patch(
+        "employers",
+        params={
+            **params,
+            **{k: "is.null" for k in empty},
+            "enabled": "eq.false",
+            "name": "eq." + board["company"],
+        },
+        headers={"Prefer": "return=representation"},
+        json=values,
+    ).raise_for_status()
+    if len(result.json()) != 1:
+        raise ValueError("Employer changed during review")
+    return "registered"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     args = parser.add_mutually_exclusive_group(required=True)
@@ -122,8 +301,20 @@ def main() -> None:
     args.add_argument(
         "--manual", action="store_true", help="Import permitted private/listings.json"
     )
+    args.add_argument("--register", metavar="provider:slug")
     args.add_argument("--status", action="store_true")
+    parser.add_argument("--source", help="Approved provider or provider:slug")
+    parser.add_argument("--daily", action="store_true", help="Run after 09:00 Lagos")
+    parser.add_argument("--concurrency", type=int, choices=(1, 2, 3), default=1)
     options = parser.parse_args()
+    if options.daily and datetime.now(UTC).hour < 8:
+        return
+    guard = socket.socket()
+    try:
+        guard.bind(("127.0.0.1", 32819))
+        guard.listen(1)
+    except OSError:
+        parser.error("Another discovery run is active or local lock port unavailable")
     manual = None
     if options.manual:
         path = ROOT / "private/listings.json"
@@ -147,25 +338,126 @@ def main() -> None:
             != os.environ["OWNER_ID"]
         ):
             raise PermissionError
+        if options.register:
+            try:
+                print(options.register, register_board(client, options.register))
+            except (ValueError, httpx.HTTPError, KeyError):
+                parser.error(
+                    "Registration refused. Check approval, duplicate targets and existing employer edits."
+                )
+            return
         if options.status:
             refresh(client)
             return
         if manual is not None:
             success = store(client, "manual", {}, manual)
         else:
-            outcomes = []
+            prefs = (
+                client.get("discovery_preferences").raise_for_status().json() or [{}]
+            )[0]
+            profiles = client.get("current_profile").raise_for_status().json()
+            words = queries(
+                profiles[0]["facts"] if profiles else [],
+                prefs,
+                POLICY["himalayas"]["queries"],
+            )
+            registry: list[dict[str, Any]] = []
+            while True:
+                rows = (
+                    client.get(
+                        "employers",
+                        params={
+                            "select": "provider,slug,enabled,verified_at,priority,hours,identity_key",
+                            "order": "identity_key",
+                            "limit": 500,
+                            "offset": len(registry),
+                        },
+                    )
+                    .raise_for_status()
+                    .json()
+                )
+                registry.extend(rows)
+                if len(rows) < 500:
+                    break
+            known = {e["identity_key"] for e in registry}
+            approved = {
+                (e["provider"], e["slug"]): e
+                for e in registry
+                if e["enabled"] and e["verified_at"]
+            }
+            plan = []
             for source, policy in POLICY.items():
+                if source in prefs.get("paused", []) or (
+                    source == "himalayas" and not words
+                ):
+                    continue
                 for board in policy.get("boards", [{}]):
+                    name = source + (":" + board["slug"] if board else "")
+                    if options.source and options.source not in (source, name):
+                        continue
+                    entry = approved.get((source, board.get("slug")), {})
                     if "boards" in policy and not (
-                        board.get("approved") is True
+                        entry
+                        and board.get("approved") is True
                         and all(
                             board.get(k)
-                            for k in ["company", "slug", "domain", "proof", "reviewed"]
+                            for k in ("company", "slug", "domain", "proof", "reviewed")
                         )
                     ):
                         continue
-                    outcomes.append(store(client, source, board))
-            success = all(outcomes)
+                    plan.append(
+                        (
+                            entry.get("priority", 50),
+                            source,
+                            board,
+                            entry.get("hours", 0),
+                        )
+                    )
+            if options.source and not plan:
+                parser.error("Unknown or disabled target")
+            remaining = int(prefs.get("budget", 50))
+            end = time.monotonic() + 900
+            success = True
+            pending = sorted(plan, key=lambda row: -row[0])
+            # One active target per provider. Reserve page allowances before dispatch.
+            with ThreadPoolExecutor(max_workers=options.concurrency) as pool:
+                while pending:
+                    if remaining <= 0 or time.monotonic() > end:
+                        print("Run budget exhausted, remaining targets deferred")
+                        success = False
+                        break
+                    busy: set[str] = set()
+                    batch = []
+                    for task in pending.copy():
+                        _, source, board, hours = task
+                        if source in busy:
+                            continue
+                        busy.add(source)
+                        pending.remove(task)
+                        pages = min(remaining, int(POLICY[source]["pages"]))
+                        remaining -= pages
+                        allowance = [pages]
+                        future = pool.submit(
+                            store,
+                            client,
+                            source,
+                            board,
+                            None,
+                            words if source == "himalayas" else None,
+                            allowance,
+                            known.copy(),
+                            hours,
+                        )
+                        batch.append((future, source, allowance))
+                        if len(busy) == options.concurrency or remaining <= 0:
+                            break
+                    for future, source, allowance in batch:
+                        try:
+                            success = future.result() and success
+                            remaining += allowance[0]
+                        except Exception as exc:  # noqa: BLE001 - isolate provider failures, log only type
+                            print(source, "failed", type(exc).__name__)
+                            success = False
         if not success:
             raise SystemExit(1)
 

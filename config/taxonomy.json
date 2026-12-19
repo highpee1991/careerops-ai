@@ -1,0 +1,56 @@
+{
+  "Primary": [
+    "devops",
+    "cloud engineer",
+    "site reliability",
+    "platform engineer",
+    "infrastructure engineer",
+    "cloud operations",
+    "ci/cd",
+    "build and release",
+    "infrastructure automation",
+    "devsecops",
+    "terraform engineer",
+    "cloud infrastructure",
+    "sre"
+  ],
+  "Adjacent": [
+    "cloud support",
+    "technical support engineer",
+    "linux administrator",
+    "systems engineer",
+    "systems administrator",
+    "it operations",
+    "application support",
+    "production support",
+    "deployment engineer",
+    "infrastructure support",
+    "cloud solutions",
+    "technical operations",
+    "cloud consultant",
+    "finops"
+  ],
+  "Transferable": [
+    "software engineer infrastructure",
+    "developer experience",
+    "developer productivity",
+    "developer platform",
+    "cloud integration",
+    "automation engineer",
+    "software deployment"
+  ],
+  "Skill searches": [
+    "azure engineer",
+    "aws engineer",
+    "terraform engineer",
+    "linux engineer",
+    "docker engineer",
+    "kubernetes engineer",
+    "gcp engineer",
+    "ansible engineer",
+    "python engineer",
+    "jenkins engineer",
+    "gitlab engineer",
+    "github actions engineer"
+  ]
+}

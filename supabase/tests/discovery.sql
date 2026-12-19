@@ -12,7 +12,7 @@ begin
  then raise exception 'Replay or boundary'; end if;
  b:=a||jsonb_build_object('external_id','fixture-b','early',now(),'late',now());
  perform public.record_listings('test-b',jsonb_build_array(b));
- if not exists(select from public.discovery where id=target and jsonb_array_length(sources)=2 and earliest=now()-interval '168 hours')
+ if not exists(select from public.discovery where id=target and decision='Verify date' and jsonb_array_length(sources)=2 and earliest=now()-interval '168 hours')
  then raise exception 'Repost'; end if;
  perform public.record_listings('test-b',jsonb_build_array(b||'{"identity":"fixture-Abuja","external_id":"fixture-c"}'));
  if (select count(distinct job_id) from public.job_origins where source='test-b')<>2 then raise exception 'Location merge'; end if;

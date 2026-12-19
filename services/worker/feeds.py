@@ -14,10 +14,13 @@ from xml.etree import ElementTree as ET
 
 import httpx
 from listings import Listing, gate
+from pydantic import ValidationError
 
 ROOT = Path(__file__).parents[2]
 POLICY = json.loads((ROOT / "config/sources.json").read_text(encoding="utf8"))
 ENDPOINTS = {
+    "workable": "https://www.workable.com/api/accounts/{slug}",
+    "remoteok": "https://remoteok.com/api",
     "himalayas": "https://himalayas.app/jobs/api/search",
     "jobicy": "https://jobicy.com/api/jobs",
     "jobicy_status": "https://jobicy.com/api/jobs/status",
@@ -108,6 +111,37 @@ def fetch(name: str, slug: str, params: dict[str, str]) -> bytes:
 
 
 def convert(n: str, x: dict[str, Any], company: str = "") -> Listing:
+    if n == "workable":
+        return Listing(
+            external_id=x["shortcode"],
+            title=x["title"],
+            company=company,
+            description=x.get("description") or "",
+            url=x["application_url"],
+            location=", ".join(
+                v for v in (x.get("city"), x.get("state"), x.get("country")) if v
+            ),
+            remote=x.get("telecommuting") is True,
+            feed_date=x.get("published_on"),
+            employment=x.get("employment_type") or "",
+        )
+    if n == "remoteok":
+        url = x["url"]
+        if (
+            not url.lower().startswith("https://remoteok.com/remote-jobs/")
+            or not str(x["id"]).isdigit()
+        ):
+            raise ValueError("Unexpected listing link")
+        return Listing(
+            external_id=str(x["id"]),
+            title=x["position"],
+            company=x["company"],
+            location=x.get("location") or "Remote",
+            url=url,
+            description=x.get("description") or "",
+            remote=True,
+            feed_date=x.get("date"),
+        )
     if n == "wwr":
         org, sep, title = x["title"].partition(":")
         return Listing(
@@ -216,6 +250,15 @@ def parse(n: str, raw: bytes) -> tuple[list[dict[str, Any]], dict[str, Any]]:
             for item in channel.findall("item")
         ], {}
     body = json.loads(raw)
+    if n == "remoteok":
+        if (
+            not isinstance(body, list)
+            or not body
+            or not isinstance(body[0], dict)
+            or "Remote OK" not in str(body[0].get("legal", ""))
+        ):
+            raise Failure("Missing Remote OK attribution notice")
+        return body[1:], {}
     rows = body if n == "lever" else body["jobs"]
     if not isinstance(rows, list):
         raise Failure("Invalid envelope")
@@ -227,6 +270,10 @@ class Result:
     items: list[Listing] = field(default_factory=list)
     seen: int = 0
     pages: int = 0
+    observed_ids: set[str] = field(default_factory=set)
+    invalid_fields: dict[str, int] = field(default_factory=dict)
+    duplicates: int = 0
+    irrelevant: int = 0
     invalid: int = 0
     problem: str = ""
 
@@ -245,27 +292,34 @@ def collect(
     n: str,
     board: dict[str, str] | None = None,
     read: Callable[[str, str, dict[str, str]], bytes] = fetch,
+    searches: list[str] | None = None,
+    page_limit: int = 100,
 ) -> Result:
     board = board or {}
     params = {
         "himalayas": {"limit": "20"},
         "jobicy": {"count": "100", "industry": "engineering"},
         "lever": {"mode": "json", "limit": "100"},
+        "workable": {"details": "true"},
         "greenhouse": {"content": "true"},
         "remotive": {"limit": "500"},
     }.get(n, {})
     out = Result()
-    seen_ids: set[str] = set()
+    seen_ids = out.observed_ids
     truncated = False
     try:
-        for page in range(POLICY[n]["pages"]):
+        words = POLICY[n].get("queries", []) if searches is None else searches
+        cap = min(page_limit, POLICY[n]["pages"])
+        if n == "himalayas":
+            cap = min(cap, len(words))
+        for page in range(cap):
             if page:
                 time.sleep(1)
             if n == "himalayas":
                 params = {
                     "country": "NG",
                     "sort": "recent",
-                    "q": POLICY[n]["queries"][page],
+                    "q": words[page],
                     "ai_training": "hide",
                 }
             rows, meta = parse(n, read(n, board.get("slug", ""), params))
@@ -279,12 +333,21 @@ def collect(
                         continue
                     item = convert(n, row, board.get("company", ""))
                     if item.external_id in seen_ids:
+                        out.duplicates += 1
                         continue
                     seen_ids.add(item.external_id)
                     if gate(item) != "Outside scope":
                         out.items.append(item)
-                except (KeyError, ValueError, AttributeError, TypeError):
+                    else:
+                        out.irrelevant += 1
+                except (KeyError, ValueError, AttributeError, TypeError) as exc:
                     out.invalid += 1
+                    reason = type(exc).__name__
+                    if isinstance(exc, ValidationError):
+                        field_name = str(exc.errors(include_input=False)[0]["loc"][0])
+                        if field_name in Listing.model_fields:
+                            reason = field_name
+                    out.invalid_fields[reason] = out.invalid_fields.get(reason, 0) + 1
             if n == "jobicy" and meta.get("hasMore") and not meta.get("nextCursor"):
                 raise Failure("Missing cursor")
             if n == "jobicy" and meta.get("nextCursor"):
@@ -296,7 +359,7 @@ def collect(
             else:
                 break
         else:
-            if n != "himalayas" or truncated:
+            if n != "himalayas" or truncated or cap < len(words):
                 out.problem = "Page cap reached"
     except Failure as e:
         out.problem = str(e)

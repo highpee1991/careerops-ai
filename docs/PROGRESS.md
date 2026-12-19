@@ -77,3 +77,21 @@ Passed 57 Python tests, Ruff, strict mypy, npm test, lint, typecheck, production
 Reviewed four GitHub references. Of 268 stored rows, 99 failed location, 88 expired, 7 internships, 10 restrictions unresolved, 62 dates unknown, 2 eligible. All 56 Canonical date reviews matched older first publications in the public feed. Added Greenhouse first_published support and regression coverage. Ruff, strict mypy and 57 tests passed. No new source enabled. Existing records await refresh. Phase E remains unstarted.
 
 Local checkpoint on 19 December 2026 covers Phase D packets and discovery updates. Lint, typecheck, npm test and 57 worker tests passed. Discovery refresh remains pending. Phase E remains unstarted.
+
+## 19 December 2026 / Phase D.1 acceptance review
+
+Base main e770f96. Local changes uncommitted. See [research and comparison](DISCOVERY_RESEARCH.md). Baseline reproduced at 268 jobs, 2 eligible. After existing feed refresh and new board pilots, 323 jobs, 2 eligible, 6 date reviews, zero new eligible. Registry has 118 employers with eight reviewed enabled boards. Migrations 00900 through 01100 applied on the main local and isolated stacks. Implemented manual owner import, watchlist, preferences, selected scans, capped concurrency, historical date conflict checks, analytics and filters. Missing board observations queue restriction review only on complete nonempty snapshots, bounded to 100 previously eligible records. Jobicy keeps its explicit status path.
+
+Verified 57 baseline and 85 final Python tests. Ruff, strict mypy, pip check, lint, typecheck, Next build, npm test, signed-out smoke, local integration, SQL rollback checks and fresh isolated profile/packet integration passed. Sandbox loopback denial was retried with permission. Fixed the conflicting synthetic date fixture. Repeated testing reached the original stack's daily packet cap. Preserved its data and verified a clean 11-migration D.1 stack instead. New adapter validation and missing-board checks have offline coverage. No installed browser test or live email test. No new external account, paid call, scheduled task, deployment or push.
+
+Incomplete acceptance. Remote OK needs a successful post-fix live retest. Ashby partial records and multi-run usefulness need further investigation. Workable and real email templates are disabled. Provider policies and employer verification remain incomplete. Browser workflow is a manual launcher. No live schedule, multi-host locking or complete incremental feed support. Phase E remains unstarted.
+
+## 19 December 2026 / D.1.2 continued
+
+Reproduced 85 worker tests and 323 jobs at session start. Verified Jumia and Cloudflare, added reviewed-board registration with pause and edit protection, and corrected unknown trend values and cooldown display. Both scans succeeded. Current totals are 389 jobs, 2 eligible and 10 enabled boards out of 118. Seven cached decisions gained history without changing first or last observation. Migrations through 20261219001300 applied locally and on the D.1 stack. Final worker suite 100 passing after aligning three ambiguous hybrid expectations with the existing restriction queue. Ruff, strict mypy, formatting, npm test, lint, typecheck, build, rollback SQL and isolated profile and packet integration passed. No new dependency or commit.
+
+D.1.2 remains open for Remote OK and Ashby after cooldown. Workable pending authorization evidence. Longitudinal yield and installed browser validation remain outstanding. Gmail is mock-only. Phase E unstarted.
+
+## D.1 Git checkpoint
+
+Prepared the D.1.2 changes following e770f96 for the requested main branch push. The remaining provider cooldowns and Phase E stop still apply.
