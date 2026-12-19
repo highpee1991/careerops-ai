@@ -27,3 +27,13 @@ For each present category multiply its mean by the specified weight. Divide the 
 Proposed confidence is high for complete, unambiguous assessment, medium when categories are absent and low when evidence or interpretation remains ambiguous. Record reasons. Confidence cannot override an eligibility decision. Version changes to weights, credit rules or rounding.
 
 Example with all categories present in rubric order and means of 1, 0, 0.5, 1, 1 and 1 yields 75. If the employer lists no preferred qualifications, the same remaining evidence gives 75/85 × 100, rounded to 88 with reduced confidence.
+
+## Phase C implementation
+
+The default mock extractor uses a fixed vocabulary, aliases and sentence cues from matching.py. It can miss unfamiliar qualifications, misinterpret prose or treat a mention as a requirement. Read the quoted listing before relying on a match. The optional [Responses structured output](https://developers.openai.com/api/docs/guides/structured-outputs) adapter requests the same requirement schema. It cannot score jobs or approve facts. Code checks vocabulary, quotes and schema and rejects suspicious text. These checks do not guarantee correct interpretation.
+
+The score uses the positive integer weights in config/weights.json, which must total 100. Save a new profile version after changing confirmations. Re-run scoring after changing weights or discovering jobs. The stored rubric includes the v1 algorithm, provider/model and a weight fingerprint. Repeating the same profile, listing and rubric reuses the stored match. Switching back selects the prior result. Changed listing content or profile versions hide stale scores.
+
+A confirmed literal skill earns full credit where context permits. Lab, certificate or education evidence gets partial skill credit. A skill list alone gets at most partial responsibility credit. Professional requirements need employment evidence. Duration requires explicit years tied to the same technology in a confirmed employment line. Never sum periods or infer years from unrelated dates. Unverified, negated or unclassified evidence earns no credit. The evidence component averages the strongest permitted evidence credit per requirement. Confidence is low with any partial evidence or fewer than four assessed categories, medium with four or five complete categories and high with all six and no partial credits. This measures assessment coverage. The score measures fit.
+
+Only Eligible jobs are scored. Missing critical requirements remain visible even for a high score. Pending jobs sort after scored jobs. Neither provider automatically prepares or submits applications.

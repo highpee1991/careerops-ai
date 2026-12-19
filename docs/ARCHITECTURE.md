@@ -75,3 +75,7 @@ Start manually. For the private Actions pilot use workflow_dispatch and UTC cron
 Acquire an owner-scoped run lock and resolve the logical Lagos run date. Record each attempt, checkpoint durable stage results and retry only incomplete work within time, request and spend limits. Preserve partial successes. Advance last full success only after required stages succeed. Show overdue, partial and failed states separately.
 
 Persist delivery intent before sending a digest. Reuse a provider idempotency key where supported. If acceptance is uncertain, flag for reconciliation before resending. Never replay a charge or message blindly. Apply the [data invariants](DATA_MODEL.md) and [test plan](TEST_PLAN.md).
+
+## Phase C design
+
+Use owner-authenticated Next.js forms and a local Python worker for parsing and scoring. Keep immutable originals in a dedicated private bucket. Store draft and reviewed snapshots separately from job matches. Resolve visible scores against the current owner profile and listing revision. Keep external processing optional and independent of CV parsing.

@@ -40,3 +40,4 @@ jobs:
         run: |
           npm run supabase -- start > /dev/null
           npm run integration
+          docker exec -i supabase_db_careerops-ai psql -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null < supabase/tests/discovery.sql

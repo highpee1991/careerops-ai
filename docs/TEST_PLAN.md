@@ -36,3 +36,11 @@ Use owner A, unrelated user B and anonymous requests. Freeze evaluation at 12 De
 - Verify row reads and writes, private object reads and writes, and download authorization with owner, second-user and anonymous identities. Test direct API access independently of the UI.
 - Distinguish an empty database from a failed query. Sign out and revisit the protected route. No previous owner's data should appear.
 - Reject malformed fixture input before persistence. Repeat valid input and verify stable IDs, record counts and deterministic mock output.
+
+## Phase B evidence
+
+Python tests cover the seven adapter shapes, mocked manual writes, invalid and empty envelopes, HTML/XML handling, unsafe links and IPs, pagination failure, throttling, role, date and geography boundaries, and Jobicy status reconciliation. The [transactional database test](../supabase/tests/discovery.sql) exercises replay, cutoff, multiple origins, repost age, location separation, versions, closure and owner isolation. Live provider reads remain outside CI. Inspect each signed-in view after a permitted local run and confirm private rows never appear signed out.
+
+## Phase C acceptance
+
+Exercise all three import formats and invalid inputs with fictional data. Confirm a subset, check that unverified claims cannot earn points, test project versus commercial experience, years, mandatory gaps, missing categories, weight overrides, injection attempts and provider validation. Check owner isolation, score ordering, stale results and pending assessments. Never test with the owner's CV or paid requests.

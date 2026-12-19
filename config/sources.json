@@ -1,0 +1,61 @@
+{
+  "himalayas": {
+    "docs": "https://himalayas.app/docs/remote-jobs-api",
+    "reviewed": "2026-12-19",
+    "credit": "Himalayas",
+    "date": "pubDate",
+    "cooldown_hours": 2,
+    "pages": 5
+  },
+  "jobicy": {
+    "docs": "https://jobicy.com/jobs-rss-feed",
+    "reviewed": "2026-12-19",
+    "credit": "Jobicy",
+    "date": "pubDate",
+    "cooldown_hours": 1,
+    "pages": 5
+  },
+  "wwr": {
+    "docs": "https://weworkremotely.com/remote-job-rss-feed",
+    "reviewed": "2026-12-19",
+    "credit": "We Work Remotely",
+    "date": "pubDate",
+    "cooldown_hours": 6,
+    "pages": 1
+  },
+  "remotive": {
+    "docs": "https://github.com/remotive-com/remote-jobs-api",
+    "reviewed": "2026-12-19",
+    "credit": "Remotive",
+    "date": "publication_date",
+    "cooldown_hours": 6,
+    "pages": 1
+  },
+  "greenhouse": {
+    "docs": "https://developers.greenhouse.io/job-board.html",
+    "reviewed": "2026-12-19",
+    "credit": "Greenhouse",
+    "date": "updated_at only",
+    "cooldown_hours": 6,
+    "pages": 1,
+    "boards": []
+  },
+  "lever": {
+    "docs": "https://github.com/lever/postings-api",
+    "reviewed": "2026-12-19",
+    "credit": "Lever",
+    "date": "unknown",
+    "cooldown_hours": 6,
+    "pages": 5,
+    "boards": []
+  },
+  "ashby": {
+    "docs": "https://developers.ashbyhq.com/docs/public-job-posting-api",
+    "reviewed": "2026-12-19",
+    "credit": "Ashby",
+    "date": "last publication only",
+    "cooldown_hours": 6,
+    "pages": 1,
+    "boards": []
+  }
+}

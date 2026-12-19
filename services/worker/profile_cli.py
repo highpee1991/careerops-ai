@@ -1,0 +1,164 @@
+import base64
+import hashlib
+import json
+import os
+import sys
+from typing import Any
+from uuid import uuid4
+
+import httpx
+from career import Fact, draft, review
+from matching import check_weights, score
+from provider import ROOT, requirements
+
+
+def run_matches(
+    client: httpx.Client, profile: dict[str, Any], external: bool
+) -> dict[str, int]:
+    facts = [Fact.model_validate(f) for f in profile["facts"]]
+    if not any(f.verified for f in facts):
+        raise ValueError("Review facts first")
+    weights = json.loads((ROOT / "config/weights.json").read_text())
+    check_weights(weights)
+    config = json.loads((ROOT / "private/ai.json").read_text()) if external else {}
+    if external and (not config or os.getenv("CAREEROPS_TEST_STACK") == "1"):
+        raise ValueError("Missing AI settings")
+    provider = "openai:" + config["model"] if external else "mock"
+    rubric = (
+        "v1:"
+        + provider
+        + ":"
+        + hashlib.sha256(json.dumps(weights, sort_keys=True).encode()).hexdigest()[:12]
+    )
+    offset = 0
+    stats = {"ranked": 0, "pending": 0, "failed": 0}
+    while True:
+        rows = (
+            client.get(
+                "rest/v1/ranked_discovery",
+                params={
+                    "decision": "eq.Eligible",
+                    "order": "id",
+                    "offset": offset,
+                    "limit": 50,
+                },
+            )
+            .raise_for_status()
+            .json()
+        )
+        for row in rows:
+            if row["rubric"] == rubric:
+                stats["ranked" if row["score"] else "pending"] += 1
+                continue
+            try:
+                if external and len(row["sources"]) != 1:
+                    raise ValueError("Mixed provenance")
+                if row["rubric"]:
+                    identity = {
+                        "profile_id": profile["id"],
+                        "job_id": row["id"],
+                        "revision": row["revision"],
+                        "rubric": rubric,
+                    }
+                    cached = (
+                        client.patch(
+                            "rest/v1/job_matches",
+                            params={
+                                **{k: "eq." + v for k, v in identity.items()},
+                                "select": "score",
+                            },
+                            json={"selected_at": "now"},
+                            headers={"Prefer": "return=representation"},
+                        )
+                        .raise_for_status()
+                        .json()
+                    )
+                    if cached:
+                        stats["ranked" if cached[0]["score"] else "pending"] += 1
+                        continue
+                items = requirements(
+                    row["current_data"]["description"],
+                    row["sources"][0]["source"],
+                    config,
+                )
+                report = score(items, facts, weights)
+                record = {
+                    "job_id": row["id"],
+                    "profile_id": profile["id"],
+                    "revision": row["revision"],
+                    "rubric": rubric,
+                    "score": report["score"],
+                    "report": report,
+                }
+                client.post(
+                    "rest/v1/job_matches",
+                    json=record,
+                    headers={"Prefer": "resolution=ignore-duplicates"},
+                ).raise_for_status()
+                stats["ranked" if report["score"] else "pending"] += 1
+            except (ValueError, httpx.HTTPError, KeyError, TypeError):
+                stats["failed"] += 1
+        if len(rows) < 50:
+            break
+        offset += 50
+    return stats
+
+
+def execute(client: httpx.Client, data: dict[str, Any]) -> dict[str, Any]:
+    owner = client.get("auth/v1/user").raise_for_status().json()["id"]
+    if (
+        owner != data["owner"]
+        or not client.get("rest/v1/app_owner").raise_for_status().json()
+    ):
+        raise PermissionError
+    profiles = client.get("rest/v1/current_profile").raise_for_status().json()
+    current = profiles[0] if profiles else {}
+    if data.get("parent") != current.get("id"):
+        raise ValueError("Stale form")
+    action = data["action"]
+    if action == "import":
+        blob = base64.b64decode(data["file"], validate=True)
+        ext = data["ext"]
+        facts = draft(blob, ext)
+        path = f"{owner}/{uuid4()}.{ext}"
+        digest = hashlib.sha256(blob).hexdigest()
+        client.post(
+            "storage/v1/object/career-masters/" + path,
+            content=blob,
+            headers={"Content-Type": "application/octet-stream"},
+        ).raise_for_status()
+    elif action == "review":
+        facts = review(
+            [Fact.model_validate(f) for f in current["facts"]], data["choices"]
+        )
+        digest = current["digest"]
+        path = current["master"]
+    elif action in ("score", "external"):
+        return run_matches(client, current, action == "external")
+    else:
+        raise ValueError("Unknown command")
+    record = {
+        "master": path,
+        "digest": digest,
+        "parent_id": current.get("id"),
+        "facts": [f.model_dump() for f in facts],
+    }
+    client.post("rest/v1/profile_versions", json=record).raise_for_status()
+    return {"saved": True}
+
+
+if __name__ == "__main__":
+    try:
+        data = json.load(sys.stdin.buffer)
+        with httpx.Client(
+            base_url="http://127.0.0.1:55321/"
+            if os.getenv("CAREEROPS_TEST_STACK") == "1"
+            else "http://127.0.0.1:54321/",
+            timeout=20,
+            trust_env=False,
+            headers={"apikey": data["key"], "Authorization": "Bearer " + data["token"]},
+        ) as client:
+            print(json.dumps(execute(client, data)))
+    except Exception:  # noqa: BLE001
+        # Never include document text, tokens or validation errors in logs.
+        sys.exit(1)

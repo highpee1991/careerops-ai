@@ -30,3 +30,9 @@ Include owner_id in private uniqueness constraints and enforce owner-consistent 
 | Notification | One logical digest per run and owner channel. Persist delivery status and provider reference separately from attempts |
 
 Use null for unknown values. Track retention preferences, deletion of private artifacts and minimal suppression state. Never merge people on name alone.
+
+## Phase C records
+
+The private career-masters bucket accepts new objects in the configured owner's folder. Authenticated clients have no overwrite or delete policy. Each upload generates a new object path and SHA-256 digest. profile_versions is append-only with parent ID, master path and a JSON snapshot of line-based facts. Each fact carries a stable ID, extracted line number, original text, proposed kind, context and approval state. Import creates new IDs. Review keeps the IDs and changes the snapshot.
+
+job_matches references the owner, vacancy and profile version. The listing revision is the SHA-256 digest of the selected normalized source record. Reports include category results, weights, source quotes, evidence IDs and mandatory gaps. Only selected_at can change. current_profile and ranked_discovery are security-invoker views.

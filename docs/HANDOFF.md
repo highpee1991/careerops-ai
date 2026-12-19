@@ -1,21 +1,21 @@
 # Session handoff
 
-2026-12-19 · main · base 8f397a7 · Phase A changes uncommitted
+19 December 2026 · main · base c11f132 · Phase B and C changes uncommitted
 
-The local synthetic path is working. Docker Supabase is running with two demo jobs and a sample private object. Temporary web servers stopped. Local credentials and web configuration are ignored. See [verification results](PROGRESS.md) and [setup instructions](RUNBOOK.md). Hosted CI remains unverified.
+The local dashboard and main Supabase were running at handoff. The isolated profile test stack was stopped. No personal CV or paid provider was used. See [progress](PROGRESS.md), [scoring](SCORING.md) and [runbook](RUNBOOK.md) for actual results and private setup.
 
 ```powershell
 git status -sb
 git log -3 --oneline
-node scripts/setup.mjs
 npm.cmd test
-npm.cmd run build
-node scripts/web-smoke.mjs
-npm.cmd run integration
+npm.cmd run lint
+npm.cmd run typecheck
+.\.venv\Scripts\python -m pytest -q services/worker
+.\.venv\Scripts\python -m mypy --strict services/worker
 ```
 
-If Docker services are stopped use the runbook first. Run `npm.cmd run dev` to inspect the dashboard. Never paste private/demo-owner.json or CLI credentials into chat.
+Open http://127.0.0.1:3000/profile after owner sign-in. Rebuild only after stopping the running Next server. External extraction and hosted CI remain unverified. Preserve both phases and keep private files out of Git.
 
-Next authorized phase is Prompt 3. Begin with provider policy metadata, an adapter contract and normalized fixture tests. Keep real ingestion separate from the synthetic-only migration. No external providers have been activated.
+Next authorized milestone is Prompt 5. Begin with fact-linked approved variants, versioned diffs and validation using synthetic data. Never automatically submit or contact an employer.
 
-Suggested checkpoint — feat: build local owner-only CareerOps dashboard and synthetic worker
+Suggested checkpoint — feat: add job discovery, private profile review and evidence-based matching

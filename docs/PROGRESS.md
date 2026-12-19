@@ -36,3 +36,22 @@ Windows 10 Pro build 19045, Windows PowerShell 5.1 Restricted. Git 2.56.0.window
 - Local troubleshooting. Replaced obsolete inbucket config, enabled the Auth email provider while keeping signup disabled, corrected loopback origin validation and handled failed identity checks before rendering the dashboard. Sandbox loopback EACCES required host test execution.
 - node scripts/web-smoke.mjs passed with no configuration. npm run integration passed on Docker and again after restart. Verified signup denial, stable double import, anonymous and second-user read/write denial for rows and objects, owner access, sign-in redirect, authenticated HTML secret checks and sign-out.
 - No active local blockers. Hosted Actions execution, manual visual review and Linux lockfile validation remain unverified. No production deployment. Phase B and later work have not started.
+
+## 2026-12-19 · Prompt 3
+
+- Completed locally. Four public adapters, three configurable ATS adapters, manual JSON import, source health, canonical records, evidence, version history and four authenticated dashboard views. Both additive migrations applied without resetting Phase A.
+- Live pilot. Himalayas scanned 100 and retained 6 across five pages, partial at cap. Jobicy scanned 258 and retained 23 across three pages. We Work Remotely scanned 190 and retained 41. Remotive scanned 13 and retained zero. Retained observations include exclusions. Jobicy status checked 23 IDs with no changes. A repeat run skipped all four feeds during cooldown.
+- Snapshot. 561 scanned, 70 retained observations, 66 canonical records. One eligible, nine requiring verification, seven internships, 15 incompatible locations and 34 expired. Two worldwide tags conflicted with US descriptions and were reclassified. Web checks confirmed all four authenticated views using live stored records.
+- Checks passed. Python pytest 30, Ruff and strict mypy, Next production build, web smoke, npm integration and transactional SQL tests. Hosted Actions not run. Manual persistence tested with a mocked HTTP transport. No real manual input or configured employer boards.
+- Limitations. Role and location filters are rules and require review. Some omissions and duplicates are possible. No guarantee of coverage or current availability. No background worker, live Nigeria alert access, real candidate processing or fit ranking. No blocking installation issues.
+
+## Phase C start
+
+Prompt 4 authorized. Phase B work remains in the working tree. Updated the roadmap, architecture and acceptance tests before implementing the profile and matching workflow.
+
+## 19 December 2026 · Phase C results
+
+- Completed private master storage and append-only profile snapshots, line review, context selection, mock and optional schema-constrained extraction, versioned matching, weight configuration and ranked explanations. Migrations 00400 and 00500 applied locally.
+- Passed 39 Python tests including synthetic PDF, DOCX and TXT parsing, years and context, unsupported claims, mandatory gaps, provider contract and budget. Ruff, strict mypy, TypeScript and production build passed.
+- npm run test:profile passed on a separate local stack using a fictional TXT upload, private object read/write checks, draft and review, owner isolation, eligibility filtering, repeat scoring, cached rubric switching, rank order and invalidation. The isolated stack was stopped with test data preserved. Main dashboard restarted. Web smoke and npm run integration passed.
+- No real profile imported. No external AI request, live billing test, hosted CI or deployment. No active local blockers. Phase D unstarted.

@@ -40,3 +40,23 @@ Record the official terms and documentation URLs, review date, approved purpose,
 Validate response schemas and bound page count, size, duration and retries. Recheck destination safety on redirects. Honor Retry-After on throttling and stop on access denial. Report success with zero rows separately from partial retrieval, invalid data and failure. Never fill gaps with fixtures.
 
 Match stable source identity first, then canonical URLs and corroborating employer, title and location evidence. Preserve distinct requisitions and locations. Flag uncertain duplicates for review. Recheck official links where permitted before preparing packets. A timeout or missing page in a partial feed cannot prove closure.
+
+## Phase B source review · 19 December 2026
+
+See [machine-readable policy](../config/sources.json). Each adapter uses a fixed HTTPS destination in feeds.py. Verify every DNS answer before pinning a public IP with the provider hostname for TLS. Reject redirects. No credentials, paid keys, browser sessions or candidate data go to these providers. Use the original listing link and named credit. Do not syndicate or forward feeds. Keep normalized fields and sanitized description text private.
+
+| Provider and reference | Configured scope | Limits and interpretation |
+| --- | --- | --- |
+| [Himalayas](https://himalayas.app/docs/remote-jobs-api) | First five browse pages of 20 | Two-hour local cooldown. Preserve applicationLink, visible credit, pubDate seconds and location/timezone restrictions. Suppress expired listing details. Truncation is partial |
+| [Jobicy](https://jobicy.com/jobs-rss-feed) | Public engineering filter, up to five 100-row cursor pages | Hourly local cooldown, below 30 requests/second. Original pubDate. Public listing links only. Feed window and delay apply. Check up to 100 previously seen IDs on demand |
+| [We Work Remotely](https://weworkremotely.com/remote-job-rss-feed) | DevOps and Sysadmin RSS | Six-hour cooldown. Keep item links, RSS pubDate and region. Review conflicts with description |
+| [Remotive](https://github.com/remotive-com/remote-jobs-api) | Public DevOps keyword query | Six-hour cooldown, 24-hour publication delay. Keep source links and credit. No third-party reposting or signup collection. Zone-less publication times require verification |
+| [Greenhouse](https://developers.greenhouse.io/job-board.html) | Board jobs with content | Update time alone cannot prove publication |
+| [Lever](https://github.com/lever/postings-api) | Global API, up to five pages of 100 published posts | Original date unknown |
+| [Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api) | Listed public jobs only | Last publication is insufficient to establish original age |
+
+The three ATS adapters have no configured companies. Before enabling a board, verify the official employer career site, provider terms and permitted access, then add a board entry with company, domain, slug, proof URL, reviewed date and approved set to true. No ATS live coverage is claimed. Use the standard provider hostname only. A six-hour local cooldown applies per board.
+
+### Nigeria alert plan
+
+Keep Jobberman, MyJobMag, local employers, LinkedIn and Indeed manual until source-specific permission is confirmed. Start with permitted listing fields entered by the owner. Before any mailbox integration, document retention rights, obtain explicit owner authorization and limit reads to the approved label. Extract listing IDs, original timestamps, location evidence and public URLs only. Discard tracking links, attachments, sender identifiers and private message text. Never treat receipt date as publication. Validate and deduplicate through the same pipeline. No mailbox connector is active.

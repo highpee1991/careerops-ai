@@ -4,7 +4,10 @@ export async function api(path: string, token?: string, body?: unknown) {
 	if (
 		!key ||
 		!process.env.OWNER_ID ||
-		process.env.SUPABASE_URL !== "http://127.0.0.1:54321"
+		process.env.SUPABASE_URL !==
+			(process.env.CAREEROPS_TEST_STACK === "1"
+				? "http://127.0.0.1:55321"
+				: "http://127.0.0.1:54321")
 	)
 		throw Error("Run npm run fixture first");
 	return fetch(process.env.SUPABASE_URL + path, {

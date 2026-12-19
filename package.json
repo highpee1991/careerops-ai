@@ -15,7 +15,11 @@
     "test": "node scripts/check.mjs",
     "integration": "node scripts/local.mjs test",
     "fixture": "node scripts/local.mjs seed",
-    "supabase": "supabase"
+    "supabase": "supabase",
+    "discover": "node scripts/discover.mjs --live",
+    "import": "node scripts/discover.mjs --manual",
+    "check:jobicy": "node scripts/discover.mjs --status",
+    "test:profile": "node scripts/profile-check.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

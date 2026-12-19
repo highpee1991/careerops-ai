@@ -54,3 +54,18 @@ Keep external AI, live sources, scheduling, real profiles and deployments outsid
 ## Current checkpoint
 
 Phase A passed local Windows checks including a Docker restart. CI is defined and awaits a hosted run. See [results](PROGRESS.md). Next is Prompt 3, Phase B. Start with the source registry, normalized record contract and synthetic adapter tests. Review permission and publication semantics before a live request. Preserve the demo path and separate it from live data.
+
+## Phase B checkpoint
+
+Local discovery and the first authenticated live slice are complete. See [coverage and limits](SOURCE_POLICY.md) and [actual run evidence](PROGRESS.md). Additional verified employer boards and permitted Nigerian alerts remain open coverage work. Next is Prompt 4, Phase C, starting with private draft fact import and review using synthetic profiles. Require explicit owner opt-in before external AI processing.
+
+## Phase C delivery plan · Prompt 4
+
+1. Accept a private PDF, DOCX or UTF-8 TXT master. Preserve the original under the owner's ID. Reject unreadable inputs. Extract reviewable drafts with source text.
+2. Let the owner classify and confirm individual facts, distinguishing employment, projects, labs and other evidence. Save versioned snapshots. A new draft or a changed snapshot must never inherit stale scores.
+3. Extract quoted requirements locally by default. Gate the optional external provider behind explicit consent, a model, an approved source and a spending limit. Keep profile data local.
+4. Score only eligible jobs using verified fact IDs. Rank before pagination and explain gaps, category weights and confidence. Test access, malicious text, version changes, score math and the private end-to-end path using synthetic inputs. Stop before document tailoring.
+
+## Phase C checkpoint
+
+Local import, review, deterministic matching, ranked UI and isolated integration checks are complete. External provider tested with a simulated response only. Next is Prompt 5, Phase D. Build evidence-linked approved wording and comparison before generating paired private DOCX/PDF packets. Continue to block unsupported claims and automatic submission.
