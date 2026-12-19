@@ -29,3 +29,10 @@ Use owner A, unrelated user B and anonymous requests. Freeze evaluation at 12 De
 | F | Move the scheduled trigger from Actions to Azure | Only one active scheduler. Record actual execution and alert on overdue run |
 | 8 | Unclear permission or a form control that may submit | Manual packet only. No automated interaction |
 | 9 | Same contact across two boards declines after a manually confirmed message | One contact-job pair, no reminder or further outreach. Digest contains counts only |
+
+## Phase A failure checks
+
+- Start with no configured owner. Both the server and worker must refuse access. A client-supplied owner ID cannot grant access.
+- Verify row reads and writes, private object reads and writes, and download authorization with owner, second-user and anonymous identities. Test direct API access independently of the UI.
+- Distinguish an empty database from a failed query. Sign out and revisit the protected route. No previous owner's data should appear.
+- Reject malformed fixture input before persistence. Repeat valid input and verify stable IDs, record counts and deterministic mock output.

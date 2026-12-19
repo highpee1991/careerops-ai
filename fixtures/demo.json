@@ -1,0 +1,26 @@
+{
+  "candidate": {
+    "name": "Demo Candidate",
+    "skills": [
+      "Linux",
+      "Terraform",
+      "Docker"
+    ]
+  },
+  "jobs": [
+    {
+      "source_key": "demo-01",
+      "title": "Cloud Infrastructure Engineer",
+      "company": "Pine Ridge Labs",
+      "location": "Lagos · Hybrid",
+      "description": "Provision services using Linux and Terraform."
+    },
+    {
+      "source_key": "demo-02",
+      "title": "Platform Engineer",
+      "company": "Orbit Works",
+      "location": "Nigeria · Remote",
+      "description": "Maintain Docker and Linux workloads."
+    }
+  ]
+}

@@ -46,3 +46,7 @@ supabase/.branches/
 .terraform/
 *.tfstate*
 *.tfvars
+
+.mypy_cache/
+*.tsbuildinfo
+next-env.d.ts

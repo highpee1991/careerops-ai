@@ -2,7 +2,7 @@
 
 Private job discovery and application preparation for a Nigeria-based Cloud and DevOps job seeker. The owner reviews and submits every application and sends all outreach manually.
 
-The bootstrap and master build plan are complete. Application implementation starts with Prompt 2. Start with [session instructions](AGENTS.md) and the [authoritative guide](CareerOps_AI_Codex_Build_Guide.md). From PowerShell in the repository root run
+Phase A runs locally with two synthetic jobs, a mock Python worker and an owner-only Next.js dashboard. Follow the [local walkthrough](docs/RUNBOOK.md) for installation and tests. With dependencies and Supabase running, use `npm.cmd run fixture` then `npm.cmd run dev`. Open http://127.0.0.1:3000 and use private/demo-owner.json locally. Live discovery is pending. Start with [session instructions](AGENTS.md) and the [authoritative guide](CareerOps_AI_Codex_Build_Guide.md). From PowerShell in the repository root run
 
 ```powershell
 node scripts/check.mjs

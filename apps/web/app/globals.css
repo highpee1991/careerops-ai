@@ -1,0 +1,85 @@
+@import "tailwindcss";
+body {
+	background: #f4f7f6;
+	color: #162e31;
+	font: 16px / 1.55 system-ui;
+}
+header,
+main {
+	width: min(94%, 960px);
+	margin: auto;
+}
+header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 24px 0;
+	border-bottom: 1px solid #cadad7;
+}
+strong {
+	font-size: 20px;
+	letter-spacing: -0.6px;
+}
+strong span,
+button {
+	background: #075f52;
+	color: white;
+	padding: 9px 16px;
+	border-radius: 9px;
+}
+main {
+	padding: 9vh 10px;
+}
+section,
+article {
+	background: white;
+	border: 1px solid #dbe5e2;
+	border-radius: 18px;
+	padding: clamp(20px, 4vw, 38px);
+}
+section {
+	max-width: 440px;
+	margin: auto;
+}
+h1 {
+	font-size: clamp(28px, 4vw, 42px);
+	font-weight: 650;
+	letter-spacing: -1.4px;
+}
+h2 {
+	font-size: 21px;
+	font-weight: 650;
+}
+p {
+	color: #496362;
+}
+small {
+	color: #066957;
+	font-weight: 650;
+}
+label,
+input {
+	display: block;
+	width: 100%;
+	margin-top: 14px;
+}
+input {
+	border: 1px solid #aabfbc;
+	border-radius: 8px;
+	padding: 11px;
+	margin-top: 6px;
+}
+button {
+	cursor: pointer;
+	font-weight: 600;
+}
+button:hover {
+	background: #05453d;
+}
+li {
+	background: #e5f5ed;
+	color: #125949;
+	padding: 4px 10px;
+	border-radius: 7px;
+	font-size: 14px;
+}

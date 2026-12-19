@@ -38,3 +38,19 @@ Start with Prompt 2. Keep the first path small enough to exercise locally before
 ### Independent extensions
 
 Prompt 8 requires a working manual packet and explicit site permission. Prove safe behavior on synthetic forms before any permitted prefill. Prompt 9 uses canonical jobs, verified facts and private records. It can proceed without form assistance. Verify suppression, draft provenance and manual confirmation with mocks before enabling approved providers. Run Prompt Q before release.
+
+## Phase A implementation checklist
+
+| Step | Evidence to capture before marking complete |
+| --- | --- |
+| Toolchain | Clean installation from both lockfiles, interpreter and package versions, Docker server readiness |
+| Local database | Fresh migrations, private bucket, owner allowlist and explicit denial tests for anonymous and unrelated users |
+| Worker | Synthetic candidate and job validated through the CLI, deterministic mock output and unchanged counts on replay |
+| Web | Owner signs in and sees persisted fixture records with a synthetic label. Sign-out removes access. Missing configuration and failed reads never produce sample rows |
+| CI and handoff | Separate offline lint, type and unit results from Docker integration results and hosted workflow execution |
+
+Keep external AI, live sources, scheduling, real profiles and deployments outside this slice. Track evidence in [progress](PROGRESS.md).
+
+## Current checkpoint
+
+Phase A passed local Windows checks including a Docker restart. CI is defined and awaits a hosted run. See [results](PROGRESS.md). Next is Prompt 3, Phase B. Start with the source registry, normalized record contract and synthetic adapter tests. Review permission and publication semantics before a live request. Preserve the demo path and separate it from live data.

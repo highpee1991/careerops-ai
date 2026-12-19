@@ -1,0 +1,42 @@
+name: Phase A
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  DO_NOT_TRACK: "1"
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.21.0
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - name: Install locked dependencies
+        run: |
+          npm ci
+          python -m venv .venv
+          .venv/bin/python -m pip install --only-binary=:all: -r services/worker/requirements.lock
+          .venv/bin/python -m pip check
+      - name: Offline checks
+        run: |
+          npm test
+          npm run lint
+          npm run typecheck
+          .venv/bin/ruff check services/worker
+          .venv/bin/ruff format --check services/worker
+          .venv/bin/python -m mypy --strict services/worker
+          .venv/bin/python -m pytest -q services/worker
+          npm run build
+          node scripts/web-smoke.mjs
+      - name: Migrate fresh local database and verify owner isolation
+        run: |
+          npm run supabase -- start > /dev/null
+          npm run integration

@@ -1,17 +1,21 @@
-﻿# Session handoff
+# Session handoff
 
-2026-12-19 · main tracking origin/main · 71defe8 first commit
+2026-12-19 · main · base 8f397a7 · Phase A changes uncommitted
 
-Prompts 0 and 1 are complete locally and uncommitted. The master brief now covers daily decisions, evidence, privacy, recovery, phase exits and acceptance examples. No application scaffold or live integrations exist. See [progress](PROGRESS.md) and [runbook](RUNBOOK.md).
-
-Next task when authorized is Prompt 2, Phase A. Verify dependencies, lock the workspaces and prove the synthetic worker-to-dashboard path in [roadmap order](ROADMAP.md). Docker Linux engine was unreachable on the host. Install the project-local Supabase CLI after creating the npm workspace. Keep database checks open until actually run.
+The local synthetic path is working. Docker Supabase is running with two demo jobs and a sample private object. Temporary web servers stopped. Local credentials and web configuration are ignored. See [verification results](PROGRESS.md) and [setup instructions](RUNBOOK.md). Hosted CI remains unverified.
 
 ```powershell
 git status -sb
 git log -3 --oneline
-node scripts/check.mjs
 node scripts/setup.mjs
-docker info --format '{{.ServerVersion}} {{.OSType}}'
+npm.cmd test
+npm.cmd run build
+node scripts/web-smoke.mjs
+npm.cmd run integration
 ```
 
-Suggested checkpoint message — docs: establish CareerOps specification and phased acceptance plan
+If Docker services are stopped use the runbook first. Run `npm.cmd run dev` to inspect the dashboard. Never paste private/demo-owner.json or CLI credentials into chat.
+
+Next authorized phase is Prompt 3. Begin with provider policy metadata, an adapter contract and normalized fixture tests. Keep real ingestion separate from the synthetic-only migration. No external providers have been activated.
+
+Suggested checkpoint — feat: build local owner-only CareerOps dashboard and synthetic worker

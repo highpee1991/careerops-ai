@@ -1,0 +1,26 @@
+import "server-only";
+export async function api(path: string, token?: string, body?: unknown) {
+	const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+	if (
+		!key ||
+		!process.env.OWNER_ID ||
+		process.env.SUPABASE_URL !== "http://127.0.0.1:54321"
+	)
+		throw Error("Run npm run fixture first");
+	return fetch(process.env.SUPABASE_URL + path, {
+		method: body ? "POST" : "GET",
+		cache: "no-store",
+		redirect: "error",
+		headers: {
+			apikey: key,
+			"Content-Type": "application/json",
+			...(token ? { Authorization: `Bearer ${token}` } : {}),
+		},
+		body: body ? JSON.stringify(body) : undefined,
+		signal: AbortSignal.timeout(8000),
+	});
+}
+export async function allowed(token: string) {
+	const res = await api("/auth/v1/user", token);
+	return res.ok && (await res.json()).id === process.env.OWNER_ID;
+}
