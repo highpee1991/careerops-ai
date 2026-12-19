@@ -39,6 +39,16 @@ def job(**updates: Any) -> Listing:
         ({"posted": None, "updated": NOW.isoformat()}, "Verify date"),
         ({"posted": "2026-12-19T01:00:00"}, "Verify date"),
         ({"posted": (NOW + timedelta(hours=1)).isoformat()}, "Verify date"),
+        ({"location": "Remote, AMER"}, "Incompatible location"),
+        ({"location": "Mexico", "remote": True}, "Incompatible location"),
+        (
+            {"location": "Home based - Americas; Home based - EMEA", "remote": True},
+            "Verify location",
+        ),
+        (
+            {"title": "Support Engineer", "description": "Linux Azure Docker"},
+            "Eligible",
+        ),
         ({"title": "Junior Cloud Engineer"}, "Eligible"),
         ({"title": "DevOps intern"}, "Internship"),
         ({"employment": "Internship"}, "Internship"),
@@ -104,6 +114,21 @@ def test_adapters() -> None:
         },
         "Example",
     )
+    earlier = (NOW - timedelta(days=8)).isoformat()
+    prior = feeds.convert(
+        "greenhouse",
+        {
+            "id": 2,
+            "title": "SRE",
+            "location": {"name": "Nigeria"},
+            "absolute_url": URL,
+            "updated_at": stamp,
+            "first_published": earlier,
+        },
+        "Example",
+    )
+    assert prior.posted == earlier and prior.updated == stamp
+    assert classify(prior, NOW) == "Expired"
     lever = feeds.convert(
         "lever",
         {

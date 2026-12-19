@@ -216,7 +216,7 @@ def validate(text: str, items: list[Requirement]) -> list[Requirement]:
 def evidence(f: Fact, r: Requirement) -> float:
     if (
         not f.verified
-        or f.context in {"unspecified", "other"}
+        or f.context in {"unspecified", "other", "name", "contact"}
         or NEGATIVE.search(f.text)
         or UNSAFE.search(f.text)
     ):

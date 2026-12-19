@@ -44,3 +44,15 @@ Python tests cover the seven adapter shapes, mocked manual writes, invalid and e
 ## Phase C acceptance
 
 Exercise all three import formats and invalid inputs with fictional data. Confirm a subset, check that unverified claims cannot earn points, test project versus commercial experience, years, mandatory gaps, missing categories, weight overrides, injection attempts and provider validation. Check owner isolation, score ordering, stale results and pending assessments. Never test with the owner's CV or paid requests.
+
+## Phase D acceptance
+
+Attempt unsupported skill, title, date, metric, credential, experience and context changes. Check unapproved text, missing facts, stale versions, failed rendering and gaps. Compare extracted text with the approved source across long and short DOCX/PDF examples. Exercise anonymous and cross-owner downloads, explicit applied confirmation and private version history.
+
+## Phase D evidence
+
+The automated suite covers altered titles, dates, employers, certifications, metrics, skills, years, missing evidence, context changes, unapproved wording, hidden characters, required sections, long text, special characters, automatic allowance and partial upload failure. The isolated profile workflow checks automatic generation, a saved punctuation variant, answer selection, approval, both authenticated downloads, anonymous and second-user denial, and manual submission confirmation. Visual inspection of a fictional PDF passed. Word automation stalled during DOCX rendering, so Word pagination remains visually unverified.
+
+## Phase D layout verification follow-up
+
+Run npm.cmd run check:layout after renderer changes and inspect all generated page images. Windows LibreOffice 26.8.3.1 and the native PDF renderer both produced one page for the short sample and two for the long sample. All six pages passed automated checks and visual review. Native Word rendering remains untested.

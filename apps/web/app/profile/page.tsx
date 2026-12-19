@@ -6,6 +6,7 @@ type Fact = {
 	id: string;
 	line: number;
 	text: string;
+	style?: string;
 	kind: string;
 	verified: boolean;
 	context: string;
@@ -39,21 +40,22 @@ export default async function ProfilePage({
 			<a href="/">← Job discovery</a>
 			<h1>Career profile</h1>
 			<p>
-				Only facts you confirm can support a match. Your original stays in
-				private local storage.
+				Upload once to compare job keywords locally. Confirm your original for
+				evidence scoring and exports. Missing tools stay out of your CV.
 			</p>
 			{query.error && (
 				<p role="alert">{errors[query.error] || "Request failed."}</p>
 			)}
 			{query.saved && (
 				<p role="status">
-					Profile version saved. Review the facts before scoring.
+					Profile saved. <a href="/">View keyword matches →</a>
 				</p>
 			)}
 			{query.ranked !== undefined && (
 				<p role="status">
 					{query.ranked} ranked · {query.pending} pending · {query.failed}{" "}
-					failed or blocked. <a href="/">View matches →</a>
+					failed or blocked · {query.generated || "0"} new CV pairs.{" "}
+					<a href="/">View matches →</a>
 				</p>
 			)}
 			<article className="my-5">
@@ -72,15 +74,37 @@ export default async function ProfilePage({
 					<p className="my-3">
 						Each upload starts a fresh draft. Earlier versions are retained.
 					</p>
-					<button type="submit">Import privately</button>
+					<button type="submit">Upload and compare jobs</button>
 				</form>
 			</article>
 			{p && (
 				<>
 					<article>
 						<h2>
-							{confirmed} of {p.facts.length} facts confirmed
+							{confirmed ? "Confirmed profile" : "Your CV is ready to compare"}
 						</h2>
+						<a href="/">See keyword matches →</a>
+						{!confirmed &&
+							(p.facts[0].style === "name" ||
+								(p.facts[0].style === undefined &&
+									p.facts.some((f) => f.text === "TECHNICAL SKILLS"))) && (
+								<form className="my-4" action="/profile/action" method="post">
+									{parent}
+									<p>
+										Keep your headings, dates, roles and projects. Relevant
+										skills and bullets move up within their own groups. Original
+										wording stays intact.
+									</p>
+									<p>
+										Confirm only if the original file is accurate. Scoring can
+										generate up to ten private document pairs daily for eligible
+										roles scoring 75 or more with no mandatory gaps.
+									</p>
+									<button name="action" value="confirm" type="submit">
+										I confirm my original CV · Score jobs
+									</button>
+								</form>
+							)}
 						<p>
 							Version {p.id.slice(0, 8)} ·{" "}
 							{new Date(p.created_at).toLocaleString("en-GB", {
@@ -89,7 +113,7 @@ export default async function ProfilePage({
 							Lagos
 						</p>
 						<p className="my-3">
-							Save your review first. Scoring uses the last saved version.
+							Your original stays private. Nothing is submitted to employers.
 						</p>
 						{confirmed > 0 && (
 							<>
@@ -122,55 +146,66 @@ export default async function ProfilePage({
 							</>
 						)}
 					</article>
-					<form method="post" action="/profile/action">
-						{parent}
-						<input type="hidden" name="action" value="review" />
-						<h2 className="mt-8">Review extracted lines</h2>
-						<p>
-							Check only accurate statements and choose their context. Leave
-							headings, contact details and uncertain claims unchecked.
-							Unchecking a fact removes its approval in the next version.
-						</p>
-						{p.facts.map((f) => (
-							<article className="my-3" key={f.id} id={`fact-${f.id}`}>
-								<small>
-									Line {f.line} · {f.kind} · {f.verified ? "Verified" : "Draft"}
-								</small>
-								<label className="wrap-anywhere">
-									<input
-										type="checkbox"
-										name="confirmed"
-										value={f.id}
-										defaultChecked={f.verified}
-									/>
-									{f.text}
-								</label>
-								<select
-									name={`context-${f.id}`}
-									defaultValue={f.context}
-									aria-label={`Evidence context for line ${f.line}`}
-								>
-									{[
-										"unspecified",
-										"employment",
-										"project",
-										"lab",
-										"skills",
-										"education",
-										"certification",
-										"other",
-									].map((c) => (
-										<option key={c} value={c}>
-											{c === "unspecified" ? "Choose context" : c}
-										</option>
-									))}
-								</select>
-							</article>
-						))}
-						<div className="sticky bottom-0 py-4 bg-white text-center">
-							<button type="submit">Save confirmed facts</button>
-						</div>
-					</form>
+					<details className="mt-4">
+						<summary>
+							Optional manual review · switches to the standard template
+						</summary>
+						<form method="post" action="/profile/action">
+							{parent}
+							<input type="hidden" name="action" value="review" />
+							<h2 className="mt-8">Review extracted lines</h2>
+							<p>
+								Check only accurate statements and choose their context. Leave
+								headings and uncertain claims unchecked. For exports, confirm
+								one name and at least one contact line with their own contexts.
+								Scoring can generate up to 10 private CV pairs per day for
+								eligible matches at 75 or above. Unchecking a fact removes its
+								approval in the next version.
+							</p>
+							{p.facts.map((f) => (
+								<article className="my-3" key={f.id} id={`fact-${f.id}`}>
+									<small>
+										Line {f.line} · {f.kind} ·{" "}
+										{f.verified ? "Verified" : "Draft"}
+									</small>
+									<label className="wrap-anywhere">
+										<input
+											type="checkbox"
+											name="confirmed"
+											value={f.id}
+											defaultChecked={f.verified}
+										/>
+										{f.text}
+									</label>
+									<select
+										name={`context-${f.id}`}
+										defaultValue={f.context}
+										aria-label={`Evidence context for line ${f.line}`}
+									>
+										{[
+											"unspecified",
+											"name",
+											"contact",
+											"employment",
+											"project",
+											"lab",
+											"skills",
+											"education",
+											"certification",
+											"other",
+										].map((c) => (
+											<option key={c} value={c}>
+												{c === "unspecified" ? "Choose context" : c}
+											</option>
+										))}
+									</select>
+								</article>
+							))}
+							<div className="sticky bottom-0 py-4 bg-white text-center">
+								<button type="submit">Save confirmed facts</button>
+							</div>
+						</form>
+					</details>
 				</>
 			)}
 		</main>

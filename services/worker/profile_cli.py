@@ -8,7 +8,9 @@ from uuid import uuid4
 
 import httpx
 from career import Fact, draft, review
+from keywords import compare
 from matching import check_weights, score
+from original import original
 from provider import ROOT, requirements
 
 
@@ -113,13 +115,29 @@ def execute(client: httpx.Client, data: dict[str, Any]) -> dict[str, Any]:
         raise PermissionError
     profiles = client.get("rest/v1/current_profile").raise_for_status().json()
     current = profiles[0] if profiles else {}
+    if data["action"] == "compare":
+        from keywords import overlap, terms
+
+        known = terms(
+            "\n".join(
+                f["text"]
+                for f in current["facts"]
+                if f["context"] not in ("name", "contact")
+            ),
+            True,
+        )
+        return overlap(known, data["description"])
     if data.get("parent") != current.get("id"):
         raise ValueError("Stale form")
     action = data["action"]
+    if action in ("preview", "export"):
+        from packets import packet_action
+
+        return packet_action(client, owner, current, data)
     if action == "import":
         blob = base64.b64decode(data["file"], validate=True)
         ext = data["ext"]
-        facts = draft(blob, ext)
+        facts = original(blob, ext) if data.get("auto") else draft(blob, ext)
         path = f"{owner}/{uuid4()}.{ext}"
         digest = hashlib.sha256(blob).hexdigest()
         client.post(
@@ -127,14 +145,36 @@ def execute(client: httpx.Client, data: dict[str, Any]) -> dict[str, Any]:
             content=blob,
             headers={"Content-Type": "application/octet-stream"},
         ).raise_for_status()
+    elif action == "confirm":
+        path = current["master"]
+        digest = current["digest"]
+        blob = (
+            client.get("storage/v1/object/career-masters/" + path)
+            .raise_for_status()
+            .content
+        )
+        if hashlib.sha256(blob).hexdigest() != digest:
+            raise ValueError("Changed file")
+        facts = original(blob, path.rsplit(".", 1)[-1])
+        if not facts[0].style:
+            raise ValueError("Unrecognized layout")
+        for f in facts:
+            f.verified = True
     elif action == "review":
         facts = review(
             [Fact.model_validate(f) for f in current["facts"]], data["choices"]
         )
+        for f in facts:
+            f.style = ""
+            f.links = []
         digest = current["digest"]
         path = current["master"]
     elif action in ("score", "external"):
-        return run_matches(client, current, action == "external")
+        from packets import automatic_packets
+
+        result = run_matches(client, current, action == "external")
+        result["generated"] = automatic_packets(client, current)
+        return result
     else:
         raise ValueError("Unknown command")
     record = {
@@ -144,6 +184,17 @@ def execute(client: httpx.Client, data: dict[str, Any]) -> dict[str, Any]:
         "facts": [f.model_dump() for f in facts],
     }
     client.post("rest/v1/profile_versions", json=record).raise_for_status()
+    if data.get("auto"):
+        latest = client.get("rest/v1/current_profile").raise_for_status().json()[0]
+        if latest["parent_id"] != record["parent_id"] or latest["digest"] != digest:
+            raise ValueError("Stale version")
+        compare(client, latest)
+        if action == "confirm":
+            from packets import automatic_packets
+
+            stats = run_matches(client, latest, False)
+            stats["generated"] = automatic_packets(client, latest)
+            return stats
     return {"saved": True}
 
 

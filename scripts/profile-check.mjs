@@ -129,7 +129,11 @@ try {
 	const cv = new FormData();
 	cv.set("action", "import");
 	cv.set("parent", (await current())?.id ?? "");
-	cv.set("cv", new Blob(["Skills: Linux\nDocker"]), "fictional.txt");
+	cv.set(
+		"cv",
+		new Blob(["Skills: Linux\nDocker\nAda Example\nada@example.org"]),
+		"fictional.txt",
+	);
 	assert.equal((await submit(cv, b.token)).status, 403);
 	const imported = await submit(cv);
 	assert(
@@ -137,20 +141,30 @@ try {
 		`Import failed: ${imported.status} ${imported.headers.get("location")}`,
 	);
 	const first = await current();
-	assert(first.facts.length === 2 && first.facts.every((f) => !f.verified));
+	assert(first.facts.length === 4 && first.facts.every((f) => !f.verified));
 	assert((await (await get("/profile")).text()).includes("Skills: Linux"));
 	const file = `/storage/v1/object/career-masters/${first.master}`;
 	assert((await call(file, a.token)).ok);
 	assert(!(await call(file, b.token)).ok);
 	assert(!(await call(file, a.token, { replace: true })).ok);
 	const id = first.facts[0].id;
+	const header = new URLSearchParams();
+	for (const [idx, ctx] of [
+		[2, "name"],
+		[3, "contact"],
+	]) {
+		const key = first.facts[idx].id;
+		header.append("confirmed", key);
+		header.append(`context-${key}`, ctx);
+	}
 	const reviewed = await submit(
-		new URLSearchParams({
-			action: "review",
-			parent: first.id,
-			confirmed: id,
-			[`context-${id}`]: "skills",
-		}),
+		new URLSearchParams([
+			...header,
+			["action", "review"],
+			["parent", first.id],
+			["confirmed", id],
+			[`context-${id}`, "skills"],
+		]),
 	);
 	assert(
 		reviewed.headers.get("location")?.includes("saved=1"),
@@ -205,10 +219,156 @@ try {
 			page.indexOf("Test DevOps 1") < page.indexOf("Test DevOps 0") &&
 			page.includes("Mandatory gaps"),
 	);
+	const matched = matches.find((m) => m.score === 100);
+	const path = `/packet/${matched.job_id}`;
+	const versions = () =>
+		rows(`application_packets?profile_id=eq.${next.id}&order=created_at.desc`);
+	const auto = await versions();
+	assert(
+		auto.length === 1 && auto[0].automatic && auto[0].state === "ready",
+		"Expected one auto packet",
+	);
+	const packetPost = async (fields, token = a.token) =>
+		fetch(`${base + path}/action`, {
+			method: "POST",
+			redirect: "manual",
+			headers: { cookie: `session=${token}`, origin: base },
+			body: new URLSearchParams({
+				profile: next.id,
+				revision: matched.revision,
+				rubric: matched.rubric,
+				...fields,
+			}),
+		});
+	assert.equal((await packetPost({ action: "preview" }, b.token)).status, 403);
+	assert(
+		(await packetPost({ action: "preview" })).headers
+			.get("location")
+			?.includes("result=preview"),
+	);
+	const [original] = await versions();
+	const changes = new URLSearchParams({
+		action: "preview",
+		editing: "1",
+		profile: next.id,
+		revision: matched.revision,
+		rubric: matched.rubric,
+	});
+	for (const line of original.content.lines) {
+		changes.append("include", line.id);
+		changes.set(
+			`text-${line.id}`,
+			line.context === "skills" ? `${line.text}.` : line.text,
+		);
+		if (line.context === "skills") changes.append("answer", line.id);
+	}
+	const edit = await fetch(`${base + path}/action`, {
+		method: "POST",
+		headers: { cookie: `session=${a.token}`, origin: base },
+		body: changes,
+		redirect: "manual",
+	});
+	assert(edit.headers.get("location")?.includes("result=preview"));
+	const [draft] = await versions();
+	assert(draft.content.answers[0].answer === "Skills: Linux.");
+	assert(draft.content.lines[0].original !== draft.content.lines[0].text);
+	assert(draft.state === "draft");
+	assert((await (await get(path)).text()).includes("Approve and generate"));
+	assert(
+		(await packetPost({ action: "export", draft: draft.id })).headers
+			.get("location")
+			?.includes("blocked"),
+	);
+	assert(
+		(
+			await packetPost({ action: "export", draft: draft.id, approved: "yes" })
+		).headers
+			.get("location")
+			?.includes("result=export"),
+	);
+	const [ready] = await versions();
+	assert(ready.state === "ready" && ready.draft_id === draft.id);
+	for (const ext of ["pdf", "docx"]) {
+		const link = `${path}/download?version=${ready.id}&format=${ext}`;
+		const r = await get(link);
+		assert(r.ok && r.headers.get("cache-control").includes("no-store"));
+		const body = Buffer.from(await r.arrayBuffer());
+		assert(body.toString("ascii", 0, 2) === (ext === "pdf" ? "%P" : "PK"));
+		assert.equal((await get(link, b.token)).status, 404);
+		assert.equal((await fetch(base + link)).status, 404);
+		assert(
+			!(
+				await call(
+					`/storage/v1/object/career-packets/${a.id}/${ready.id}.${ext}`,
+					b.token,
+				)
+			).ok,
+		);
+	}
+	assert(
+		(await packetPost({ action: "event", status: "applied" })).headers
+			.get("location")
+			?.includes("result=confirm"),
+	);
+	assert(
+		(
+			await packetPost({ action: "event", status: "applied", confirmed: "yes" })
+		).headers
+			.get("location")
+			?.includes("result=tracked"),
+	);
+	for (const name of ["application_packets", "application_events"])
+		assert.deepEqual(await rows(name, b.token), []);
+	console.log(
+		"PASS automatic and approved packets, private paired downloads, manual status confirmation",
+	);
 	await submit(new URLSearchParams({ action: "review", parent: next.id }));
 	assert((await rows("ranked_discovery")).every((row) => row.score === null));
 	console.log(
 		"PASS private upload, immutable original, owner isolation, draft review, score order, evidence, rerun and invalidation",
+	);
+	cv.set("parent", (await current()).id);
+	cv.set(
+		"cv",
+		new Blob([
+			"Sample Name\nsample@example.org\nTECHNICAL SKILLS\nPlatforms: Linux, Docker, Azure\nPROJECTS\nLab | Student\n- Used Linux.",
+		]),
+		"example.txt",
+	);
+	assert((await submit(cv)).headers.get("location")?.includes("saved=1"));
+	const uploaded = await current();
+	assert(uploaded.facts.every((f) => !f.verified));
+	const overlap = await (
+		await submit(
+			new URLSearchParams({
+				action: "compare",
+				description: "Linux Docker Azure Terraform",
+			}),
+		)
+	).json();
+	assert.equal(overlap.coverage, 75);
+	assert.deepEqual(overlap.missing, ["Terraform"]);
+	assert.deepEqual(await rows("keyword_comparisons", b.token), []);
+	assert(
+		(await rows("keyword_comparisons?profile_id=eq." + uploaded.id)).length >=
+			2,
+	);
+	const confirmed = await submit(
+		new URLSearchParams({ action: "confirm", parent: uploaded.id }),
+	);
+	assert(
+		confirmed.headers.get("location")?.includes("ranked=2"),
+		confirmed.headers.get("location"),
+	);
+	const actual = await current();
+	assert(actual.facts.every((f) => f.verified));
+	assert(
+		(await rows("application_packets?profile_id=eq." + actual.id)).some(
+			(r) => r.content.original && r.state === "ready",
+		),
+	);
+	console.log(
+		"PASS private keyword comparison, single confirmation and original-format export",
 	);
 } finally {
 	server.kill();

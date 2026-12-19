@@ -18,7 +18,7 @@ from listings import Listing, gate
 ROOT = Path(__file__).parents[2]
 POLICY = json.loads((ROOT / "config/sources.json").read_text(encoding="utf8"))
 ENDPOINTS = {
-    "himalayas": "https://himalayas.app/jobs/api",
+    "himalayas": "https://himalayas.app/jobs/api/search",
     "jobicy": "https://jobicy.com/api/jobs",
     "jobicy_status": "https://jobicy.com/api/jobs/status",
     "wwr": "https://weworkremotely.com/categories/remote-devops-sysadmin-jobs.rss",
@@ -122,11 +122,17 @@ def convert(n: str, x: dict[str, Any], company: str = "") -> Listing:
         )
     if n == "himalayas":
         zones = x.get("timezoneRestrictions") or []
+        places = [
+            p if isinstance(p, str) else p["name"] for p in x["locationRestrictions"]
+        ]
+        location = (
+            "Nigeria" if "Nigeria" in places else ", ".join(places) or "Worldwide"
+        )
         return Listing(
             external_id=x["guid"],
             title=x["title"],
             company=x["companyName"],
-            location=", ".join(x["locationRestrictions"]) or "Remote",
+            location=location,
             url=x["applicationLink"],
             description=x["description"],
             employment=x.get("employmentType") or "",
@@ -167,6 +173,7 @@ def convert(n: str, x: dict[str, Any], company: str = "") -> Listing:
             location=x["location"]["name"],
             url=x["absolute_url"],
             description=x.get("content") or "",
+            posted=x.get("first_published"),
             updated=x.get("updated_at"),
         )
     if n == "lever":
@@ -245,14 +252,25 @@ def collect(
         "jobicy": {"count": "100", "industry": "engineering"},
         "lever": {"mode": "json", "limit": "100"},
         "greenhouse": {"content": "true"},
-        "remotive": {"search": "devops"},
+        "remotive": {"limit": "500"},
     }.get(n, {})
     out = Result()
+    seen_ids: set[str] = set()
+    truncated = False
     try:
         for page in range(POLICY[n]["pages"]):
             if page:
                 time.sleep(1)
+            if n == "himalayas":
+                params = {
+                    "country": "NG",
+                    "sort": "recent",
+                    "q": POLICY[n]["queries"][page],
+                    "ai_training": "hide",
+                }
             rows, meta = parse(n, read(n, board.get("slug", ""), params))
+            if n == "himalayas" and len(rows) < meta.get("totalCount", 0):
+                truncated = True
             out.pages += 1
             for row in rows:
                 out.seen += 1
@@ -260,6 +278,9 @@ def collect(
                     if n == "ashby" and row.get("isListed") is not True:
                         continue
                     item = convert(n, row, board.get("company", ""))
+                    if item.external_id in seen_ids:
+                        continue
+                    seen_ids.add(item.external_id)
                     if gate(item) != "Outside scope":
                         out.items.append(item)
                 except (KeyError, ValueError, AttributeError, TypeError):
@@ -268,14 +289,15 @@ def collect(
                 raise Failure("Missing cursor")
             if n == "jobicy" and meta.get("nextCursor"):
                 params["cursor"] = meta["nextCursor"]
-            elif n == "himalayas" and rows and out.seen < meta["totalCount"]:
-                params["offset"] = str(out.seen)
+            elif n == "himalayas":
+                continue
             elif n == "lever" and len(rows) == 100:
                 params["skip"] = str(out.seen)
             else:
                 break
         else:
-            out.problem = "Page cap reached"
+            if n != "himalayas" or truncated:
+                out.problem = "Page cap reached"
     except Failure as e:
         out.problem = str(e)
     except (

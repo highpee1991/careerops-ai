@@ -142,3 +142,27 @@ npm.cmd run supabase -- stop --workdir private/phase-c-check
 ```
 
 The test checks the dedicated API port 55321 and starts a temporary web server on 3280. It does not import into the main profile.
+
+## Phase D · application packets
+
+On an existing installation update the worker lockfile, apply migrations and rebuild using the Phase C commands above. ReportLab renders the PDF with its bundled Vera fonts. The DOCX uses native paragraphs and headings. The local app requires the Python virtual environment even in production build mode.
+
+1. Sign in and open Career profile. Confirm exactly one name line and at least one contact line using their corresponding contexts. Confirm career evidence separately. Save and rescore. These identity fields appear in private files and do not affect scoring.
+2. Scoring can generate up to ten new automatic pairs per Lagos day for eligible matches at 75 or higher with no mandatory gaps and at least one included match. The worker selects exact confirmed lines. It skips previously prepared job and profile revisions. Automatic generation is local and does not send documents.
+3. Open Application packet & history on a job card. A current eligible match is required for preparation. Build a draft or start another version. Compare the original and proposed lines. Uncheck unwanted lines and select optional screening answers. Save changes before approving. Reset restores the verified lines.
+4. Review the saved preview and evidence before approving both files. Unsupported edits cannot be approved. To substantiate a genuinely new assertion, import the correct source CV, review the new facts and rescore. Missing mandatory evidence, unsupported glyphs or mismatched extraction block release. Check the two downloads in your own PDF viewer and Word before use.
+5. Review draft cover text and answers and copy them as needed. Unknown salary, authorization and declaration answers remain manual. Open the provider link yourself. There are no submission, legal acceptance or messaging actions. After personally submitting, select Applied, confirm submission and record the status. The event history stays separate from file readiness.
+
+Run the isolated test in the Phase C section after copying all migrations. The extended test covers Phase D automatically. Each file is limited to 1 MiB. An interrupted upload may leave an inaccessible, unreferenced object. No automatic deletion or cleanup is performed.
+
+## DOCX visual inspection
+
+Install LibreOffice Writer and the locked Python packages. On Windows the check discovers the standard Program Files installation or soffice on PATH. Run `npm.cmd run check:layout` from the repository root. Each run generates short and long synthetic CVs, converts their DOCX files through headless LibreOffice with an isolated temporary profile, and writes comparison PDFs and page images under ignored private/layout-checks/. Review every PNG for clipping, overlaps, spacing and legibility. Files named with “native” are the direct PDF exports. The other PDFs are LibreOffice previews. No real profile or database is accessed.
+
+The command checks whitespace-normalized text, pagination, blank pages, heading placement and ink within the outer 28 points. Automated tests cannot verify every layout issue. Check the final CV in the intended reader before applying.
+
+## 19 December 2026 · CV comparison and discovery
+
+Use /profile to upload and compare immediately. For recognized single-column CVs confirm the source once to score eligible jobs. Earlier compatible uploads can use the same confirmation. Manual line review switches to the standard template. Source-layout export requires LibreOffice and uses Calibri where installed. Replacing the source creates a new version. The dashboard supports private unsaved description comparison and a 70% keyword view. Check eligibility separately.
+
+Run npm.cmd run supabase -- migration up before the first comparison. Run npm.cmd run discover for approved feeds subject to cooldowns, or npm.cmd run compare to refresh local keyword overlap only. Scoring confirmed evidence remains available from /profile. No scheduled refresh is enabled.

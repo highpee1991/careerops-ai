@@ -1,4 +1,4 @@
-﻿# Research references and source policy
+# Research references and source policy
 
 Existing projects are design references, not evidence every feature works today or that their scraping methods are permitted. Review their licenses before reuse; build a distinct project.
 
@@ -47,15 +47,15 @@ See [machine-readable policy](../config/sources.json). Each adapter uses a fixed
 
 | Provider and reference | Configured scope | Limits and interpretation |
 | --- | --- | --- |
-| [Himalayas](https://himalayas.app/docs/remote-jobs-api) | First five browse pages of 20 | Two-hour local cooldown. Preserve applicationLink, visible credit, pubDate seconds and location/timezone restrictions. Suppress expired listing details. Truncation is partial |
-| [Jobicy](https://jobicy.com/jobs-rss-feed) | Public engineering filter, up to five 100-row cursor pages | Hourly local cooldown, below 30 requests/second. Original pubDate. Public listing links only. Feed window and delay apply. Check up to 100 previously seen IDs on demand |
+| [Himalayas](https://himalayas.app/docs/remote-jobs-api) | 15 Nigeria-filtered search queries, most recent page per query | Two-hour local cooldown. Preserve applicationLink, visible credit, pubDate seconds and location/timezone restrictions. Suppress expired listing details. Truncation is partial |
+| [Jobicy](https://jobicy.com/jobs-rss-feed) | Public engineering filter, up to twelve 100-row cursor pages | Hourly local cooldown, below 30 requests/second. Original pubDate. Public listing links only. Feed window and delay apply. Check up to 100 previously seen IDs on demand |
 | [We Work Remotely](https://weworkremotely.com/remote-job-rss-feed) | DevOps and Sysadmin RSS | Six-hour cooldown. Keep item links, RSS pubDate and region. Review conflicts with description |
-| [Remotive](https://github.com/remotive-com/remote-jobs-api) | Public DevOps keyword query | Six-hour cooldown, 24-hour publication delay. Keep source links and credit. No third-party reposting or signup collection. Zone-less publication times require verification |
-| [Greenhouse](https://developers.greenhouse.io/job-board.html) | Board jobs with content | Update time alone cannot prove publication |
+| [Remotive](https://github.com/remotive-com/remote-jobs-api) | Public feed, up to 500 rows | Six-hour cooldown, 24-hour publication delay. Keep source links and credit. No third-party reposting or signup collection. Zone-less publication times require verification |
+| [Greenhouse](https://developers.greenhouse.io/job-board.html) | Board jobs with content | Use first_published where available. Update time alone cannot prove publication |
 | [Lever](https://github.com/lever/postings-api) | Global API, up to five pages of 100 published posts | Original date unknown |
 | [Ashby](https://developers.ashbyhq.com/docs/public-job-posting-api) | Listed public jobs only | Last publication is insufficient to establish original age |
 
-The three ATS adapters have no configured companies. Before enabling a board, verify the official employer career site, provider terms and permitted access, then add a board entry with company, domain, slug, proof URL, reviewed date and approved set to true. No ATS live coverage is claimed. Use the standard provider hostname only. A six-hour local cooldown applies per board.
+Greenhouse, Lever and Ashby use reviewed boards in config/sources.json. Paystack is disabled following a 404. Before enabling a board, verify the official employer career site, provider terms and permitted access, then add a board entry with company, domain, slug, proof URL, reviewed date and approved set to true. Coverage varies with public listings, provider availability and validation. Use the standard provider hostname only. A six-hour local cooldown applies per board.
 
 ### Nigeria alert plan
 

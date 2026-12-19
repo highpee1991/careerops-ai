@@ -148,3 +148,27 @@ main.profile a {
 	color: #075f52;
 	margin-right: 16px;
 }
+main.profile.packet article {
+	margin: 20px 0;
+}
+.packet textarea {
+	display: block;
+	margin: 10px 0;
+	width: 100%;
+	padding: 12px;
+	border: 1px solid #9fb2ae;
+	border-radius: 8px;
+	min-height: 70px;
+	resize: vertical;
+}
+.packet button,
+.packet span.flex {
+	margin-top: 18px;
+}
+.packet ins {
+	background: #d5f8e7;
+	text-decoration: none;
+}
+.packet del {
+	color: #854128;
+}

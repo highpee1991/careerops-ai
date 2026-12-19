@@ -69,3 +69,23 @@ Local discovery and the first authenticated live slice are complete. See [covera
 ## Phase C checkpoint
 
 Local import, review, deterministic matching, ranked UI and isolated integration checks are complete. External provider tested with a simulated response only. Next is Prompt 5, Phase D. Build evidence-linked approved wording and comparison before generating paired private DOCX/PDF packets. Continue to block unsupported claims and automatic submission.
+
+## Phase D plan
+
+Preserve the original CV. Bind each packet to the current approved facts, listing revision and template. Let the owner review the ordered CV, changes, evidence and draft answers. Render and verify both formats before private release. Provide copyable text, the source application link and a manual event history. Validate on the isolated synthetic stack before updating the main dashboard.
+
+## Phase D checkpoint
+
+Local packet preparation and tracking are implemented. DOCX layout verification passed in LibreOffice on short and multi-page synthetic samples. Prompt 6, Phase E, is next for dashboard completion, CV library, scheduling, run health, owner alerts and exports. Do not activate a schedule or live notification credentials implicitly.
+
+## Usability correction before Phase E
+
+Replace mandatory line-by-line matching with automatic local keyword comparison and one source confirmation for exports. Preserve original CV section order and boundaries. Add a 70+ filter alongside all eligible and verification queues. Expand authorized discovery with Nigeria-targeted searches and verified employer boards. Keep LinkedIn and Indeed user-assisted.
+
+## 19 December 2026 · CV comparison and discovery
+
+Implemented the CV usability correction locally. Next discovery work covers partial source diagnostics and additional permitted regional boards. Continue to separate provisional keyword overlap from verified fit.
+
+## Discovery quality pilot
+
+Use Greenhouse first_published where supplied. Measure additional boards by unique eligible jobs and verified fit per week. Trial adjacent cloud support, Linux administration and deployment roles with explicit relevant stack evidence. Check Nigerian employer career sites first. Preserve current eligibility gates and evaluate aggregator provenance before enabling new feeds.

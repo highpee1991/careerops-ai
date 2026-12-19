@@ -14,6 +14,8 @@ class Strict(BaseModel):
 
 
 Context = Literal[
+    "name",
+    "contact",
     "unspecified",
     "employment",
     "project",
@@ -42,6 +44,8 @@ class Fact(Strict):
     ]
     context: Context = "unspecified"
     verified: bool = False
+    style: str = ""
+    links: list[str] = Field(default_factory=list)
 
 
 def extract(blob: bytes, ext: str) -> str:

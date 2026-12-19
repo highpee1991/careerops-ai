@@ -55,3 +55,25 @@ Prompt 4 authorized. Phase B work remains in the working tree. Updated the roadm
 - Passed 39 Python tests including synthetic PDF, DOCX and TXT parsing, years and context, unsupported claims, mandatory gaps, provider contract and budget. Ruff, strict mypy, TypeScript and production build passed.
 - npm run test:profile passed on a separate local stack using a fictional TXT upload, private object read/write checks, draft and review, owner isolation, eligibility filtering, repeat scoring, cached rubric switching, rank order and invalidation. The isolated stack was stopped with test data preserved. Main dashboard restarted. Web smoke and npm run integration passed.
 - No real profile imported. No external AI request, live billing test, hosted CI or deployment. No active local blockers. Phase D unstarted.
+
+## 19 December 2026 · Phase D
+
+- Completed evidence-backed packet drafts, controlled wording review, ordered CV sections, paired private exports, automatic generation on scoring, cover and answer drafts, provider links and manual tracking. Applied the packet migration on the isolated project and main local database.
+- Verified 51 Python tests, Ruff, strict mypy, pip check, web build and signed-out smoke test. npm run test:profile passed on the isolated stack with synthetic records. The test stack was stopped and the main dashboard restarted. No real CV processed or application submitted during testing.
+- PDF visually inspected. Both file formats passed text checks. Microsoft Word automation stalled and was stopped without a visual DOCX result. Hosted CI not run. No Phase E work started.
+
+## 19 December 2026 · Phase D visual verification complete
+
+Installed LibreOffice 26.8.3.1 via WinGet with installer hash verification. npm.cmd run check:layout passed on both fictional CVs. Visually inspected all six pages across LibreOffice DOCX previews and native PDFs. No visible clipping, overlap, missing glyphs or detached headings. Page breaks matched. No real CV was used. Hosted CI and Microsoft Word-specific rendering remain unverified.
+
+## 19 December 2026 · CV comparison and discovery
+
+Completed local CV comparison, one confirmation for recognized layouts, original-format DOCX/PDF, paste comparison, 70% filter and expanded live discovery. Applied migrations through 00800 locally and on the isolated test stack. The supplied PDF was inspected privately. LibreOffice reconstruction retained two pages and all source text after whitespace normalization. No user facts were approved or applications sent.
+
+Passed 57 Python tests, Ruff, strict mypy, npm test, lint, typecheck, production build, web smoke, isolated profile workflow with source export and owner isolation, and signed-in dashboard checks. Test database stopped. Main dashboard running. Partial coverage remains on Ashby and Himalayas. Paystack disabled after 404. LinkedIn and Indeed remain user-assisted. Hosted CI, employer ATS acceptance and Phase E remain outstanding.
+
+## 19 December 2026 · Discovery audit
+
+Reviewed four GitHub references. Of 268 stored rows, 99 failed location, 88 expired, 7 internships, 10 restrictions unresolved, 62 dates unknown, 2 eligible. All 56 Canonical date reviews matched older first publications in the public feed. Added Greenhouse first_published support and regression coverage. Ruff, strict mypy and 57 tests passed. No new source enabled. Existing records await refresh. Phase E remains unstarted.
+
+Local checkpoint on 19 December 2026 covers Phase D packets and discovery updates. Lint, typecheck, npm test and 57 worker tests passed. Discovery refresh remains pending. Phase E remains unstarted.

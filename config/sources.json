@@ -5,7 +5,24 @@
     "credit": "Himalayas",
     "date": "pubDate",
     "cooldown_hours": 2,
-    "pages": 5
+    "pages": 15,
+    "queries": [
+      "devops",
+      "cloud engineer",
+      "platform engineer",
+      "site reliability",
+      "infrastructure engineer",
+      "azure",
+      "terraform",
+      "cloud support",
+      "systems engineer",
+      "release engineer",
+      "cloud security",
+      "kubernetes",
+      "linux",
+      "aws",
+      "CI/CD"
+    ]
   },
   "jobicy": {
     "docs": "https://jobicy.com/jobs-rss-feed",
@@ -13,7 +30,7 @@
     "credit": "Jobicy",
     "date": "pubDate",
     "cooldown_hours": 1,
-    "pages": 5
+    "pages": 12
   },
   "wwr": {
     "docs": "https://weworkremotely.com/remote-job-rss-feed",
@@ -35,10 +52,35 @@
     "docs": "https://developers.greenhouse.io/job-board.html",
     "reviewed": "2026-12-19",
     "credit": "Greenhouse",
-    "date": "updated_at only",
+    "date": "first_published when available",
     "cooldown_hours": 6,
     "pages": 1,
-    "boards": []
+    "boards": [
+      {
+        "slug": "moniepoint",
+        "company": "Moniepoint",
+        "domain": "moniepoint.com",
+        "proof": "https://job-boards.greenhouse.io/moniepoint",
+        "reviewed": "2026-12-19",
+        "approved": true
+      },
+      {
+        "slug": "paystack",
+        "company": "Paystack",
+        "domain": "paystack.com",
+        "proof": "https://job-boards.greenhouse.io/paystack",
+        "reviewed": "2026-12-19",
+        "approved": false
+      },
+      {
+        "slug": "canonical",
+        "company": "Canonical",
+        "domain": "canonical.com",
+        "proof": "https://job-boards.greenhouse.io/canonical",
+        "reviewed": "2026-12-19",
+        "approved": true
+      }
+    ]
   },
   "lever": {
     "docs": "https://github.com/lever/postings-api",
@@ -47,7 +89,24 @@
     "date": "unknown",
     "cooldown_hours": 6,
     "pages": 5,
-    "boards": []
+    "boards": [
+      {
+        "slug": "binance",
+        "company": "Binance",
+        "domain": "binance.com",
+        "proof": "https://jobs.lever.co/binance",
+        "reviewed": "2026-12-19",
+        "approved": true
+      },
+      {
+        "slug": "sysdig",
+        "company": "Sysdig",
+        "domain": "sysdig.com",
+        "proof": "https://jobs.lever.co/sysdig",
+        "reviewed": "2026-12-19",
+        "approved": true
+      }
+    ]
   },
   "ashby": {
     "docs": "https://developers.ashbyhq.com/docs/public-job-posting-api",
@@ -56,6 +115,23 @@
     "date": "last publication only",
     "cooldown_hours": 6,
     "pages": 1,
-    "boards": []
+    "boards": [
+      {
+        "slug": "M-KOPA",
+        "company": "M-KOPA",
+        "domain": "m-kopa.com",
+        "proof": "https://jobs.ashbyhq.com/M-KOPA",
+        "reviewed": "2026-12-19",
+        "approved": true
+      },
+      {
+        "slug": "supabase",
+        "company": "Supabase",
+        "domain": "supabase.com",
+        "proof": "https://jobs.ashbyhq.com/supabase",
+        "reviewed": "2026-12-19",
+        "approved": true
+      }
+    ]
   }
 }

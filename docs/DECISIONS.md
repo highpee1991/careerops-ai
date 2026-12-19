@@ -29,3 +29,19 @@ Evaluate rolling age at query time. A date without a timezone has a conservative
 Preserve the complete original privately. Default to reviewable source lines with suggested types and explicit owner-selected contexts. Leave all uploads unconfirmed and avoid guessing employers, years or professional use. Use pypdf and python-docx locally. The Next server invokes the virtual environment worker over standard input without shell arguments containing secrets. This is a local deployment design. Revisit the worker boundary for hosted execution.
 
 Use a separate local test project to keep fictional profile history out of the main account. Choose deterministic local extraction by default. Real extraction requires private configuration, per-run consent and permitted sources. Reuse stored reports when reselecting a rubric.
+
+## Phase D · 19 December 2026
+
+Use one ordered list of validated text blocks for both formats. Prioritize matched sections and skill lines while retaining source order within employment and projects. Keep lab and independent evidence distinct. Name and contact require specific profile contexts and never earn credit. Allow narrow edits such as removing a leading bullet, removing first-person wording or changing terminal punctuation. Save arbitrary proposals as blocked drafts. Approval alone cannot authorize invented facts.
+
+Publish only after paired rendering, extraction checks and both uploads. Authenticate each download and compare its content digest. Existing approved versions remain available as history. Use an explicit action to record Applied. No external document service or employer messaging.
+
+Use headless LibreOffice Writer for repeatable DOCX layout checks. Render only generated synthetic inputs in this check. Use a new temporary office profile per conversion and retain previews in ignored local storage. The hosted workflow runs the automated portion. Native Microsoft Word layout can vary.
+
+## 19 December 2026 · CV comparison and discovery
+
+Use distinct local vocabulary overlap for discovery, including unconfirmed uploads. Require four detected terms for a percentage. Keep verified fit, location, freshness and mandatory requirements separate. Preserve original text and reorder only inside skills and contiguous bullet groups. Re-read the private master and validate its digest at confirmation. Use isolated LibreOffice conversion for source-layout PDFs and retain the standard renderer for manual profiles.
+
+## Discovery audit
+
+Adopt the employer watchlist approach from [Jhunt](https://github.com/ShayanHussainSB/jhunt) and evaluate provenance and employer-link deduplication from [AIHawk](https://github.com/feder-cr/Jobs_Applier_AI_Agent/blob/main/docs/data-sources.md). Treat [JobMatchAI](https://github.com/wadekarg/JobMatchAI) and [Job Tracker](https://github.com/YasminElsaddik/Job-tracker-extension-) as user-assisted capture references. No third-party data import, automatic applications or mailbox integration. Greenhouse first_published is distinct from updated_at.

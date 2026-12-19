@@ -27,10 +27,8 @@ const python =
 	process.platform === "win32"
 		? ".venv/Scripts/python.exe"
 		: ".venv/bin/python";
-const worker = spawnSync(
-	python,
-	["services/worker/discover.py", ...process.argv.slice(2)],
-	{
+const run = (args) =>
+	spawnSync(python, args, {
 		stdio: "inherit",
 		env: {
 			...process.env,
@@ -38,6 +36,12 @@ const worker = spawnSync(
 			SUPABASE_PUBLISHABLE_KEY,
 			OWNER_TOKEN: session.access_token,
 		},
-	},
-);
-process.exitCode = worker.status ?? 1;
+	});
+const mode = process.argv[2];
+if (mode !== "--compare")
+	process.exitCode =
+		run(["services/worker/discover.py", ...process.argv.slice(2)]).status ?? 1;
+if (["--compare", "--live", "--manual"].includes(mode)) {
+	const result = run(["services/worker/keywords.py"]);
+	if (result.status !== 0) process.exitCode = 1;
+}

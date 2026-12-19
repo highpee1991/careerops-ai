@@ -1,3 +1,4 @@
+import Compare from "./compare";
 import { api } from "./data";
 
 type Origin = {
@@ -13,6 +14,9 @@ import { Explanation, type Match } from "./match";
 
 type Row = Match & {
 	id: string;
+	coverage: number | null;
+	present: string[] | null;
+	missing: string[] | null;
 	today: boolean;
 	first_seen_at: string;
 	earliest: string | null;
@@ -44,6 +48,8 @@ const labels: Record<string, string> = {
 	manual: "Manual import",
 };
 const views: Record<string, string> = {
+	"All leads": "or=(decision.eq.Eligible,decision.like.Verify*)",
+	"70%+ keywords": "coverage=gte.70",
 	Active: "decision=eq.Eligible",
 	Today: "today=eq.true",
 	"Needs Verification": "decision=like.Verify*",
@@ -77,25 +83,37 @@ export default async function Discovery({
 	params: { view?: string; page?: string };
 }) {
 	const view =
-		params.view && Object.hasOwn(views, params.view) ? params.view : "Active";
+		params.view && Object.hasOwn(views, params.view)
+			? params.view
+			: "All leads";
 	const page = Math.min(
 		10000,
 		Math.max(1, Number.parseInt(params.page || "1", 10) || 1),
 	);
 	const href = (key: string, num = 1) =>
 		`/?view=${encodeURIComponent(key)}&page=${num}`;
-	let rows: Row[], health: Health[];
+	let rows: Row[],
+		health: Health[],
+		counts: {
+			total: number;
+			active: number;
+			strong: number;
+			review: number;
+			promising: number;
+		};
 	try {
-		const [jobs, runs] = await Promise.all([
+		const [jobs, runs, stats] = await Promise.all([
 			api(
-				`/rest/v1/ranked_discovery?${views[view]}&order=score.desc.nullslast,latest.desc.nullslast,id&limit=11&offset=${(page - 1) * 10}`,
+				`/rest/v1/job_search?${views[view]}&order=coverage.desc.nullslast,score.desc.nullslast,latest.desc.nullslast,id&limit=11&offset=${(page - 1) * 10}`,
 				token,
 			),
 			api("/rest/v1/source_health?order=source", token),
+			api("/rest/v1/search_counts", token),
 		]);
-		if (!jobs.ok || !runs.ok) throw Error();
+		if (!jobs.ok || !runs.ok || !stats.ok) throw Error();
 		rows = await jobs.json();
 		health = await runs.json();
+		[counts] = await stats.json();
 	} catch {
 		return (
 			<p role="alert">
@@ -110,30 +128,51 @@ export default async function Discovery({
 				<a href="/profile">Career profile &amp; scoring →</a>
 			</div>
 			<p>Nigeria & worldwide remote · All times in Lagos</p>
-			<div className="grid gap-3 mt-6 sm:grid-cols-2 lg:grid-cols-4">
-				{health.map((h) => (
-					<div
-						key={h.source}
-						className="bg-white border border-slate-200 rounded-xl p-4"
-					>
-						<strong>{labels[h.source] ?? h.source}</strong>
+			<article className="my-4">
+				<h2>
+					{counts.active} eligible · {counts.review} need verification
+				</h2>
+				<p>
+					Of {counts.total} saved listings, {counts.strong} eligible and{" "}
+					{counts.promising} unverified roles share at least 70% of detected job
+					keywords with your CV.
+				</p>
+				<p>
+					Coverage counts distinct terms from a fixed vocabulary. It includes
+					optional skills and does not measure experience, eligibility or ATS
+					success.
+				</p>
+				<Compare />
+			</article>
+			<details>
+				<summary>Source status · {health.length} feeds and boards</summary>
+				<div className="grid gap-3 mt-6 sm:grid-cols-2 lg:grid-cols-4">
+					{health.map((h) => (
 						<div
-							className={
-								h.outcome === "success" ? "text-emerald-800" : "text-amber-800"
-							}
+							key={h.source}
+							className="bg-white border border-slate-200 rounded-xl p-4"
 						>
-							{h.outcome} {h.detail && `· ${h.detail}`}
+							<strong>{labels[h.source] ?? h.source}</strong>
+							<div
+								className={
+									h.outcome === "success"
+										? "text-emerald-800"
+										: "text-amber-800"
+								}
+							>
+								{h.outcome} {h.detail && `· ${h.detail}`}
+							</div>
+							{["success", "partial"].includes(h.outcome) && (
+								<p>
+									{h.retained} retained / {h.scanned} scanned
+								</p>
+							)}
+							{h.invalid > 0 && <p>{h.invalid} invalid</p>}
+							<small>{date(h.started_at)}</small>
 						</div>
-						{["success", "partial"].includes(h.outcome) && (
-							<p>
-								{h.retained} retained / {h.scanned} scanned
-							</p>
-						)}
-						{h.invalid > 0 && <p>{h.invalid} invalid</p>}
-						<small>{date(h.started_at)}</small>
-					</div>
-				))}
-			</div>
+					))}
+				</div>
+			</details>
 			<nav className="flex flex-wrap gap-2 my-6">
 				{Object.keys(views).map((key) => (
 					<a
@@ -169,6 +208,36 @@ export default async function Discovery({
 						{!hidden && (
 							<>
 								<h2>{j.title}</h2>
+								{row.present && row.missing && (
+									<div className="my-3 p-4 rounded-xl bg-slate-50">
+										<strong>
+											{row.coverage === null
+												? "Fewer than four terms detected"
+												: `${row.coverage}% keyword coverage`}{" "}
+											· {row.present.length}/
+											{row.present.length + row.missing.length}
+										</strong>
+										<p className="text-emerald-900">
+											In your CV · {row.present.join(", ") || "None detected"}
+										</p>
+										{row.missing.length > 0 && (
+											<p className="text-amber-900">
+												Missing from CV · {row.missing.join(", ")}
+											</p>
+										)}
+									</div>
+								)}
+								{row.decision.startsWith("Verify") && (
+									<p>
+										Check the original listing before applying. Exports are
+										locked until eligible.
+									</p>
+								)}
+								{row.decision === "Eligible" && (
+									<a href={`/packet/${row.id}`}>
+										Application packet &amp; history →
+									</a>
+								)}
 								{row.decision === "Eligible" && <Explanation row={row} />}
 								<p>
 									{j.location || "Location unclear"}

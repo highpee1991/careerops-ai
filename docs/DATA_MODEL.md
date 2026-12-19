@@ -36,3 +36,13 @@ Use null for unknown values. Track retention preferences, deletion of private ar
 The private career-masters bucket accepts new objects in the configured owner's folder. Authenticated clients have no overwrite or delete policy. Each upload generates a new object path and SHA-256 digest. profile_versions is append-only with parent ID, master path and a JSON snapshot of line-based facts. Each fact carries a stable ID, extracted line number, original text, proposed kind, context and approval state. Import creates new IDs. Review keeps the IDs and changes the snapshot.
 
 job_matches references the owner, vacancy and profile version. The listing revision is the SHA-256 digest of the selected normalized source record. Reports include category results, weights, source quotes, evidence IDs and mandatory gaps. Only selected_at can change. current_profile and ranked_discovery are security-invoker views.
+
+## Phase D records
+
+application_packets stores a draft or ready snapshot keyed to the owner, vacancy, profile, exact listing revision, match rubric and single-column template. Drafts retain original and edited lines, contexts, evidence IDs and blocking reasons. A manual release points to its approved draft. Each pair has two SHA-256 digests. The private career-packets bucket uses owner UUID and immutable packet UUID paths. Object reads require a matching ready row. RLS scopes packet and event history to the owner. The daily automatic limit is enforced in the database and worker.
+
+application_events stores append-only manual statuses, timestamps, notes and submission confirmation. Applied requires an explicit confirmation flag. Creating an export does not record submission.
+
+## 19 December 2026 · CV comparison and discovery
+
+Owner-scoped keyword_comparisons bind term sets and optional percentages to profile, vacancy and revision. Security-invoker job_search and search_counts expose current comparisons for eligible and verification rows. Source profiles store paragraph styles and contact links with facts. Historical packet content retains its own ordered blocks.

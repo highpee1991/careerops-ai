@@ -36,6 +36,11 @@ jobs:
           .venv/bin/python -m pytest -q services/worker
           npm run build
           node scripts/web-smoke.mjs
+      - name: Verify synthetic DOCX and PDF layouts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-writer fonts-liberation2
+          npm run check:layout
       - name: Migrate fresh local database and verify owner isolation
         run: |
           npm run supabase -- start > /dev/null

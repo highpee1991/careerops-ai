@@ -1,44 +1,8 @@
-import { spawn } from "node:child_process";
-import { resolve } from "node:path";
 import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
 import { allowed } from "../../data";
+import { worker } from "../../worker";
 
-function worker(input: unknown): Promise<string> {
-	const root = resolve(process.cwd(), "../..");
-	const python = resolve(
-		root,
-		process.platform === "win32"
-			? ".venv/Scripts/python.exe"
-			: ".venv/bin/python",
-	);
-	return new Promise((done, fail) => {
-		const child = spawn(python, ["services/worker/profile_cli.py"], {
-			cwd: root,
-			timeout: 90000,
-			windowsHide: true,
-			stdio: ["pipe", "pipe", "ignore"],
-			env: {
-				NODE_ENV: process.env.NODE_ENV,
-				SystemRoot: process.env.SystemRoot,
-				PATH: process.env.PATH,
-				PYTHONUTF8: "1",
-				CAREEROPS_TEST_STACK: process.env.CAREEROPS_TEST_STACK,
-			},
-		});
-		let out = "";
-		child.stdout.on("data", (part) => {
-			out += part;
-		});
-		child.once("error", fail);
-		child.stdin.on("error", fail);
-		child.once("close", (code) => {
-			if (code === 0) done(out);
-			else fail(new Error("Worker failed"));
-		});
-		child.stdin.end(JSON.stringify(input));
-	});
-}
 export async function POST(req: NextRequest) {
 	const host = req.headers.get("host");
 	if (
@@ -63,10 +27,24 @@ export async function POST(req: NextRequest) {
 		const data: Record<string, unknown> = {
 			action,
 			token,
+			auto: true,
 			owner: process.env.OWNER_ID,
 			key: process.env.SUPABASE_PUBLISHABLE_KEY,
 			parent: form.get("parent") || null,
 		};
+		if (action === "compare") {
+			const description = form.get("description");
+			if (
+				typeof description !== "string" ||
+				!description.trim() ||
+				description.length > 50000
+			)
+				return new Response(null, { status: 400 });
+			return NextResponse.json(
+				JSON.parse(await worker({ ...data, description })),
+				{ headers: { "Cache-Control": "no-store" } },
+			);
+		}
 		if (action === "import") {
 			const file = form.get("cv");
 			if (!(file instanceof File) || file.size > 1048576 || !file.size)
@@ -79,14 +57,18 @@ export async function POST(req: NextRequest) {
 			);
 			if (Object.values(data.choices as object).includes("unspecified"))
 				return back("error=context");
-		} else if (action !== "score" && action !== "external")
+		} else if (
+			action !== "score" &&
+			action !== "external" &&
+			action !== "confirm"
+		)
 			return new Response(null, { status: 400 });
 		if (action === "external" && form.get("consent") !== "yes")
 			return back("error=provider");
 		const result = JSON.parse(await worker(data));
 		if (result.saved) return back("saved=1");
 		return back(
-			`ranked=${result.ranked}&pending=${result.pending}&failed=${result.failed}`,
+			`ranked=${result.ranked}&pending=${result.pending}&failed=${result.failed}&generated=${result.generated}`,
 		);
 	} catch {
 		return back("error=worker");

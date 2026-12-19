@@ -14,3 +14,7 @@ The first checks repository safeguards. The second checks local tools and Docker
 - [Product](docs/PRODUCT_SPEC.md), [architecture](docs/ARCHITECTURE.md), [data](docs/DATA_MODEL.md), [matching](docs/SCORING.md)
 - [Sources](docs/SOURCE_POLICY.md), [security](docs/SECURITY.md), [tests](docs/TEST_PLAN.md)
 - [Roadmap](docs/ROADMAP.md), [progress](docs/PROGRESS.md), [decisions](docs/DECISIONS.md), [next session](docs/HANDOFF.md)
+
+## Application packets
+
+After scoring, open Application packet & history from a job card. Confirm name and contact lines in Career profile before preparing private PDF and DOCX files. Review the [runbook](docs/RUNBOOK.md) for supported edits, download checks and manual submission tracking.

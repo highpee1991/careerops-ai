@@ -137,12 +137,27 @@ ROLE = re.compile(
 
 def gate(j: Listing) -> str:
     title = j.title.lower()
-    if re.search(r"\b(interns?|internships?)\b", title + " " + j.employment.lower()):
-        return "Internship"
-    if not ROLE.search(title) or re.search(
+    overlap = (
+        re.search(
+            r"\b(?:engineering|engineer|operations|administrator|technical support|sysadmin|architect|developer)\b",
+            title,
+        )
+        and len(
+            set(
+                re.findall(
+                    r"\b(?:terraform|aws|azure|kubernetes|docker|ci/cd|devops|linux|gcp|iac)\b",
+                    j.description.lower(),
+                )
+            )
+        )
+        >= 3
+    )
+    if (not ROLE.search(title) and not overlap) or re.search(
         r"\b(sales|recruiter|marketing|account executive|civil)\b", title
     ):
         return "Outside scope"
+    if re.search(r"\b(interns?|internships?)\b", title + " " + j.employment.lower()):
+        return "Internship"
     if re.search(r"systems? engineer|finops", title) and not re.search(
         r"cloud|azure|aws|devops|gcp|kubernetes",
         title + " " + j.description,
@@ -151,6 +166,17 @@ def gate(j: Listing) -> str:
         return "Outside scope"
     loc = j.location.lower()
     body = loc + " " + title + " " + j.description.lower()
+    if re.search(
+        r"\b(?:americas|amer|latam|apac|asia|mexico|china|london|nairobi|san francisco|serbia|brazil|taiwan|japan|poland|argentina|spain|italy|south america|north america)\b",
+        j.location,
+        re.IGNORECASE,
+    ) and not re.search(r"\b(nigeria|lagos|abuja|worldwide|global|africa|emea)\b", loc):
+        return "Incompatible location"
+    if re.search(
+        r"\b(?:u\.s\.|united states|us|uk|eu|canada|india|europe)\s+(?:residents? only|applicants? only|citizens? only)|must (?:be )?(?:located|work|based) (?:within|from|in) (?:the )?(?:u\.s\.|usa?\b|uk\b|united states|canada|europe|india)",
+        body,
+    ):
+        return "Incompatible location"
     if re.search(
         r"\b(us|usa|uk|united states|united kingdom|eu|canada)[ -]+only\b|must (?:live|reside|be based) in (?:the )?(?:us\b|usa|uk\b|united states|canada|europe)|(?:excluding|except|excludes) nigeria",
         body,
@@ -166,6 +192,11 @@ def gate(j: Listing) -> str:
         and loc.strip() not in ("onsite", "hybrid", "on-site")
     ):
         return "Incompatible location"
+    if re.search(
+        r"\b(?:remote|hybrid)\s*[-:(]\s*(?:india|brazil|germany|united states|united kingdom|london|spain|poland)|\b(?:us|uk|eu|canada|emea)\s*[-:]\s*remote|reside in|living in|work from (?:the )?(?:us|uk|canada|europe)\b",
+        body,
+    ):
+        return "Verify restrictions"
     if j.restrictions or re.search(
         r"work authori[sz]|visa|sponsor(ship)?\b|residency|citizen|time ?zones?|utc[ +\-]|eligible to work|right to work|must be located|must reside|must be based|only (?:open|available)|work permit|remote\s*[-:]\s*(?:usa?\b|uk\b|canada|europe)|eligible hiring locations|based in|us zone|country restrictions|applicants from|located in",
         body,
