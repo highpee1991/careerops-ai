@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { allowed, api } from "../data";
 import type { Profile } from "./model";
+import Organized from "./organized";
 import Review from "./review";
 
 const errors: Record<string, string> = {
@@ -59,7 +60,20 @@ export default async function ProfilePage({
 			)}
 			{p && (
 				<>
-					<Review profile={p} initial={query.section} />
+					<Organized key={p.id} parent={p.id} />
+					{!confirmed && !query.layout && (
+						<p>
+							<a href="/profile?layout=original">
+								Review original layout options
+							</a>
+						</p>
+					)}
+					<details id="manual" open={!!query.section}>
+						<summary>
+							Evidence editor, decisions, history and career preferences
+						</summary>
+						<Review profile={p} initial={query.section} />
+					</details>
 					<p className="my-4">
 						Individual review uses the standard layout. Earlier versions and
 						your original file stay private. Saving changes requires fresh
@@ -98,7 +112,8 @@ export default async function ProfilePage({
 						{confirmed ? "Confirmed profile" : "Your CV is ready to compare"}
 					</h2>
 					<a href="/">See keyword matches →</a>
-					{!confirmed &&
+					{query.layout === "original" &&
+						!confirmed &&
 						!p.facts.some((f) => f.reviewed || f.details?.section) &&
 						(p.facts[0].style === "name" ||
 							(p.facts[0].style === undefined &&

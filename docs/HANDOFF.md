@@ -76,3 +76,13 @@ After review, the next implementation milestone is 3, Gmail readiness. Check git
 ## Milestone 2 publication
 
 Subsequent owner authorization covers this commit and push to origin/main. Verify with git log -1 --oneline and git status -sb. The next owner review and Gmail boundaries above still apply.
+
+## Current stop · 2026-12-20 · AI Foundation and Intelligent Career Profile
+
+main at 472dfea with uncommitted worker, web, test, ignore and documentation changes. This supersedes earlier milestone instructions and commit approvals. No new deployment, publication or mailbox authorization. Preserve the pre-existing untracked apps/web/AGENTS.md.
+
+Next task is owner acceptance at http://127.0.0.1:3000/profile. Inspect the three ambiguous contexts, joins, duplicate suppression and technology attribution before owner approval. Verify the approved-only scoring and paired export with synthetic data when the isolated packet budget permits. Keep the existing CV and held evidence intact. Do not approve on the owner's behalf. Free Gemini receives only an explicitly approved outline. See [configuration](INTEGRATION_SETUP.md) and [review](CAREER_PROFILE.md).
+
+Run git status -sb, npm.cmd test, npm.cmd run lint, npm.cmd run typecheck, .venv\Scripts\ruff check services/worker, .venv\Scripts\ruff format --check services/worker, .venv\Scripts\python -m mypy --strict services/worker, .venv\Scripts\python -m pytest -q services/worker, npm.cmd run build and node scripts/web-smoke.mjs. For isolated packet coverage follow RUNBOOK and use npm.cmd run test:profile only with test capacity. The authorized live smoke was already consumed. Do not repeat or start Gmail.
+
+The owner authorized committing and pushing this AI Foundation change to origin/main. Verify the resulting revision with git log -1 --oneline and git status -sb. Owner acceptance remains pending.

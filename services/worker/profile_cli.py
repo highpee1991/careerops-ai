@@ -145,10 +145,19 @@ def execute(client: httpx.Client, data: dict[str, Any]) -> dict[str, Any]:
         from packets import packet_action
 
         return packet_action(client, owner, current, data)
+    if action == "organize":
+        from semantic import organize, reconstruct
+
+        return organize(
+            reconstruct(current["facts"]),
+            data["payload"].get("consent") == "outline-free",
+        )
     if action == "manage":
         from bank import change
+        from semantic import approve
 
-        facts, preferences = change(current, data["payload"])
+        mutate = approve if data["payload"]["op"] == "approve" else change
+        facts, preferences = mutate(current, data["payload"])
         path = current["master"]
         digest = current["digest"]
     elif action == "import":

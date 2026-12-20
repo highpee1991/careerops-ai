@@ -86,3 +86,4 @@ credentials*.yml
 credentials*.txt
 /config/*secret*.json
 /config/*gmail-client*.json
+/config/apis.txt

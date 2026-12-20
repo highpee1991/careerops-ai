@@ -15,3 +15,5 @@ Preserve zero required API spend, manual submission and manual outreach. Never c
 ## Milestone 2 checkpoint
 
 Use docs/CAREER_PROFILE.md and the A3 checks in docs/MANUAL_ACCEPTANCE_TESTS.md for the implemented review flow. Preserve the profile_versions chain, source master, stable claim IDs and owner decisions. Test changes on the isolated stack with migration 01700. The current config/client_secret.json has installed structure. Never infer permission to connect from its presence. Milestone 3 remains a separate authorization boundary.
+
+6. AI Foundation and Intelligent Career Profile is the current acceptance stop. Read the latest HANDOFF entry before older next steps. Preserve the immutable CV and owner-only decisions. Gemini can organize a previewed category outline with explicit per-request consent and confirmed free quota on an unbilled project. Never send real text, owner identifiers, links or private evidence to free Gemini. Do not rerun the synthetic live smoke without fresh authorization. Keep discovery connectors and subsequent milestones on hold.

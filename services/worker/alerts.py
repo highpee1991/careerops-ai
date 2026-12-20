@@ -107,7 +107,9 @@ def parse_alerts(
                             continue
                         fields.pop("posted", None)
                         # Never persist free-form email summaries or quoted replies.
-                        fields["description"] = "Job alert. Review the original listing."
+                        fields["description"] = (
+                            "Job alert. Review the original listing."
+                        )
                     listings.append(fields)
             alerts.append(
                 {

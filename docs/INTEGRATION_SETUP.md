@@ -49,3 +49,9 @@ Published allowances are not guaranteed access. Nigeria availability means expli
 | [Local Ollama](https://docs.ollama.com/faq) | Optional local runtime, no hosted API key/card required for local inference. Hardware, energy, model license and context limit apply. Disable cloud features. | No job inventory. Offline option only after install approval and resource review. |
 
 Use deterministic fallback on quota, timeout or refusal. Never switch to a paid endpoint automatically. Recheck documentation and account limits before any pilot.
+
+## 20 December update · worker credentials
+
+The ignored private/.env uses one unquoted NAME=value per line. GEMINI_API_KEY is read by semantic.py. GEMINI_FREE_ONLY=confirmed records owner verification of an unbilled free project. Remove that setting if billing changes. Google controls project billing and the worker cannot verify it. GEMINI_DAILY_LIMIT=3 allows three attempts per rolling 24 hours (range 1–10). GEMINI_INTERVAL_SECONDS=60 sets spacing (minimum 30). A 429 blocks further calls for at least 15 minutes. No retry or provider upgrade. A 25-second HTTP timeout applies. The ignored private/outline.sqlite stores hashes, quota reservations and validated codes. Cache hits require consent too. Review [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) before any live use.
+
+SERPAPI_API_KEY and JOOBLE_API_KEY are reserved locally for later connectors. No discovery calls were enabled. The installed client from config/client_secret.json was copied to private/gmail-client.json, the existing reader path. This supersedes the earlier missing-file note. No OAuth grant or mailbox read occurred. Originals including config/apis.txt remain ignored. Do not copy values into web environment variables, logs or support messages.

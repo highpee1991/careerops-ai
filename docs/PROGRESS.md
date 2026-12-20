@@ -127,3 +127,10 @@ Credential check found an installed OAuth client in config/client_secret.json. c
 ## Milestone 2 Git checkpoint
 
 Owner authorized the profile implementation commit and push to origin/main following 502ee58. npm.cmd test passed before staging. Credentials and generated apps/web/AGENTS.md remain outside this checkpoint.
+
+## 2026-12-20 · AI Foundation and Intelligent Career Profile · partial acceptance
+
+- Completed local key setup, grouped source review, consent-bound Gemini outline planning, cache, quota controls, versioned section and complete approvals. Synthetic two-page PDF produced 11 claims. A single live Gemini response associated employer and project evidence correctly and separated a lab. The smoke used synthetic text after local joining. Owner requests omit prose. Later outline signals and the free-only setting were tested offline.
+- Passed 132 worker tests, strict mypy, Ruff checks and formatting, npm tests, lint, types, production build, web smoke, local integration, discovery SQL and four layout checks. Edge on the isolated stack approved two then eight claims, checked mobile width, opened the editor and edited one claim leaving seven approved. Local owner read-only preview showed 88 original entries, 72 review items, three unresolved contexts and zero approvals.
+- GitHub run 50605781330 failed in Offline checks with exit 1. Public annotations lacked command detail. Corrected reproducible formatting failures in alerts.py and feeds.py. No remote rerun. Full test:profile rerun deferred due to the isolated daily packet allowance. No live provider rerun.
+- Pending owner review, semantic quality for ambiguous unlabeled material and verification of scored documents after review. Full personal-text cloud interpretation is blocked by free-service data restrictions. Gmail authorization, SerpApi and Jooble activation and the next milestone remain unstarted.

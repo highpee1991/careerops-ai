@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
 				{ headers: { "Cache-Control": "no-store" } },
 			);
 		}
-		if (action === "manage") {
+		if (action === "manage" || action === "organize") {
 			const payload = form.get("payload");
 			if (typeof payload !== "string" || payload.length > 80000)
 				return new Response(null, { status: 400 });

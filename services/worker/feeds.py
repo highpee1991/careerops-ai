@@ -262,7 +262,9 @@ def convert(n: str, x: dict[str, Any], company: str = "") -> Listing:
             description=x.get("descriptionPlain", ""),
             updated=x.get("publishedAt"),
             remote=workplace == "Remote" or (not workplace and flag is True),
-            arrangement=workplace if workplace in ("Remote", "Hybrid", "Onsite") else "",
+            arrangement=workplace
+            if workplace in ("Remote", "Hybrid", "Onsite")
+            else "",
             employment=x.get("employmentType") or "",
         )
     raise Failure("Unknown adapter")

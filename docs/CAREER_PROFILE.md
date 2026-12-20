@@ -45,3 +45,11 @@ Migration 20261220001700_profile_review.sql adds preferences JSONB and a parent 
 Scoring, search-term generation and packet assembly use confirmed claim text with context gates. Standard templates use supported contexts only. Changed claims do not rewrite previously exported files. Review any prior document again before use. No recruiter outreach, external model or Gmail connection is part of this milestone.
 
 See [manual checks](MANUAL_ACCEPTANCE_TESTS.md) and [inventory](FEATURE_INVENTORY.md).
+
+## 20 December update · organized review
+
+Open [/profile](http://127.0.0.1:3000/profile). Local organization starts automatically for an existing master. Check the source lines and contexts inside each section. Several original lines can form one sentence. Labels and exact duplicate source wording are suppressed in this view. The raw editor and original remain available. Check the full source for missed headings or separate roles that used identical wording.
+
+Optional Gemini grouping displays the complete outgoing category outline. Review it, confirm unbilled free quota and sharing, then select Group with Gemini. The result identifies local rules, live output or cache. Gemini can suggest adjacent relationships and classify ambiguous supporting evidence. It cannot supply claim text or validate proficiency. Owner preferences and levels remain explicit in the editor.
+
+Choose Edit or dispute, then Edit on the source entry to correct wording. Changes reopen the assertion and can invalidate dependent approvals. Resolve unspecified contexts and confirm either a reviewed section or all remaining reviewed claims. Held evidence stays separate. Only the first source ID remains active after a merge. The remaining IDs, lines and wording are retained in details.fragments and earlier versions. Use the evidence editor for advanced level justification and employment contributions. Save preferences separately. Re-score after saving. Keyword overlap remains an exploratory view and includes draft wording. Scored matches and document evidence require confirmation.
