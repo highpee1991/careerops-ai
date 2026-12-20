@@ -251,7 +251,9 @@ def evidence(f: Fact, r: Requirement) -> float:
         r"professional|commercial|in production|paid experience", r.quote, re.IGNORECASE
     ):
         return 1 if f.context == "employment" else 0
-    if f.context in {"education", "certification", "lab"}:
+    if f.context in {"education", "certification", "lab"} or f.details.get(
+        "proficiency"
+    ) in ("Theory", "Foundational practice", "Guided lab"):
         return 0.5
     if r.category in {"responsibilities", "transferable"} and f.context == "skills":
         return 0.5

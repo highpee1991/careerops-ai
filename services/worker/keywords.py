@@ -146,6 +146,7 @@ def compare(client: httpx.Client, profile: dict[str, Any]) -> int:
             f["text"]
             for f in profile["facts"]
             if f["context"] not in ("name", "contact")
+            and f.get("status") not in ("disputed", "unsupported", "rejected")
         ),
         True,
     )

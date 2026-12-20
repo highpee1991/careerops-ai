@@ -1,41 +1,47 @@
 # Verified Career Intelligence Profile
 
-## What to do with your current draft
+Milestone 2 · 20 December 2026 · [Open your profile](http://127.0.0.1:3000/profile)
 
-Open [Career profile](http://127.0.0.1:3000/profile). The audit found one stored CV, 88 proposed facts and zero verified facts. This means a review has not been recorded on this version. It says nothing about your abilities. No CV text was needed for this audit.
+## Start with one section
 
-1. Expand **Optional manual review · switches to the standard template**. Review a small group of lines. Leave headings, incomplete lines, errors and unsupported claims unchecked. Only select a line when its entire wording is accurate.
-2. Choose a context for each checked line. Use employment for paid professional duties, project for independent work and lab for exercises. The other choices are name, contact, education, certification, skills and other. Use exactly one name line and at least one contact line for document export. A skill list alone does not establish professional tenure.
-3. Choose **Save confirmed facts**. Check the version and badges. Each save creates a new version and treats unchecked lines as unverified on that version. Keep earlier confirmations checked if they remain accurate. Manual review selects the standard CV template and clears original layout metadata on the new version.
-4. When satisfied, choose **Score eligible jobs locally**. If there are no eligible jobs, there will be no compatibility score to display. Local scoring may generate private CV pairs for qualifying matches. Nothing is sent.
+The existing local profile has a master CV and 88 proposed facts. There is no need to upload it again. No real claim was changed or approved during implementation.
 
-For a genuinely new master, upload a text-based PDF, DOCX or TXT up to 1 MiB with **Upload and compare jobs**. Scanned and encrypted PDFs are unsupported. This creates a fresh draft and preserves earlier versions. It is not an incremental merge. Do not upload a previously tailored application as the master. If evidence is missing, retain it privately until it can be reviewed. The current UI cannot append a repository or edit an individual extracted assertion. A corrected original can be uploaded and reviewed afresh.
+1. Open **Personal & professional details**. Review each statement against the original. The page suggests sections from headings, context and inferred kind. These groupings do not establish truth. Select **Edit** to correct wording, move a line or link evidence.
+2. For a correct claim choose the appropriate experience context and **Confirm fact**. Use name for one name line and contact for at least one contact line before CV export. Keep unrelated experience separate. Headings and uncertain lines can remain unconfirmed.
+3. To review several facts, choose the context of each, check **Include in reviewed selection** individually and acknowledge the selection before **Confirm selected**. Only selected visible rows participate. There is no automatic bulk approval. Navigation discards unsaved selections. Each save records a new version, so return to the same section or use **Review remaining** later.
+4. **Reject** an inaccurate line. **Other decisions** holds disputed or unsupported assertions. **Reopen** returns a decision to review. Saving a correction always produces an unconfirmed proposal. Previously confirmed dependents can be reopened when linked evidence changes.
+5. Search across the profile or filter the current section by status or possible conflicts. Six rows are shown per page. Completion measures decisions, including rejected and held claims. Verified totals are separate. The version history on each line loads ten snapshots at a time.
+6. Select **Score eligible jobs locally** after review. An updated profile requires rescoring. Scores use confirmed evidence only. A private keyword comparison may use unconfirmed wording but excludes held and rejected claims. It is a vocabulary diagnostic, never an ATS rating. No eligible job means no compatibility result.
 
-The optional whole-original confirmation on supported layouts marks every extracted line verified and can start scoring. Avoid that shortcut during evidence review. No fact was confirmed by this audit.
+Individual decisions switch to the standard CV layout. The master and archived versions remain intact. Supported untouched layouts retain a separate explicit original-wide confirmation option. It approves every extracted original line and can generate private documents. Use the section workflow for incremental review. Importing a replacement master starts a fresh active fact set, including removal of added entries from the active set. Old versions remain in the database. Never use a tailored packet as a new master.
 
-## Existing authority and limitations
+## Adding evidence
 
-Supabase profile_versions stores owner, master reference, digest, parent, facts and creation time. current_profile resolves the latest version. career.py stores an ID, source line, text, inferred kind, context, verified boolean and possible style/links. The master is private. Categories include role, skill, date, metric, project, education, certificate, link and statement. These are proposed line classifications. A link does not prove authorship.
-
-intelligence.py uses confirmed terms to supplement discovery queries. matching.py uses verified evidence with context restrictions. packets.py selects approved evidence against the profile and job. The current role gate uses listing rules. keywords.py and private paste comparison include unconfirmed non-identity text. Treat these as draft diagnostics only. New profile versions can supersede earlier confirmations. No independent authority exists in Sheets, AI output or generated documents.
-
-## Next milestone design, pending approval
-
-Extend existing owner-scoped versioning. Keep import proposals distinct from the last confirmed set. Record stable fact ID, revision, subject, exact claim, kind, dates and precision, context, proficiency if explicitly supported, source ID and locator, evidence excerpt/hash, owner decision and timestamp, parent, change reason and superseded reference. Support several evidence items per fact and many claims per source. Record contradictions and revocations. Never manufacture missing dates, seniority, duration or skill proficiency.
-
-| Area | Evidence to review |
+| Section | What to enter |
 |---|---|
-| Personal and professional identity | Owner-confirmed name, preferred public channels, professional summary and location, separately controlled for export |
-| Employment | Employer, role, dates, responsibilities, verified results with units and scope, leadership and transferable skills |
-| Skills and experience | Distinct commercial, independent project, laboratory and theoretical contexts, explicit proficiency, recency and evidence for each |
-| Education and development | Qualification, institution, certification, issuer, training, dates and expiry where evidenced |
-| Portfolio | Owner-approved GitHub repository and commit or file, portfolio project, blog URL, contribution, authorship and exact supporting passage |
-| Preferences | Separate versioned choices for locations, eligibility, work arrangements, job categories, seniority and search window. Preferences never substantiate capabilities |
+| Personal & professional details | Name and approved public contact lines. Keep private identifiers out of application wording. |
+| Professional summary | One substantiated career statement at a time. Other context is retained for review and excluded from standard CV blocks. |
+| Employment history | Role, employer, dates, responsibility or verified outcome as separate statements. Use employment only for actual professional work. |
+| Technical skills | Select Add fact, enter the skill in the claim itself, then canonical label, aliases, category and supported proficiency. Associate jobs, projects or evidence below. |
+| Projects & portfolio | Record project name, claim, technologies, personal contribution, architecture, implementation, deployment, security, challenges, outcomes and links. |
+| Education | Confirm institution, qualification and date only when supported. |
+| Certifications & training | Record completed training separately from credentials earned. Use certification or education as appropriate. |
+| Leadership & transferable skills | Link each claim to its real setting. Do not turn leadership in one field into tenure in another. |
+| Supporting evidence | Identify a GitHub repository, portfolio, article, architecture note, demo, employment or certification source. Add a permitted excerpt and clean public HTTPS URLs, one per line. |
+| Career preferences | Save roles, adjacent roles, technical interests, cloud platforms, seniority, employment types, locations, work arrangements, objectives and desired window. Default 14 days. Live discovery still uses seven days. |
 
-Start new claims as unconfirmed. Allow explicit owner confirmation, disputed status for conflicts and unsupported status for missing evidence. Preserve a reason and immutable history when a decision changes. Never promote a claim on import or model suggestion. Keep references private. Use pasted evidence or authorized file uploads before any remote connector. Never request repository passwords.
+Use **Add fact → Save as unconfirmed**. Review the saved claim, details and relationships before confirming. Select related facts with Ctrl or Command. Use the conflict list for mutually incompatible assertions. Reject an incorrect alternative or correct the relationship before confirming. Warnings cover repeated wording, repeated canonical skill names, proficiency discrepancies, multiple names and explicit conflicts. They cannot detect every semantic contradiction.
 
-Use one selected confirmed snapshot for query expansion, fit and role analysis, CVs, letters, future outreach and gap analysis. Rebuild each packet from the snapshot and original master, never a previous packet. Trace each claim to evidence IDs. Invalidate affected matches and drafts when facts change. An unverified requirement is a gap, not proof that a candidate lacks a skill.
+The optional GitHub preview accepts pasted public repository JSON with private set to false, name and a public github.com repository URL in html_url. It proposes name, link and description note. It never fetches or runs a repository, imports dependency lists as skills or infers authorship. Write your own contribution. Other sources use owner-permitted paste. Do not enter credentials or private signed links.
 
-Offer an owner-only JSON download with schema version, exported time, profile version, source references, facts, evidence relationships, decisions and preferences. Exclude secrets and private storage credentials. Redact identity by default for sharing. Export is a portable snapshot. Any later import must present proposals and reconcile conflicts before changing the authority. No export exists today.
+Choose Theory, Foundational practice, Guided lab, Independent project, Professional, Advanced demonstrated or leave unspecified. Professional requires employment context. Earlier practice levels cannot use employment. Advanced requires a note, link or confirmed reference. This is owner attestation, not third-party verification. Skills mentioned only in notes, aliases, project stacks or preferences do not earn credit. Put an actual supported claim in its own reviewed line. Experience duration requires explicit employment evidence.
 
-Acceptance requires source-linked partial review, rejected or disputed claims excluded throughout, version rollback via a new revision, safe export and two independent packets with no inherited wording. See [manual checks](MANUAL_ACCEPTANCE_TESTS.md).
+## Data and portability
+
+Migration 20261220001700_profile_review.sql adds preferences JSONB and a parent check to the existing profile_versions chain. The current_profile view keeps owner-scoped access. There is no duplicate candidate table or rewritten master. Existing IDs, text, source line and prior master reference remain. Added rows receive UUIDs and use line zero. Claim metadata, decisions, modification and review times are stored with the snapshot. A stale write requires reload. The existing limit is 300 total facts. The latest version is the active source. A second browser may still display an old version until refreshed.
+
+**Download private JSON** retrieves the current owner snapshot including personal information, claims of all statuses, source references and preferences. It excludes session tokens, master storage path, raw CV bytes and owner ID. Store it privately. It is neither anonymized nor a second authority. Per-fact history is accessible separately. There is no automatic restore from export.
+
+Scoring, search-term generation and packet assembly use confirmed claim text with context gates. Standard templates use supported contexts only. Changed claims do not rewrite previously exported files. Review any prior document again before use. No recruiter outreach, external model or Gmail connection is part of this milestone.
+
+See [manual checks](MANUAL_ACCEPTANCE_TESTS.md) and [inventory](FEATURE_INVENTORY.md).

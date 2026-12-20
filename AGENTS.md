@@ -11,3 +11,7 @@
 After the five state files, consult docs/PRODUCT_AUDIT.md and docs/FEATURE_INVENTORY.md. Use the owner priority table in docs/ROADMAP.md within existing phases. The revised specification takes precedence over the original seven-day target. Distinguish the proposed 14-day default from the current 168-hour implementation. Do not mark aging as closure. Measure verified Nigerian opportunities and owner acceptance.
 
 Preserve zero required API spend, manual submission and manual outreach. Never confirm candidate facts for the owner. Treat OAuth downloads and grants as private. File presence or earlier conditional consent does not authorize mailbox access in this audit. Follow docs/INTEGRATION_SETUP.md and require explicit authorization before a live connection or read. Keep Phase E on hold pending review.
+
+## Milestone 2 checkpoint
+
+Use docs/CAREER_PROFILE.md and the A3 checks in docs/MANUAL_ACCEPTANCE_TESTS.md for the implemented review flow. Preserve the profile_versions chain, source master, stable claim IDs and owner decisions. Test changes on the isolated stack with migration 01700. The current config/client_secret.json has installed structure. Never infer permission to connect from its presence. Milestone 3 remains a separate authorization boundary.

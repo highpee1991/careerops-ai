@@ -115,3 +115,15 @@ In progress D.1. Blocked on owner profile confirmation, approval for next implem
 ## Audit Git checkpoint
 
 Owner authorized commit and push on main following 51dfe5f. Extended ignore coverage for prefixed Gmail client downloads in config. Verified both local OAuth paths are excluded. The next product task remains owner review of the verified profile plan. No live integration or deployment is part of the Git checkpoint.
+
+## Milestone 2 / 20 December 2026
+
+Implemented the versioned Verified Career Intelligence Profile locally. [Profile guide](CAREER_PROFILE.md) and [manual acceptance](MANUAL_ACCEPTANCE_TESTS.md) supersede the earlier flat-list instructions. Added section-level, individual and selected review, correction and dispute workflows, structured skill/project evidence, preferences, owner-only export, version history and downstream safeguards. Applied 01700 on both local databases. Comparison of the active ID, master path, source digest and all facts before and after migration matched. Final owner read found one master and 88 facts, zero confirmed. No owner career changes, mail access, billing, submission, deployment or push.
+
+Verified 126 worker tests, Ruff, strict mypy for 27 files, npm.cmd test, lint, typecheck, production build, local integration, signed-out smoke, four layout render checks, transactional discovery and profile SQL, isolated test:profile including actual test-server restart and private JSON. The sandbox initially blocked smoke traffic and the permitted local retry passed. An older original-layout test fixture was updated to express its explicit synthetic confirmation. Final production build passed. The extended profile suite passed once before the final reference handling, grouping and original-ID refinements. A second run was withheld with 9 of 10 daily test packets used. Final Edge 159 synthetic browser checks passed navigation, project JSON preview, saved preferences, 390px width, fact creation and reviewed selection. Live app and owner export both HTTP 200. No private data printed. Interactive owner acceptance is pending.
+
+Credential check found an installed OAuth client in config/client_secret.json. config/privategmail-client.json absent. Both ignored and absent from index and available history including remote-tracking references. Connector still expects private/gmail-client.json. Remote main and local HEAD were both 502ee58. Milestone 2 changes remain local and unstaged. Prior generated apps/web/AGENTS.md left untouched. Next Milestone 3 Gmail preflight awaits authorization. Live eligibility remains seven days. Phase E unstarted.
+
+## Milestone 2 Git checkpoint
+
+Owner authorized the profile implementation commit and push to origin/main following 502ee58. npm.cmd test passed before staging. Credentials and generated apps/web/AGENTS.md remain outside this checkpoint.

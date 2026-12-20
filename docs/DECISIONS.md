@@ -63,3 +63,9 @@ Page the registry until empty because PostgREST caps results at 100. Separate pr
 Preserve existing D.1 work. Treat 14 days as the proposed default and keep the current seven-day runtime until a separately approved change. Track closure, active state, date uncertainty and regional restrictions independently. Require explicit owner confirmation for each candidate claim, with one database-backed career authority. Reuse existing local scoring and approved discovery channels. No paid fallback. Prioritize URL resolution through reviewed source IDs over browser automation.
 
 The supplied OAuth download is a Web client. Keep it private and unchanged. The current installed-client flow needs a separate Desktop client. Do not treat file possession or prior conditional approval as live authorization in this milestone. Confirm mailbox identity before any live message read. No new external accounts, commit, deployment or Phase E work authorized.
+
+## 20 December 2026 / Milestone 2 implemented
+
+Extend the same owner-scoped profile_versions history. Keep personal claims and preference metadata separate within each snapshot. Store references as non-executable text and preview only owner-pasted public repository metadata. Review actions preserve source line and UUID, reset edited assertions and invalidate linked approvals. Effective confirmation drives claims. Keyword overlap explicitly remains a separate diagnostic. Avoid retroactively editing archived files. Use owner-only, no-store JSON snapshots and paged history. Preference windows remain preparatory until discovery work.
+
+Desktop client structure was found in the ignored config/client_secret.json, superseding the previous Web client observation. The other requested config filename is absent. Keep OAuth code disconnected and unchanged until Milestone 3.

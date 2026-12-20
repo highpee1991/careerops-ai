@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import sys
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
@@ -127,6 +128,7 @@ def execute(client: httpx.Client, data: dict[str, Any]) -> dict[str, Any]:
                 f["text"]
                 for f in current["facts"]
                 if f["context"] not in ("name", "contact")
+                and f.get("status") not in ("disputed", "unsupported", "rejected")
             ),
             True,
         )
@@ -134,11 +136,22 @@ def execute(client: httpx.Client, data: dict[str, Any]) -> dict[str, Any]:
     if data.get("parent") != current.get("id"):
         raise ValueError("Stale form")
     action = data["action"]
+    preferences = current.get("preferences", {})
+    if action in ("review", "confirm") and any(
+        f.get("details") or f.get("reviewed") for f in current.get("facts", [])
+    ):
+        raise ValueError("Use individual decisions for reviewed profiles")
     if action in ("preview", "export"):
         from packets import packet_action
 
         return packet_action(client, owner, current, data)
-    if action == "import":
+    if action == "manage":
+        from bank import change
+
+        facts, preferences = change(current, data["payload"])
+        path = current["master"]
+        digest = current["digest"]
+    elif action == "import":
         blob = base64.b64decode(data["file"], validate=True)
         ext = data["ext"]
         facts = original(blob, ext) if data.get("auto") else draft(blob, ext)
@@ -162,8 +175,13 @@ def execute(client: httpx.Client, data: dict[str, Any]) -> dict[str, Any]:
         facts = original(blob, path.rsplit(".", 1)[-1])
         if not facts[0].style:
             raise ValueError("Unrecognized layout")
+        previous_ids = {(f["line"], f["text"]): f["id"] for f in current["facts"]}
+        reviewed_at = datetime.now(UTC).isoformat()
         for f in facts:
+            f.id = previous_ids.get((f.line, f.text), f.id)
+            f.reviewed = reviewed_at
             f.verified = True
+            f.status = "confirmed"
     elif action == "review":
         facts = review(
             [Fact.model_validate(f) for f in current["facts"]], data["choices"]
@@ -185,6 +203,7 @@ def execute(client: httpx.Client, data: dict[str, Any]) -> dict[str, Any]:
         "master": path,
         "digest": digest,
         "parent_id": current.get("id"),
+        "preferences": preferences,
         "facts": [f.model_dump() for f in facts],
     }
     client.post("rest/v1/profile_versions", json=record).raise_for_status()
@@ -192,6 +211,15 @@ def execute(client: httpx.Client, data: dict[str, Any]) -> dict[str, Any]:
         latest = client.get("rest/v1/current_profile").raise_for_status().json()[0]
         if latest["parent_id"] != record["parent_id"] or latest["digest"] != digest:
             raise ValueError("Stale version")
+        if action == "manage":
+            response: dict[str, Any] = {"saved": True, "version": latest["id"]}
+            if len(facts) > len(current["facts"]):
+                response["added"] = facts[-1].id
+            try:
+                compare(client, latest)
+            except httpx.HTTPError:
+                response["comparison_pending"] = True
+            return response
         compare(client, latest)
         if action == "confirm":
             from packets import automatic_packets

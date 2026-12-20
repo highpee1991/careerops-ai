@@ -45,6 +45,15 @@ export async function POST(req: NextRequest) {
 				{ headers: { "Cache-Control": "no-store" } },
 			);
 		}
+		if (action === "manage") {
+			const payload = form.get("payload");
+			if (typeof payload !== "string" || payload.length > 80000)
+				return new Response(null, { status: 400 });
+			data.payload = JSON.parse(payload);
+			return NextResponse.json(JSON.parse(await worker(data)), {
+				headers: { "Cache-Control": "no-store" },
+			});
+		}
 		if (action === "import") {
 			const file = form.get("cv");
 			if (!(file instanceof File) || file.size > 1048576 || !file.size)
@@ -71,6 +80,14 @@ export async function POST(req: NextRequest) {
 			`ranked=${result.ranked}&pending=${result.pending}&failed=${result.failed}&generated=${result.generated}`,
 		);
 	} catch {
+		if (req.headers.get("accept") === "application/json")
+			return NextResponse.json(
+				{
+					error:
+						"Check evidence, context and competing claims. Reload if another tab saved changes.",
+				},
+				{ status: 409 },
+			);
 		return back("error=worker");
 	}
 }

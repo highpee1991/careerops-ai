@@ -27,6 +27,7 @@ def test_preserve() -> None:
     assert facts[-1].context == "project"
     for f in facts:
         f.verified = True
+        f.status = "confirmed"
     job = {
         "decision": "Eligible",
         "score": 80,

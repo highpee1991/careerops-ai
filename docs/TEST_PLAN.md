@@ -70,3 +70,7 @@ Exercise new employer insertion, untouched seed update, repeated registration, p
 ## D.1 live acceptance follow-up
 
 Run npm.cmd test for receiver isolation, adapter navigation guards and daily output parsing. Follow [browser and Gmail instructions](RUNBOOK.md). Real Edge synthetic transfer, manual toolbar tests and authenticated save are separate checks. Use the SQL rollback suite after 01600 to test owner isolation and publication conflicts. Check the registry beyond row 100, nullable Ashby booleans and Hybrid handling with the worker suite. Record scheduler exit, actual trigger time, source outcomes and eligible yield independently.
+
+### Milestone 2
+
+Apply 01700 on the dedicated stack before npm.cmd run test:profile. Run the suite only with at least three unused automatic packet slots. It restarts only the synthetic web server. Check Get-Content supabase/tests/profile_review.sql -Raw | docker exec -i supabase_db_careerops-phase-d1-check psql -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null after creating the synthetic profile. This separate transactional test rolls back. A3 in [manual acceptance](MANUAL_ACCEPTANCE_TESTS.md) covers the UI.

@@ -1,17 +1,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { allowed, api } from "../data";
+import type { Profile } from "./model";
+import Review from "./review";
 
-type Fact = {
-	id: string;
-	line: number;
-	text: string;
-	style?: string;
-	kind: string;
-	verified: boolean;
-	context: string;
-};
-type Profile = { id: string; created_at: string; facts: Fact[] };
 const errors: Record<string, string> = {
 	size: "Choose a nonempty file up to 1 MiB.",
 	context: "Choose the context for every checked fact.",
@@ -27,7 +19,7 @@ export default async function ProfilePage({
 	const token = (await cookies()).get("session")?.value;
 	if (!token || !(await allowed(token))) redirect("/");
 	const res = await api(
-		"/rest/v1/current_profile?select=id,created_at,facts",
+		"/rest/v1/current_profile?select=id,parent_id,created_at,facts,preferences",
 		token,
 	);
 	if (!res.ok) return <main>Profile unavailable. Check local migrations.</main>;
@@ -40,11 +32,18 @@ export default async function ProfilePage({
 			<a href="/">← Job discovery</a>
 			<h1>Career profile</h1>
 			<p>
-				Upload once to compare job keywords locally. Confirm your original for
-				evidence scoring and exports. Missing tools stay out of your CV.
+				Review the claims behind your scores and application documents. Only
+				confirmed evidence can be used in a CV. Keyword coverage may include
+				drafts and is not a fit score.
 			</p>
 			{query.error && (
 				<p role="alert">{errors[query.error] || "Request failed."}</p>
+			)}
+			{query.comparison === "pending" && (
+				<p role="alert">
+					Your decisions were saved. Keyword comparison is pending. Run npm.cmd
+					run compare locally to refresh it.
+				</p>
 			)}
 			{query.saved && (
 				<p role="status">
@@ -58,155 +57,111 @@ export default async function ProfilePage({
 					<a href="/">View matches →</a>
 				</p>
 			)}
-			<article className="my-5">
-				<form
-					action="/profile/action"
-					method="post"
-					encType="multipart/form-data"
-				>
-					{parent}
-					<input type="hidden" name="action" value="import" />
-					<h2>{p ? "Import a new version" : "Import your CV"}</h2>
-					<label>
-						PDF with selectable text, DOCX or UTF-8 TXT · 1 MiB maximum
-						<input type="file" name="cv" required accept=".pdf,.docx,.txt" />
-					</label>
-					<p className="my-3">
-						Each upload starts a fresh draft. Earlier versions are retained.
-					</p>
-					<button type="submit">Upload and compare jobs</button>
-				</form>
-			</article>
 			{p && (
 				<>
-					<article>
-						<h2>
-							{confirmed ? "Confirmed profile" : "Your CV is ready to compare"}
-						</h2>
-						<a href="/">See keyword matches →</a>
-						{!confirmed &&
-							(p.facts[0].style === "name" ||
-								(p.facts[0].style === undefined &&
-									p.facts.some((f) => f.text === "TECHNICAL SKILLS"))) && (
-								<form className="my-4" action="/profile/action" method="post">
-									{parent}
-									<p>
-										Keep your headings, dates, roles and projects. Relevant
-										skills and bullets move up within their own groups. Original
-										wording stays intact.
-									</p>
-									<p>
-										Confirm only if the original file is accurate. Scoring can
-										generate up to ten private document pairs daily for eligible
-										roles scoring 75 or more with no mandatory gaps.
-									</p>
-									<button name="action" value="confirm" type="submit">
-										I confirm my original CV · Score jobs
-									</button>
-								</form>
-							)}
-						<p>
-							Version {p.id.slice(0, 8)} ·{" "}
-							{new Date(p.created_at).toLocaleString("en-GB", {
-								timeZone: "Africa/Lagos",
-							})}{" "}
-							Lagos
-						</p>
+					<Review profile={p} initial={query.section} />
+					<p className="my-4">
+						Individual review uses the standard layout. Earlier versions and
+						your original file stay private. Saving changes requires fresh
+						scoring.
+					</p>
+				</>
+			)}
+			<details open={!p}>
+				<summary>
+					{p ? "Replace master CV with a new draft" : "Import your first CV"}
+				</summary>
+				<article className="my-5">
+					<form
+						action="/profile/action"
+						method="post"
+						encType="multipart/form-data"
+					>
+						{parent}
+						<input type="hidden" name="action" value="import" />
+						<h2>{p ? "Import a new version" : "Import your CV"}</h2>
+						<label>
+							PDF with selectable text, DOCX or UTF-8 TXT · 1 MiB maximum
+							<input type="file" name="cv" required accept=".pdf,.docx,.txt" />
+						</label>
 						<p className="my-3">
-							Your original stays private. Nothing is submitted to employers.
+							Each upload replaces the active facts, including additions.
+							Earlier versions are retained. Do not upload a tailored CV.
 						</p>
-						{confirmed > 0 && (
-							<>
+						<button type="submit">Upload and compare jobs</button>
+					</form>
+				</article>
+			</details>
+			{p && (
+				<article>
+					<h2>
+						{confirmed ? "Confirmed profile" : "Your CV is ready to compare"}
+					</h2>
+					<a href="/">See keyword matches →</a>
+					{!confirmed &&
+						!p.facts.some((f) => f.reviewed || f.details?.section) &&
+						(p.facts[0].style === "name" ||
+							(p.facts[0].style === undefined &&
+								p.facts.some((f) => f.text === "TECHNICAL SKILLS"))) && (
+							<form className="my-4" action="/profile/action" method="post">
+								{parent}
+								<p>
+									Keep your headings, dates, roles and projects. Relevant skills
+									and bullets move up within their own groups. Original wording
+									stays intact.
+								</p>
+								<p>
+									This confirms every original line. Use only after reviewing
+									the entire original. Scoring can generate up to ten private
+									document pairs daily for eligible roles scoring 75 or more
+									with no mandatory gaps.
+								</p>
+								<button name="action" value="confirm" type="submit">
+									I confirm my original CV · Score jobs
+								</button>
+							</form>
+						)}
+					<p>
+						Version {p.id.slice(0, 8)} ·{" "}
+						{new Date(p.created_at).toLocaleString("en-GB", {
+							timeZone: "Africa/Lagos",
+						})}{" "}
+						Lagos
+					</p>
+					<p className="my-3">
+						Your original stays private. Nothing is submitted to employers.
+					</p>
+					{confirmed > 0 && (
+						<>
+							<form action="/profile/action" method="post">
+								{parent}
+								<button type="submit" name="action" value="score">
+									Score eligible jobs locally
+								</button>
+							</form>
+							<details className="mt-4">
+								<summary>Optional OpenAI extraction</summary>
 								<form action="/profile/action" method="post">
 									{parent}
-									<button type="submit" name="action" value="score">
-										Score eligible jobs locally
-									</button>
-								</form>
-								<details className="mt-4">
-									<summary>Optional OpenAI extraction</summary>
-									<form action="/profile/action" method="post">
-										{parent}
-										<label>
-											<input
-												type="checkbox"
-												required
-												name="consent"
-												value="yes"
-											/>{" "}
-											Allow approved job descriptions to go to OpenAI for this
-											run. Charges may apply. Requires private configuration. CV
-											facts stay local.
-										</label>
-										<button type="submit" name="action" value="external">
-											Run configured provider
-										</button>
-									</form>
-								</details>
-							</>
-						)}
-					</article>
-					<details className="mt-4">
-						<summary>
-							Optional manual review · switches to the standard template
-						</summary>
-						<form method="post" action="/profile/action">
-							{parent}
-							<input type="hidden" name="action" value="review" />
-							<h2 className="mt-8">Review extracted lines</h2>
-							<p>
-								Check only accurate statements and choose their context. Leave
-								headings and uncertain claims unchecked. For exports, confirm
-								one name and at least one contact line with their own contexts.
-								Scoring can generate up to 10 private CV pairs per day for
-								eligible matches at 75 or above. Unchecking a fact removes its
-								approval in the next version.
-							</p>
-							{p.facts.map((f) => (
-								<article className="my-3" key={f.id} id={`fact-${f.id}`}>
-									<small>
-										Line {f.line} · {f.kind} ·{" "}
-										{f.verified ? "Verified" : "Draft"}
-									</small>
-									<label className="wrap-anywhere">
+									<label>
 										<input
 											type="checkbox"
-											name="confirmed"
-											value={f.id}
-											defaultChecked={f.verified}
-										/>
-										{f.text}
+											required
+											name="consent"
+											value="yes"
+										/>{" "}
+										Allow approved job descriptions to go to OpenAI for this
+										run. Charges may apply. Requires private configuration. CV
+										facts stay local.
 									</label>
-									<select
-										name={`context-${f.id}`}
-										defaultValue={f.context}
-										aria-label={`Evidence context for line ${f.line}`}
-									>
-										{[
-											"unspecified",
-											"name",
-											"contact",
-											"employment",
-											"project",
-											"lab",
-											"skills",
-											"education",
-											"certification",
-											"other",
-										].map((c) => (
-											<option key={c} value={c}>
-												{c === "unspecified" ? "Choose context" : c}
-											</option>
-										))}
-									</select>
-								</article>
-							))}
-							<div className="sticky bottom-0 py-4 bg-white text-center">
-								<button type="submit">Save confirmed facts</button>
-							</div>
-						</form>
-					</details>
-				</>
+									<button type="submit" name="action" value="external">
+										Run configured provider
+									</button>
+								</form>
+							</details>
+						</>
+					)}
+				</article>
 			)}
 		</main>
 	);

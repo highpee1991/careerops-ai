@@ -1,6 +1,6 @@
 # Functionality inventory
 
-Audited on main at 51dfe5f. Paths in the first table are relative to apps/web/app. All private screens and actions use the configured owner session. Signed-out GET / returned 200, /profile and /discovery redirected with 307. Previous synthetic acceptance evidence is distinguished from real use. See [manual checks](MANUAL_ACCEPTANCE_TESTS.md) for safe steps.
+Baseline audit at 51dfe5f, revised for Milestone 2 after 502ee58. Paths in the first table are relative to apps/web/app. All private screens and actions use the configured owner session. Signed-out GET / returned 200, /profile and /discovery redirected with 307. Previous synthetic acceptance evidence is distinguished from real use. See [manual checks](MANUAL_ACCEPTANCE_TESTS.md) for safe steps.
 
 ## User screens and server handlers
 
@@ -14,7 +14,7 @@ Audited on main at 51dfe5f. Paths in the first table are relative to apps/web/ap
 | GET /packet/[id] | packet/[id]/page.tsx, packet/copy.tsx. Replace id with a vacancy ID via an eligible card. See source lines, selected answers, letter, versions, exports and status. | Synthetic verification. No current live eligible job. Direct historical access and discoverability after aging need review. A6. |
 | POST /packet/[id]/action | packet/[id]/action/route.ts. Preview, save changes as draft, approve/export and record events. | Implemented. Applied requires explicit confirmation. No application submission. A6. |
 | GET /packet/[id]/download?version=…&format=pdf or docx | packet/[id]/download/route.ts. Authenticated private version download. | Synthetic paired CV retrieval verified. No standalone cover-letter download established. A6. |
-| Future surfaces | No dedicated route for verified evidence editor, JSON export, settings suite, contact intelligence, outreach drafts, Sheets sync or digest delivery. | Not started or planned. Do not infer functionality from the build guide. |
+| Future surfaces | No dedicated route for a standalone settings suite, contact intelligence, outreach drafts, Sheets sync or digest delivery. | Not started or planned. Do not infer functionality from the build guide. |
 
 ## Worker and AI behavior
 
@@ -22,7 +22,7 @@ The Next server invokes Python via worker.ts and profile_cli.py with authenticat
 
 | Feature and source | Implementation, credentials and status |
 |---|---|
-| Profile and original layout — career.py, original.py | Extract CV lines and structure, assign proposed kinds and contexts. Store a private master and version. Manual verification available. Structured independent sources and granular dispute history missing. Owner only. A3. |
+| Profile and original layout — career.py, original.py | Extract CV lines and structure, assign proposed kinds and contexts. Store a private master and version. Manual verification available. bank.py supports owner entries, references, decisions, dispute review and versioning. Owner only. A3. |
 | Query generation and capture — intelligence.py | Owner preferences plus selected confirmed terms and defaults. Validates capture and candidate registry identity. No key. Manual repeated URL returns existing ID. A2, A5. |
 | Feed access — feeds.py, discover.py, status.py | Fixed provider endpoints, DNS checks, public address pinning, timeout, bounded pages, retries, de-duplication, Jobicy status, board registration and reconciliation. Public read adapters plus local owner authentication. Mixed live results in [audit](PRODUCT_AUDIT.md). A2, A7. |
 | Normalization and classification — listings.py, config/taxonomy.json | Sanitized text, URL cleanup, precision intervals and deterministic role/geography rules. No AI. Salary, qualifications, separate application destination and complete requirement fields are not guaranteed. A5, A8. |
@@ -30,7 +30,7 @@ The Next server invokes Python via worker.ts and profile_cli.py with authenticat
 | Requirement extraction — provider.py, matching.py | Local pattern matching is the default, even though the rubric names it mock. Optional OpenAI Responses extraction uses approved job descriptions, source checks, spend reservation, quote validation and consent. No private/ai.json found. Never assume Codex supplies a runtime key. A4. |
 | Fit scoring — matching.py, profile_cli.py, config/weights.json | Eligible only. Evidence category weights are required 35, preferred 15, experience 20, responsibilities 15, transferable 10 and evidence 5. Reweights assessed categories. No assessable evidence can remain pending. Reports include confidence, quote-backed gaps and fact IDs. Profile, revision and rubric constrain reuse. No score is a hiring probability. A4. |
 | CVs, letter and answers — packets.py, documents.py, original_render.py | Uses verified lines from the master version, fixed letter and answer templates and constrained edits. Automatic pairs require eligible score at least 75, qualifying evidence and no mandatory gaps, up to ten daily. Manual path requires approval. Original layout depends on a supported file and LibreOffice. No API key. A6. |
-| Mail — gmail_reader.py, alerts.py, intelligence.py | Real Windows OAuth and label reader code with synthetic-tested parsers. Desktop credentials, approved sender mapping and consent missing. No authenticated live evidence. A9. |
+| Mail — gmail_reader.py, alerts.py, intelligence.py | Real Windows OAuth and label reader code with synthetic-tested parsers. Desktop client present in config. Connector path, approved senders and consent pending. No authenticated live evidence. A9. |
 | Legacy fixture — worker.py | Synthetic records for foundation tests. Independent of the live vacancy pipeline. Do not treat examples as matches. |
 | Contact discovery, professional identity verification and cold outreach | No implemented worker or handler. Packet salutation is generic. Planned evidence-backed suggestion and drafting only. Sending and submission remain manual. |
 
@@ -38,7 +38,7 @@ There is no installed application integration for embeddings, a vector index, lo
 
 ## Data services
 
-Local Supabase provides Auth, PostgREST, PostgreSQL, private Storage and RLS. The web tier uses the publishable key and owner session. No administrator key belongs in the browser. The migrations in supabase/migrations define the following public objects at 01600.
+Local Supabase provides Auth, PostgREST, PostgreSQL, private Storage and RLS. The web tier uses the publishable key and owner session. No administrator key belongs in the browser. The migrations in supabase/migrations define the following public objects through 01700.
 
 | Objects | Function and review |
 |---|---|
@@ -63,3 +63,9 @@ Local Supabase provides Auth, PostgREST, PostgreSQL, private Storage and RLS. Th
 | extension/manifest.json, review.html, save.js, receive.js and scripts/browser-extension.mjs | Manual MV3 popup, activeTab and scripting, explicit Unlimit adapter, supported URL prefill, pasted JSON and draft receiver on exact local route. No browser password or cookie permission. Edge synthetic receiver passed previously. Chrome automation failed. Install and check A10. |
 
 The zero-cost baseline requires no Sheets, Gemini, OpenAI, RapidAPI or paid search account. See [integration decisions](INTEGRATION_SETUP.md).
+
+## Milestone 2 profile routes
+
+GET /profile uses profile/model.ts, review.tsx and editor.tsx for ten sections, six-item paging, search, filtering, reviewed selections, progress, evidence links, project metadata preview, decisions and preferences. POST /profile/action with manage passes bounded edits to profile_cli.py and bank.py via the existing server worker. Each change appends a snapshot. Preferences do not change live discovery. Every request requires the owner. See [profile guide](CAREER_PROFILE.md).
+
+GET /profile/export returns a private no-store JSON download. The fact and offset parameters return paged history restricted to that same owner. No storage credentials or original CV bytes. This supersedes the earlier absence of an evidence editor and JSON export. Owner acceptance remains open.

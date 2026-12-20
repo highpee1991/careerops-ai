@@ -29,6 +29,7 @@ def queries(
                 f["text"]
                 for f in facts
                 if f.get("verified") is True
+                and f.get("status") in (None, "confirmed")
                 and f.get("context") not in ("contact", "name")
             ),
             True,

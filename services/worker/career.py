@@ -1,11 +1,11 @@
 import re
 from io import BytesIO
-from typing import Literal
+from typing import Any, Literal
 from uuid import uuid4
 from zipfile import ZipFile
 
 from docx import Document
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from pypdf import PdfReader
 
 
@@ -46,6 +46,23 @@ class Fact(Strict):
     verified: bool = False
     style: str = ""
     links: list[str] = Field(default_factory=list)
+    status: (
+        Literal["confirmed", "unconfirmed", "rejected", "disputed", "unsupported"]
+        | None
+    ) = None
+    reviewed: str = ""
+    modified: str = ""
+    details: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def align_decision(self) -> "Fact":
+        if self.status is None:
+            self.status = "confirmed" if self.verified else "unconfirmed"
+        elif self.status != "confirmed" or not self.verified:
+            self.verified = False
+            if self.status == "confirmed":
+                self.status = "unconfirmed"
+        return self
 
 
 def extract(blob: bytes, ext: str) -> str:
@@ -121,7 +138,12 @@ def review(facts: list[Fact], choices: dict[str, str]) -> list[Fact]:
             raise ValueError("Project evidence")
         result.append(
             Fact.model_validate(
-                {**f.model_dump(), "context": ctx, "verified": ctx != "unspecified"}
+                {
+                    **f.model_dump(),
+                    "context": ctx,
+                    "verified": ctx != "unspecified",
+                    "status": "confirmed" if ctx != "unspecified" else "unconfirmed",
+                }
             )
         )
     return result

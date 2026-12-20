@@ -1,5 +1,7 @@
 # CareerOps AI readiness review
 
+Historical baseline only. For current Milestone 2 behavior see [profile guide](CAREER_PROFILE.md), [integration setup](INTEGRATION_SETUP.md) and [handoff](HANDOFF.md).
+
 20 December 2026 · main at 51dfe5f · D.1 remains open
 
 **First action** — [review the existing draft](CAREER_PROFILE.md). The system already has a CV. There is no need for a new upload, an AI key or a Gmail connection to review it.

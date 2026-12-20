@@ -6,7 +6,10 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
 
 const win = process.platform === "win32";
-const stack=process.env.CAREEROPS_DISCOVERY_TEST==="1"?"private/phase-d1-check":"private/phase-c-check";
+const stack =
+	process.env.CAREEROPS_DISCOVERY_TEST === "1"
+		? "private/phase-d1-check"
+		: "private/phase-c-check";
 const args = ["status", "--workdir", stack, "-o", "json"];
 const cli = spawnSync(
 	win ? "cmd.exe" : "supabase",
@@ -106,28 +109,30 @@ assert(
 	).ok,
 );
 const base = "http://127.0.0.1:3280";
-const server = spawn(
-	process.execPath,
-	[
-		"../../node_modules/next/dist/bin/next",
-		"start",
-		"-H",
-		"127.0.0.1",
-		"-p",
-		"3280",
-	],
-	{
-		cwd: "apps/web",
-		stdio: "inherit",
-		env: {
-			...process.env,
-			CAREEROPS_TEST_STACK: "1",
-			SUPABASE_URL: url,
-			SUPABASE_PUBLISHABLE_KEY: key,
-			OWNER_ID: a.id,
+const startServer = () =>
+	spawn(
+		process.execPath,
+		[
+			"../../node_modules/next/dist/bin/next",
+			"start",
+			"-H",
+			"127.0.0.1",
+			"-p",
+			"3280",
+		],
+		{
+			cwd: "apps/web",
+			stdio: "inherit",
+			env: {
+				...process.env,
+				CAREEROPS_TEST_STACK: "1",
+				SUPABASE_URL: url,
+				SUPABASE_PUBLISHABLE_KEY: key,
+				OWNER_ID: a.id,
+			},
 		},
-	},
-);
+	);
+let server = startServer();
 try {
 	for (let i = 0; i < 40; i++) {
 		if (server.exitCode !== null) throw Error("Test server failed");
@@ -164,7 +169,9 @@ try {
 		"employer_activity",
 		"discovery_preferences",
 		"discovery_filters",
-		"decision_counts","source_yield","employer_review",
+		"decision_counts",
+		"source_yield",
+		"employer_review",
 	])
 		assert.deepEqual(await rows(table, b.token), []);
 	const capture = {
@@ -185,13 +192,13 @@ try {
 		400,
 	);
 	for (let i = 0; i < 2; i++) {
-		const result=await control(capture);
-assert.equal(result.status,303);
-const receipt=new URL(result.headers.get("location"));
-assert(receipt.searchParams.get("job"));
-if(i)assert.equal(receipt.searchParams.get("saved"),"duplicate");
-const response=await get(receipt.pathname+receipt.search);
-assert((await response.text()).includes("Needs verification"));
+		const result = await control(capture);
+		assert.equal(result.status, 303);
+		const receipt = new URL(result.headers.get("location"));
+		assert(receipt.searchParams.get("job"));
+		if (i) assert.equal(receipt.searchParams.get("saved"), "duplicate");
+		const response = await get(receipt.pathname + receipt.search);
+		assert((await response.text()).includes("Needs verification"));
 		assert.equal(
 			(
 				await control({
@@ -487,6 +494,100 @@ assert((await response.text()).includes("Needs verification"));
 	);
 	console.log(
 		"PASS private keyword comparison, single confirmation and original-format export",
+	);
+
+	const manage = async (parent, payload, token = a.token) =>
+		submit(
+			new URLSearchParams({
+				action: "manage",
+				parent,
+				payload: JSON.stringify(payload),
+			}),
+			token,
+		);
+	const save = async (parent, payload) => {
+		const res = await manage(parent, payload);
+		assert.equal(res.status, 200, "Profile change failed");
+		const saved = await res.json();
+		const latest = await current();
+		assert.equal(latest.id, saved.version);
+		assert.equal(latest.parent_id, parent);
+		assert.equal(latest.digest, actual.digest);
+		assert.equal(latest.master, actual.master);
+		return latest;
+	};
+	assert.equal((await fetch(base + "/profile/export")).status, 403);
+	assert.equal((await get("/profile/export", b.token)).status, 403);
+	const proposal = {
+		op: "edit",
+		entry: {
+			text: "Synthetic Kubernetes practice",
+			section: "skills",
+			canonical: "Kubernetes",
+			proficiency: "Guided lab",
+			context: "lab",
+			related: [actual.facts[0].id],
+		},
+	};
+	assert.equal((await manage(actual.id, proposal, b.token)).status, 403);
+	const added = await save(actual.id, proposal);
+	const skill = added.facts.at(-1);
+	assert(!skill.verified);
+	assert.equal(added.facts.length, actual.facts.length + 1);
+	assert.equal(
+		(await manage(actual.id, proposal)).status,
+		303,
+		"Stale parent rejected",
+	);
+	const decide = (status) => ({
+		op: "decide",
+		decisions: [{ id: skill.id, status, context: "lab" }],
+	});
+	const accepted = await save(added.id, decide("confirmed"));
+	assert(accepted.facts.at(-1).verified);
+	const changed = await save(accepted.id, {
+		...proposal,
+		id: skill.id,
+		entry: { ...proposal.entry, text: "Synthetic guided lab" },
+	});
+	assert.equal(changed.facts.at(-1).status, "unconfirmed");
+	const rejected = await save(changed.id, decide("rejected"));
+	const last = await save(rejected.id, {
+		op: "preferences",
+		preferences: { days: 21, roles: "Infrastructure" },
+	});
+	assert.equal(last.facts.at(-1).status, "rejected");
+	const previous = await rows("profile_versions?id=eq." + accepted.id);
+	assert.equal(previous[0].facts.at(-1).text, proposal.entry.text);
+	assert.equal(
+		(await get("/profile/export?fact=" + skill.id, b.token)).status,
+		403,
+	);
+	const history = await (await get("/profile/export?fact=" + skill.id)).json();
+	assert(history.records.some((r) => r.entry.status === "confirmed"));
+	const stopped = new Promise((done) => server.once("exit", done));
+	server.kill();
+	await stopped;
+	server = startServer();
+	for (let i = 0; i < 80; i++) {
+		if (await fetch(base).catch(() => null)) break;
+		await wait(500);
+	}
+	const downloaded = await get("/profile/export");
+	assert.equal(downloaded.status, 200);
+	assert(downloaded.headers.get("cache-control").includes("no-store"));
+	const snapshot = await downloaded.json();
+	assert.equal(snapshot.version, last.id);
+	assert.equal(snapshot.preferences.days, 21);
+	assert.equal(snapshot.facts.at(-1).status, "rejected");
+	assert(!snapshot.master && !snapshot.owner_id);
+	assert(
+		(await (await get("/profile?section=skills")).text()).includes(
+			"Synthetic guided lab",
+		),
+	);
+	console.log(
+		"PASS profile changes, master preservation, stale write, private history and JSON after server restart",
 	);
 } finally {
 	server.kill();

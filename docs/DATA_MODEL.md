@@ -60,3 +60,7 @@ A final decision is exclusive. Run diagnostics can overlap. New means canonical 
 ## D.1 acceptance views
 
 01400 adds employer review reasons, regional seeds, historical date checks, search totals and source yield. 01500 adds conservative Ashby date conflicts for long matching worldwide descriptions. 01600 adds discovery_health (last outcome, configuration state and later of local interval and source retry), discovery_cohorts (first seen today excluding closed and expired) and per-source relevant counts excluding internships and out-of-scope origin rules. Views use caller privileges. Source yield uses lifetime distinct job IDs per source. A job can have more than one source. Search totals represent current decisions. Run metrics are immutable observations at scan time.
+
+## Milestone 2 / migration 01700
+
+profile_versions now includes non-null preferences JSONB with empty default and a 16 KB bound. current_profile is refreshed with security_invoker. The new insert trigger serializes writes per owner and rejects stale parents. Facts keep stable IDs through section-level edits. details holds optional skill/project fields, linked IDs, references and source notes. Status, reviewed and modified coexist with the legacy verified flag. Legacy booleans are interpreted on read. No historical rewrite or additional candidate table. The existing 300-fact limit remains.

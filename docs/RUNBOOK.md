@@ -192,7 +192,7 @@ With port 3000 free, node scripts/browser-extension.mjs exercises Edge against a
 
 ### Gmail preflight on hold
 
-The 20 December readiness audit found an incompatible Web client. Follow [current setup](INTEGRATION_SETUP.md). Do not connect or read until explicit live authorization, account preflight and sender confirmation. No recurring grant for agent use. The [Google setup guide](https://developers.google.com/workspace/gmail/api/quickstart/python) and [scope list](https://developers.google.com/workspace/gmail/api/auth/scopes) describe the required Desktop client.
+The replacement installed client is now present in config/client_secret.json. No mailbox access is authorized by this discovery. Follow [current setup](INTEGRATION_SETUP.md). Do not connect or read until explicit live authorization, account preflight and sender confirmation. No recurring grant for agent use. The [Google setup guide](https://developers.google.com/workspace/gmail/api/quickstart/python) and [scope list](https://developers.google.com/workspace/gmail/api/auth/scopes) describe the required Desktop client.
 
 1. In Gmail create the parent label CareerOps and nested JobAlerts. Manually label only permitted job notices. Confirm provider retention rights and exact senders. No broad inbox filter.
 2. In a Google Cloud project you control enable Gmail API under APIs & Services. In Google Auth Platform configure Branding and Audience. For an external testing app add your account under Test users. Under Data Access add only https://www.googleapis.com/auth/gmail.readonly. Google grants mailbox-wide read access. The client enforces [label filtering](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list).

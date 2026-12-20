@@ -64,3 +64,15 @@ Resume with git status -sb, git log -1 --oneline, git check-ignore -v config/cli
 ## Audit publication checkpoint
 
 Owner requested publication to origin/main, including three local predecessors through 51dfe5f. Use git log -1 --oneline and git status -sb to confirm the resulting revision and sync state. A nonstandard local Gmail client filename in config is excluded. The connector expects private/gmail-client.json. No mail access authorized. The generated apps/web/AGENTS.md is outside this checkpoint.
+
+## Latest checkpoint / Milestone 2, 20 December 2026
+
+Main and origin/main verified against live origin at 502ee58. Review git status -sb and git diff --check. Milestone 2 code, tests and docs are local and uncommitted. Preserve generated apps/web/AGENTS.md as separate work. No commit or push authority. Migration 20261220001700_profile_review.sql applied on careerops-ai and careerops-phase-d1-check. No replacement CV required. [Profile guide](CAREER_PROFILE.md) and [validation results](PROGRESS.md) are current.
+
+First owner action is to open http://127.0.0.1:3000/profile and inspect Personal & professional details. Only the owner should confirm claims. Real data still contains one master and 88 unconfirmed facts. Public project import uses paste, with no remote fetching. Review stored claims via the authenticated UI only. Re-run .\.venv\Scripts\python -m pytest -q services/worker, npm.cmd test, npm.cmd run lint, npm.cmd run typecheck and npm.cmd run build as needed. Check [test packet budget](TEST_PLAN.md) before repeating $env:CAREEROPS_DISCOVERY_TEST='1' followed by npm.cmd run test:profile. Nine used on 20 December.
+
+After review, the next implementation milestone is 3, Gmail readiness. Check git check-ignore -v config/client_secret.json config/privategmail-client.json. Current Desktop client exists only at the first path among these two. Resolve the connector path, owner account identity verification, exact sender settings and dedicated label before requesting explicit authorization to connect or read. Follow [setup](INTEGRATION_SETUP.md). Do not print credentials. Do not change the live eligibility window, start Phase E or provision external resources.
+
+## Milestone 2 publication
+
+Subsequent owner authorization covers this commit and push to origin/main. Verify with git log -1 --oneline and git status -sb. The next owner review and Gmail boundaries above still apply.
