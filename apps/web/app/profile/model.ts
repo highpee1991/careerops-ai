@@ -69,6 +69,7 @@ export type Fact = {
 	modified?: string;
 	details?: {
 		section?: Section;
+		fragments?: { id: string; line: number; text: string }[];
 		related?: string[];
 		conflicts?: string[];
 		[key: string]: unknown;

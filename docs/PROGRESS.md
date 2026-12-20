@@ -146,3 +146,14 @@ Owner authorized the profile implementation commit and push to origin/main follo
 ### Profile presentation update after 301659e
 
 Implemented the requested Master Career Profile overview using existing records, with a live status badge, summary, organization and role table, skill tags, featured project, repository and clarification area. Details, corrections, approval, import and scoring remain available. No owner decisions changed. Local Edge verified the approved badge, three jobs in six cells, skill preview, repository link and expandable tools. No horizontal overflow at 1280, 517, 390 or 320 pixels. Typecheck and production build passed. Visual owner acceptance and the previous end-to-end checkpoints remain open.
+
+### Profile workflow verification on main at 7652dd8
+
+- Read-only Edge checks against the running owner site before and after synthetic testing returned the same saved version and identical overview content across cache-bypassing refreshes. 71 organized and verified claims, three jobs in the employment table, no unresolved context selectors, no default evidence editor. Owner version count stayed at 18 and the latest timestamp did not change. No owner profile writes or external AI calls.
+- Fixed match and packet evidence links to open the editor before targeting the claim. Rendered stored fragment wording and line numbers in the evidence view and edit form. Corrected lint and formatting of the clarification rule and fixture without changing classification. Added scripts/organized-browser.mjs and a held/ambiguous claim regression.
+- On isolated migration 01700, Edge uploaded a two-page synthetic PDF, saved and refreshed 12 pending claims, resolved an ambiguity, approved 2 then 12, corrected a merged claim and retained 11 approvals. Two matches used the new version, with one verified evidence reference. Both links opened the source. The generated packet had ten verified entries with unchanged IDs, wording and contexts. PDF and DOCX had distinct employment, project, lab and education headings and excluded the pending edit. Repeated the flow with manual draft preview after the automatic budget was consumed.
+- Passed 133 worker tests, strict mypy, Ruff lint and format, npm test, web lint, typecheck, build, web smoke, transactional profile_review.sql and focused browser regression. The broader test:profile suite was not run because only one automatic slot remained at the outset. No later milestone started. Owner acceptance remains open.
+
+### Owner review after 7652dd8
+
+Owner approved moving forward from the improved profile workflow. No separate manual line-by-line sign-off claimed. Live scoring and tailoring remain unverified against real vacancies. Verification fixes are still uncommitted. Next priority is offline mail readiness. Desktop client present, sender settings and refresh grant absent. No mailbox access.

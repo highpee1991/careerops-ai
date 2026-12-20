@@ -98,3 +98,15 @@ Run git status -sb, git log -3 --oneline, .venv\Scripts\ruff check services/work
 ### UI update after 301659e
 
 Review the Master Career Profile overview at http://127.0.0.1:3000/profile. The first project is featured in source order. Use Review and evidence for complete claims and corrections. Existing approvals were left untouched. The new UI does not resolve the prior Ruff or end-to-end acceptance items. The owner authorized a local commit only.
+
+### Current profile checkpoint · main at 7652dd8 plus uncommitted verification fixes
+
+The organized master persisted through reload with 71/71 approved claims. No owner data changed. Corrections now show original merged lines and links from scoring and packet review reach the exact claim. See PROGRESS for isolated Edge, database, scoring, PDF and DOCX results. The default page renders a projection of saved evidence. Source lines remain in the secondary editor. Only unresolved contexts trigger questions. This cannot guarantee detection of every ambiguous statement. Keyword overlap can include drafts and is separate from verified scoring. Real scoring and tailoring were intentionally not run. Milestone remains open.
+
+Recheck the existing synthetic results on Windows with the Phase D.1 stack running, a production web build, and the workspace Supabase CLI on PATH using node scripts/organized-browser.mjs --check-saved. A full run without that flag uploads synthetic data only on the isolated stack and requires its demo jobs. Do not run test:profile until three daily automatic slots are free.
+
+One next task — owner to inspect one merged claim via Review and evidence → Sources and corrections → Edit or dispute and compare its original lines with the displayed claim without saving.
+
+### Owner approved moving on from profile review
+
+main at 7652dd8 plus uncommitted verification fixes. Preserve the 71 approved claims. The owner has cleared the profile workflow to proceed. Next task is to verify account binding and exact sender and label checks with synthetic fixtures before any live authorization. Only the Desktop client is present. Do not connect or read mail without fresh explicit approval. D.1 remains open and Phase E stays on hold.

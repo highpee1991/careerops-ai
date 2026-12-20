@@ -8,7 +8,7 @@ from reportlab.pdfgen.canvas import Canvas  # type: ignore[import-untyped]
 from semantic import Row, organize, reconstruct
 
 
-def fixture_pdf(clarification:bool=False) -> bytes:
+def fixture_pdf(clarification: bool = False) -> bytes:
     pdf = BytesIO()
     canvas = Canvas(pdf)
     for lines in [

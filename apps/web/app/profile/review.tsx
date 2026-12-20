@@ -1,6 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Context, Editor, History, type Save, Settings } from "./editor";
+import {
+	Context,
+	Editor,
+	History,
+	type Save,
+	Settings,
+	SourceLines,
+} from "./editor";
 import {
 	group,
 	order,
@@ -299,9 +306,21 @@ export default function Review({
 											</p>
 										)}
 										<p className="bank-claim">{f.text}</p>
+										{f.details?.fragments?.length ? (
+											<SourceLines row={f} />
+										) : null}
 										{f.details &&
 											Object.entries(f.details)
-												.filter(([k, v]) => k !== "section" && Boolean(v))
+												.filter(
+													([k, v]) =>
+														![
+															"section",
+															"fragments",
+															"organized",
+															"recordStart",
+															"groupAfter",
+														].includes(k) && Boolean(v),
+												)
 												.map(([k, v]) => (
 													<p key={k}>
 														<b>{k}</b> ·{" "}

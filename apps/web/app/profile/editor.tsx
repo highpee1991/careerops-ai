@@ -105,6 +105,22 @@ const fields = {
 	challenges: "Challenges solved",
 	outcomes: "Outcomes with evidence",
 };
+export function SourceLines({ row }: { row: Row }) {
+	const parts = row.details?.fragments;
+	if (!parts?.length)
+		return <p>{row.line ? `Source: CV line ${row.line}` : "Owner entry"}</p>;
+	return (
+		<div className="my-3">
+			<b>Original CV evidence</b>
+			{parts.map((part) => (
+				<p key={part.id}>
+					Line {part.line} · {part.text}
+				</p>
+			))}
+		</div>
+	);
+}
+
 export function Editor({
 	row,
 	active,
@@ -137,6 +153,7 @@ export function Editor({
 			}}
 		>
 			<h2>{row ? "Correct this fact" : "Add a proposed fact"}</h2>
+			{row && <SourceLines row={row} />}
 			{section === "projects" && !row && (
 				<details>
 					<summary>Import a permitted public GitHub repository excerpt</summary>

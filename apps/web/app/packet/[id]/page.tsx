@@ -214,7 +214,7 @@ export default async function PacketPage({
 													<small>
 														Line {l.line} · {l.context} ·{" "}
 														{l.matched ? "Matched" : "Supporting"} ·{" "}
-														<a href={`/profile#fact-${l.id}`}>
+														<a href={`/profile?section=evidence#fact-${l.id}`}>
 															Fact {l.id.slice(0, 8)}
 														</a>
 													</small>

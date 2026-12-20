@@ -96,3 +96,30 @@ def test_provider(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, mode: str) ->
         assert "live" in first["provider"] and "cached" in second["provider"]
     else:
         assert first["error"] and second["error"] and first["rows"] == rows
+
+
+def test_saved_review_keeps_held_claims_and_blocks_unresolved_context() -> None:
+    raw = fixture()
+    raw[-1]["status"] = "unsupported"
+    raw.append(
+        dict(
+            raw[-1],
+            id="ambiguous",
+            status="unconfirmed",
+            text="Exposure: Linux",
+            line=99,
+        )
+    )
+    saved, _ = s.materialize({"facts": raw}, {})
+    current = {"facts": [f.model_dump() for f in saved]}
+    rows = s.reconstruct(current["facts"])
+    assert all(f.details["organized"] and not f.verified for f in saved)
+    assert rows[-1]["context"] == "unspecified"
+    assert rows[-2]["held"]
+    for claim in rows[-2:]:
+        with pytest.raises(ValueError):
+            s.approve(current, {"claims": [claim]})
+    partial, _ = s.approve(current, {"claims": rows[:2]})
+    assert [f.id for f in partial if f.verified] == [r["id"] for r in rows[:2]]
+    assert partial[-2].status == "unsupported"
+    assert partial[-1].context == "unspecified"

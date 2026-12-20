@@ -97,9 +97,15 @@ def reconstruct(raw: list[Row]) -> list[Row]:
         if not (held or f.verified or f.details):
             if scope in MAP:
                 ctx = scope
-            if re.match(r"^(?:exposure|experience level unknown|context unclear)\s*:",t,re.I):
-                ctx="unspecified"
-            elif re.search(r"\b(labs?|homelab|coursework|tutorial)\b", t, re.IGNORECASE):
+            if re.match(
+                r"^(?:exposure|experience level unknown|context unclear)\s*:",
+                t,
+                re.IGNORECASE,
+            ):
+                ctx = "unspecified"
+            elif re.search(
+                r"\b(labs?|homelab|coursework|tutorial)\b", t, re.IGNORECASE
+            ):
                 ctx, part = "lab", "projects"
             elif re.search(
                 r"\b(personal|independent|side) project\b", t, re.IGNORECASE

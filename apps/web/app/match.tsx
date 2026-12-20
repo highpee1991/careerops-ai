@@ -55,7 +55,11 @@ export function Explanation({ row }: { row: Match }) {
 						{r.mandatory ? " · Mandatory" : ""}
 						<p className="wrap-anywhere">{r.quote}</p>
 						{r.fact_ids.map((id) => (
-							<a key={id} className="mr-3" href={`/profile#fact-${id}`}>
+							<a
+								key={id}
+								className="mr-3"
+								href={`/profile?section=evidence#fact-${id}`}
+							>
 								Fact {id.slice(0, 8)}
 							</a>
 						))}
