@@ -1,0 +1,160 @@
+.sheet {
+	color: #191919;
+	font:
+		15px / 1.6 Arial,
+		sans-serif;
+	overflow-wrap: anywhere;
+}
+.sheet h1,
+.sheet h2,
+.sheet h3 {
+	font:
+		600 16px / 1.45 Arial,
+		sans-serif;
+	letter-spacing: -0.25px;
+	margin: 0 0 12px;
+}
+.sheet h1 {
+	font-size: 18px;
+}
+.sheet h3 {
+	font-size: 15px;
+}
+.sheet p {
+	color: inherit;
+	margin: 0;
+}
+.top {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	align-items: center;
+	gap: 10px;
+	padding: 0 0 18px;
+}
+.top p,
+.project > p {
+	color: #505050;
+	font-size: 14px;
+}
+.badge {
+	border-radius: 22px;
+	background: #ffeadf;
+	color: #a53c10;
+	padding: 2px 9px;
+	font:
+		600 12px / 1.45 Arial,
+		sans-serif;
+}
+.badge[data-approved="true"] {
+	color: #126345;
+	background: #e4f6eb;
+}
+.block {
+	padding: 20px 0;
+	border-top: 1px solid #dedede;
+}
+.sheet table {
+	width: 100%;
+	font-size: 14px;
+	text-align: left;
+	table-layout: fixed;
+	border-collapse: collapse;
+}
+.sheet th,
+.sheet td {
+	padding: 7px 8px 7px 0;
+	vertical-align: top;
+}
+.sheet th {
+	font-weight: 600;
+}
+.sheet tr {
+	border-bottom: 1px solid #eee;
+}
+.sheet tbody tr:last-child {
+	border: 0;
+}
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px 7px;
+}
+.tags span {
+	background: #f1f1f1;
+	border-radius: 18px;
+	padding: 2px 8px;
+	font:
+		600 12px / 1.45 Arial,
+		sans-serif;
+	color: #343434;
+}
+.project ul {
+	list-style: disc;
+	margin: 10px 0 10px 24px;
+}
+.project li {
+	color: inherit;
+	background: none;
+	font: inherit;
+	padding: 0 0 2px 4px;
+}
+:global(main.profile) .project a {
+	color: #242424;
+	font-weight: 400;
+	text-decoration: underline dashed;
+	text-underline-offset: 3px;
+}
+.sheet summary {
+	cursor: pointer;
+	color: #565656;
+	font-size: 13px;
+	margin: 8px 0 0;
+}
+.sheet details p,
+.sheet details h3 {
+	margin-top: 10px;
+}
+.questions {
+	background: #fafafa;
+	padding: 12px;
+	border-radius: 8px;
+}
+.questions select {
+	display: block;
+	max-width: 100%;
+}
+@media (max-width: 540px) {
+	.sheet {
+		font-size: 14px;
+	}
+	.sheet h1 {
+		font-size: 16px;
+	}
+	.sheet h2 {
+		font-size: 15px;
+	}
+	.sheet table,
+	.top p {
+		font-size: 13px;
+	}
+	.top {
+		gap: 6px;
+	}
+	.badge {
+		font-size: 11px;
+	}
+	.top svg {
+		width: 18px;
+	}
+	.block {
+		padding: 16px 0;
+	}
+}
+@media (max-width: 395px) {
+	.badge {
+		grid-column: 2;
+	}
+	.top {
+		grid-template-columns: auto 1fr;
+	}
+}

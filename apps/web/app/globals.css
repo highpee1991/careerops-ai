@@ -377,3 +377,44 @@ main.profile .bank-panel article,
 		padding: 8px 10px;
 	}
 }
+
+body:has(.master-view) {
+	background: #fafafa;
+}
+body:has(.master-view) > header {
+	display: none;
+}
+main.master-view {
+	width: min(98%, 820px);
+	margin: 10px auto 32px;
+	padding: 20px clamp(14px, 2.4vw, 26px);
+	border: 1px solid #e1e1e1;
+	border-radius: 14px;
+	background: white;
+	color: #191919;
+	font:
+		15px / 1.55 Arial,
+		sans-serif;
+}
+.master-view .profile-tools {
+	border-top: 1px solid #dedede;
+	padding: 14px 0;
+}
+.master-view summary {
+	cursor: pointer;
+}
+main.profile.master-view > a {
+	display: inline-block;
+	color: #333;
+	font-size: 14px;
+	padding: 8px 0 16px;
+	font-weight: 400;
+}
+.profile.master-view button:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+.master-view #organized article {
+	padding: 14px;
+	border-radius: 8px;
+}

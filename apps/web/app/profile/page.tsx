@@ -29,14 +29,8 @@ export default async function ProfilePage({
 	const query = await searchParams;
 	const parent = <input type="hidden" name="parent" value={p?.id || ""} />;
 	return (
-		<main className="profile">
-			<a href="/">← Job discovery</a>
-			<h1>Career profile</h1>
-			<p>
-				Review the claims behind your scores and application documents. Only
-				confirmed evidence can be used in a CV. Keyword coverage may include
-				drafts and is not a fit score.
-			</p>
+		<main className="profile master-view">
+			{!p && <h1>Master Career Profile</h1>}
 			{query.error && (
 				<p role="alert">{errors[query.error] || "Request failed."}</p>
 			)}
@@ -60,7 +54,8 @@ export default async function ProfilePage({
 			)}
 			{p && (
 				<>
-					<Organized key={p.id} parent={p.id} />
+					{!query.section && <Organized key={p.id} parent={p.id} />}
+					{query.section && <a href="/profile">← Master Career Profile</a>}
 					{query.section ? (
 						<details id="manual" open>
 							<summary>Evidence editor, history and preferences</summary>
@@ -71,14 +66,9 @@ export default async function ProfilePage({
 							Open supporting evidence and history
 						</a>
 					)}
-					<p className="my-4">
-						Individual review uses the standard layout. Earlier versions and
-						your original file stay private. Saving changes requires fresh
-						scoring.
-					</p>
 				</>
 			)}
-			<details open={!p}>
+			<details className="profile-tools" open={!p}>
 				<summary>
 					{p ? "Replace master CV with a new draft" : "Import your first CV"}
 				</summary>
@@ -104,8 +94,8 @@ export default async function ProfilePage({
 				</article>
 			</details>
 			{p && (
-				<article>
-					<h2>Job matching</h2>
+				<details className="profile-tools">
+					<summary>Job matching and version details</summary>
 					<a href="/">See keyword matches →</a>
 					<p>
 						Version {p.id.slice(0, 8)} ·{" "}
@@ -125,8 +115,9 @@ export default async function ProfilePage({
 							</button>
 						</form>
 					)}
-				</article>
+				</details>
 			)}
+			<a href="/">← Job discovery</a>
 		</main>
 	);
 }

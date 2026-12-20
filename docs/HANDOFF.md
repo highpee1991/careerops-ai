@@ -86,3 +86,15 @@ Next task is owner acceptance at http://127.0.0.1:3000/profile. Inspect the thre
 Run git status -sb, npm.cmd test, npm.cmd run lint, npm.cmd run typecheck, .venv\Scripts\ruff check services/worker, .venv\Scripts\ruff format --check services/worker, .venv\Scripts\python -m mypy --strict services/worker, .venv\Scripts\python -m pytest -q services/worker, npm.cmd run build and node scripts/web-smoke.mjs. For isolated packet coverage follow RUNBOOK and use npm.cmd run test:profile only with test capacity. The authorized live smoke was already consumed. Do not repeat or start Gmail.
 
 The owner authorized committing and pushing this AI Foundation change to origin/main. Verify the resulting revision with git log -1 --oneline and git status -sb. Owner acceptance remains pending.
+
+## Current checkpoint after 301659e · supersedes earlier next steps
+
+main and origin/main matched 301659e at audit. The latest commit already includes the structured profile save flow and provider interface. See the last PROGRESS entry. The live master has 71 approved organized claims. Do not reimport, reset or approve it. The roadmap and A3 counts predate the current saved state.
+
+Next development task when authorized is to fix the Ruff check and formatting failures, then add isolated regressions for saving without approval, retaining three existing decisions, reload, clarification, section and full approval, held evidence, context boundaries and verified-only score references. Use the disposable stack with migration 01700. There is no committed scripts/organized-browser.mjs. Check packet allowance before npm.cmd run test:profile. Verify the full journey in an actual browser and reconcile the architecture, manual acceptance and profile docs. Do not treat saved approvals as milestone acceptance.
+
+Run git status -sb, git log -3 --oneline, .venv\Scripts\ruff check services/worker, .venv\Scripts\ruff format --check services/worker, .venv\Scripts\python -m mypy --strict services/worker, .venv\Scripts\python -m pytest -q services/worker, npm.cmd test, npm.cmd run lint, npm.cmd run typecheck, npm.cmd run build and node scripts/web-smoke.mjs. No permission to commit, push, deploy, access mail or repeat cloud tests.
+
+### UI update after 301659e
+
+Review the Master Career Profile overview at http://127.0.0.1:3000/profile. The first project is featured in source order. Use Review and evidence for complete claims and corrections. Existing approvals were left untouched. The new UI does not resolve the prior Ruff or end-to-end acceptance items. The owner authorized a local commit only.

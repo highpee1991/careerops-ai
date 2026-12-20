@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { contexts, order, type Section, sections } from "./model";
 
-type Claim = {
+import Overview from "./overview";
+export type Claim = {
 	record: string;
 	id: string;
 	ids: string[];
@@ -59,7 +60,12 @@ export default function Organized({ parent }: { parent: string }) {
 		};
 	}, [parent]);
 	if (!plan)
-		return <p role="status">{error || "Organizing your evidence locally…"}</p>;
+		return (
+			<div>
+				<h1>Master Career Profile</h1>
+				<p role="status">{error || "Loading your profile…"}</p>
+			</div>
+		);
 	const rows = plan.rows.filter((r) => !r.held);
 	const held = plan.rows.filter((r) => r.held);
 	const pending = rows.filter((r) => !r.verified);
@@ -120,188 +126,212 @@ export default function Organized({ parent }: { parent: string }) {
 			</div>
 		);
 	}
+	const unclear = pending.filter((r) => r.context === "unspecified");
 	return (
-		<section id="organized" className="my-6">
-			<h2>
-				{!plan.stored
-					? "Organized draft · unsaved"
-					: pending.length
-						? "Profile in review"
+		<div id="organized">
+			<Overview
+				rows={rows}
+				status={
+					!plan.stored || pending.length
+						? "Review required"
 						: held.length
-							? "Review complete · evidence held"
-							: "Approved profile"}
-			</h2>
-			<p role="status">
-				<strong>{plan.stored ? "Saved master" : plan.provider}</strong> ·{" "}
-				{rows.length} claims · {rows.length - pending.length} approved ·{" "}
-				{pending.length} awaiting review · {held.length} held
-			</p>
-			<p>
-				Check the wording and context before approving. Headings and repeated
-				source lines stay in the original. Skills alone do not prove
-				professional experience.
-			</p>
-			{(!plan.stored || Object.keys(chosen).length > 0) && (
-				<div className="my-4">
+							? "Evidence held"
+							: "Approved"
+				}
+				questions={
+					unclear.length
+						? unclear.map((r) => (
+								<label className="my-3 block" key={r.id}>
+									{r.section === "identity"
+										? "Is this a name, contact detail or headline?"
+										: r.section === "skills"
+											? "Was this theory, a lab or a project?"
+											: "Where did you demonstrate this?"}{" "}
+									{r.text}
+									<select
+										value={context(r)}
+										onChange={(e) =>
+											choose({ ...chosen, [r.id]: e.target.value })
+										}
+									>
+										{contexts
+											.filter(
+												(c) => c !== "employment" || r.section === "employment",
+											)
+											.map((c) => (
+												<option key={c} value={c}>
+													{c === "unspecified" ? "Choose…" : c}
+												</option>
+											))}
+									</select>
+								</label>
+							))
+						: "No outstanding questions."
+				}
+			/>
+			<details
+				className="profile-tools"
+				open={!plan.stored || pending.length > 0}
+			>
+				<summary>
+					Review and evidence · {rows.length - pending.length} of {rows.length}{" "}
+					approved
+				</summary>
+				<p role="status">
+					<strong>{plan.stored ? "Saved master" : plan.provider}</strong> ·{" "}
+					{rows.length} claims · {rows.length - pending.length} approved ·{" "}
+					{pending.length} awaiting review · {held.length} held
+				</p>
+				<p>
+					Check the wording and context before approving. Headings and repeated
+					source lines stay in the original. Skills alone do not prove
+					professional experience.
+				</p>
+				{(!plan.stored || Object.keys(chosen).length > 0) && (
+					<div className="my-4">
+						<button
+							type="button"
+							disabled={busy || !rows.length}
+							onClick={() => run(pending, true)}
+						>
+							Save organized profile
+						</button>
+						<p>
+							Save without approving new claims. Previously approved evidence
+							keeps its status.
+						</p>
+					</div>
+				)}
+				<details className="my-4">
+					<summary>Optional Gemini grouping · preview shared data</summary>
+					<p>
+						Google receives only the ordered categories below. Free services may
+						use inputs for improvement. CV text, names, IDs and links stay
+						local.
+					</p>
+					<pre className="max-h-48 overflow-auto whitespace-pre-wrap">
+						{JSON.stringify(plan.outline, null, 2)}
+					</pre>
+					<label>
+						<input
+							type="checkbox"
+							checked={consent}
+							onChange={(e) => allow(e.target.checked)}
+						/>{" "}
+						I permit sharing this outline once and confirm free quota with
+						billing disabled.
+					</label>
 					<button
 						type="button"
-						disabled={busy || !rows.length}
-						onClick={() => run(pending, true)}
+						disabled={!consent || busy}
+						onClick={() => run()}
 					>
-						Save organized profile
+						Group with Gemini
 					</button>
-					<p>
-						Save without approving new claims. Previously approved evidence
-						keeps its status.
-					</p>
-				</div>
-			)}
-			<details className="my-4">
-				<summary>Optional Gemini grouping · preview shared data</summary>
-				<p>
-					Google receives only the ordered categories below. Free services may
-					use inputs for improvement. CV text, names, IDs and links stay local.
-				</p>
-				<pre className="max-h-48 overflow-auto whitespace-pre-wrap">
-					{JSON.stringify(plan.outline, null, 2)}
-				</pre>
-				<label>
-					<input
-						type="checkbox"
-						checked={consent}
-						onChange={(e) => allow(e.target.checked)}
-					/>{" "}
-					I permit sharing this outline once and confirm free quota with billing
-					disabled.
-				</label>
-				<button type="button" disabled={!consent || busy} onClick={() => run()}>
-					Group with Gemini
-				</button>
-			</details>
-			{(error || plan.error) && (
-				<p role="alert">{error || plan.error} Check the local review below.</p>
-			)}
-			{order.map((s) => {
-				const group = rows.filter((r) => r.section === s);
-				if (!group.length) return null;
-				return (
-					<details key={s} className="my-2 rounded-lg border p-4" open={true}>
-						<summary className="cursor-pointer font-semibold">
-							{sections[s]} · {group.filter((r) => !r.verified).length} pending
-						</summary>
-						{Array.from(new Set(group.map((r) => r.record))).map((record) => {
-							const items = group.filter((r) => r.record === record);
-							const first = items[0];
-							return (
-								<article
-									key={record}
-									className="my-3 break-words"
-									data-record={s}
-								>
-									{s === "summary" ||
-									s === "identity" ||
-									s === "skills" ||
-									s === "leadership" ? (
-										<p className="leading-7">
-											{items
-												.map((r) => r.text)
-												.join(s === "summary" ? " " : " · ")}
-										</p>
-									) : (
-										<>
-											<strong>{first.text}</strong>
-											{items.slice(1).map((r) => (
-												<p className="mt-2" key={r.id}>
-													{r.text}
-												</p>
-											))}
-										</>
-									)}
-									<small>
-										{Array.from(
-											new Set(items.map((r) => r.level || context(r))),
-										).join(" · ")}{" "}
-										· {items.filter((r) => r.verified).length}/{items.length}{" "}
-										approved
-									</small>
-									{items
-										.filter((r) => !r.verified && r.context === "unspecified")
-										.map((r) => (
-											<label className="my-3 block" key={r.id}>
-												{s === "identity"
-													? "Is this a name, contact detail or headline?"
-													: s === "skills"
-														? "Was this theory, a lab or a project?"
-														: "Where did you demonstrate this?"}{" "}
-												{r.text}
-												<select
-													value={context(r)}
-													onChange={(e) =>
-														choose({ ...chosen, [r.id]: e.target.value })
-													}
-												>
-													{contexts
-														.filter(
-															(c) => c !== "employment" || s === "employment",
-														)
-														.map((c) => (
-															<option key={c} value={c}>
-																{c === "unspecified" ? "Choose…" : c}
-															</option>
-														))}
-												</select>
-											</label>
-										))}
-									<details className="mt-2">
-										<summary>Sources and corrections ({items.length})</summary>
-										{items.map((r) => (
-											<div className="my-3" key={r.id}>
-												<p>{r.text}</p>
-												<small>
-													{r.lines[0]
-														? `Source lines ${r.lines.join(", ")}`
-														: "Owner entry"}{" "}
-													· {context(r)} · {r.verified ? "Approved" : "Pending"}
-												</small>
-												{r.ids.map((id, i) => (
-													<a
-														key={id}
-														className="block"
-														href={`/profile?section=${s}#fact-${id}`}
-													>
-														Edit or dispute
-														{r.ids.length > 1 ? ` part ${i + 1}` : ""}
-													</a>
-												))}
-											</div>
-										))}
-									</details>
-								</article>
-							);
-						})}
-						{approval(
-							group.filter((r) => !r.verified),
-							"Approve reviewed section",
-						)}
-					</details>
-				);
-			})}
-			{approval(pending, "Approve complete reviewed profile")}
-			<a href="/profile?section=preferences#review">
-				Review career preferences
-			</a>
-			{held.length > 0 && (
-				<details>
-					<summary>Rejected, disputed or unsupported ({held.length})</summary>
-					{held.map((r) => (
-						<p key={r.id}>
-							<a href={`/profile?section=${r.section}#fact-${r.id}`}>
-								{r.text}
-							</a>
-						</p>
-					))}
 				</details>
-			)}
-		</section>
+				{(error || plan.error) && (
+					<p role="alert">
+						{error || plan.error} Check the local review below.
+					</p>
+				)}
+				{order.map((s) => {
+					const group = rows.filter((r) => r.section === s);
+					if (!group.length) return null;
+					return (
+						<details key={s} className="my-2 rounded-lg border p-4" open={true}>
+							<summary className="cursor-pointer font-semibold">
+								{sections[s]} · {group.filter((r) => !r.verified).length}{" "}
+								pending
+							</summary>
+							{Array.from(new Set(group.map((r) => r.record))).map((record) => {
+								const items = group.filter((r) => r.record === record);
+								const first = items[0];
+								return (
+									<article
+										key={record}
+										className="my-3 break-words"
+										data-record={s}
+									>
+										{s === "summary" ||
+										s === "identity" ||
+										s === "skills" ||
+										s === "leadership" ? (
+											<p className="leading-7">
+												{items
+													.map((r) => r.text)
+													.join(s === "summary" ? " " : " · ")}
+											</p>
+										) : (
+											<>
+												<strong>{first.text}</strong>
+												{items.slice(1).map((r) => (
+													<p className="mt-2" key={r.id}>
+														{r.text}
+													</p>
+												))}
+											</>
+										)}
+										<small>
+											{Array.from(
+												new Set(items.map((r) => r.level || context(r))),
+											).join(" · ")}{" "}
+											· {items.filter((r) => r.verified).length}/{items.length}{" "}
+											approved
+										</small>
+										<details className="mt-2">
+											<summary>
+												Sources and corrections ({items.length})
+											</summary>
+											{items.map((r) => (
+												<div className="my-3" key={r.id}>
+													<p>{r.text}</p>
+													<small>
+														{r.lines[0]
+															? `Source lines ${r.lines.join(", ")}`
+															: "Owner entry"}{" "}
+														· {context(r)} ·{" "}
+														{r.verified ? "Approved" : "Pending"}
+													</small>
+													{r.ids.map((id, i) => (
+														<a
+															key={id}
+															className="block"
+															href={`/profile?section=${s}#fact-${id}`}
+														>
+															Edit or dispute
+															{r.ids.length > 1 ? ` part ${i + 1}` : ""}
+														</a>
+													))}
+												</div>
+											))}
+										</details>
+									</article>
+								);
+							})}
+							{approval(
+								group.filter((r) => !r.verified),
+								"Approve reviewed section",
+							)}
+						</details>
+					);
+				})}
+				{approval(pending, "Approve complete reviewed profile")}
+				<a href="/profile?section=preferences#review">
+					Review career preferences
+				</a>
+				{held.length > 0 && (
+					<details>
+						<summary>Rejected, disputed or unsupported ({held.length})</summary>
+						{held.map((r) => (
+							<p key={r.id}>
+								<a href={`/profile?section=${r.section}#fact-${r.id}`}>
+									{r.text}
+								</a>
+							</p>
+						))}
+					</details>
+				)}
+			</details>
+		</div>
 	);
 }
