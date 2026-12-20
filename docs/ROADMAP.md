@@ -1,5 +1,22 @@
 # Delivery order
 
+## Current owner priorities after the 20 December audit
+
+Use this sequence within existing phases. Historical checkpoints below remain evidence. D.1 is open. No authority to start E, provision services or deploy. [Manual tests](MANUAL_ACCEPTANCE_TESTS.md) define the owner checks. At each review update PROGRESS and HANDOFF with actual results, blockers and exact next action. Record design decisions before implementation.
+
+| Order and existing scope | Objective and requirements | Evidence and blocker | Owner check and next action | Persistent record |
+|---|---|---|---|---|
+| 1 / D.1 review | Secure OAuth files and audit current behavior | 204 blobs checked, no likely OAuth matches. Seven-day SQL parity passed. Web client incompatible. | Review [audit](PRODUCT_AUDIT.md) and A1. Decide whether to proceed with profile work. | PRODUCT_AUDIT, FEATURE_INVENTORY |
+| 2 / C refinement | Extend verified facts, multiple sources, statuses, preferences and JSON | Draft exists, 0/88 verified. Additional features unbuilt. | A3. Review the existing lines first. Design additive versioning against the current schema. | CAREER_PROFILE, DATA_MODEL |
+| 3 / D.1 mail | Validate Desktop OAuth, account binding, sender and label controls | Prior mocks only. No Desktop client or current live authorization. | A9. Resolve account preflight and request approval before the first labelled read. | INTEGRATION_SETUP, SECURITY |
+| 4 / B/D.1 | Nigeria priority, role duties, geographic conflict checks and six durations | 14-day simulation gives five apparent passes with conflict risk. No runtime switch. | A8. Create synthetic worldwide/title conflicts and open-outside-window cases first. | DISCOVERY_RESEARCH, SCORING |
+| 5 / D.1 capture | Policy-approved URL lookup plus editable fallback | Form and duplicate tests previously passed. No general URL retrieval. | A5 and A10. Start with cached board ID resolution and deny unsupported hosts. | SOURCE_POLICY, USER_GUIDE |
+| 6 / B/C optional providers | Free discovery beyond boards and optional model analysis | Research only. Nigeria API rights and reliable quotas unproven. | A2. Compare a permitted sample against Jooble coverage before requesting a key. | INTEGRATION_SETUP |
+| 7 / C quality | Validate gap explanations, seniority and context-sensitive fit | Synthetic scoring passed previously. No verified live profile and job pair. | A4. Compare owner-reviewed positives and negatives against the local rubric. | SCORING, TEST_PLAN |
+| 8 / D and later talent scope | Evidence-backed packets, letters and future verified hiring-contact drafts | Synthetic packets passed. No contact engine. | A6. Verify one real packet first. Hold contact work for its existing authorization gate. | CAREER_PROFILE, SOURCE_POLICY |
+| 9 / E only after review | Improve usability, history and tracking visibility | Current dashboard and manual events are partial. Phase stop applies. | A2 and A6. Review D.1 evidence before proposing E. | USER_GUIDE, MANUAL_ACCEPTANCE_TESTS |
+| 10 / F acceptance | Validate complete daily journey, recovery and costs | Prior local task exit 0. Scheduled trigger, live capture and full journey pending. | A1 through A10. Compare scheduled logs with actual eligible yield and review time. No deployment implied. | RUNBOOK, HANDOFF |
+
 Follow the corresponding prompts in the root guide. Each phase requires real checks and a handoff.
 
 - 0 Bootstrap. Verify tooling and persistent context. Stop before application work.

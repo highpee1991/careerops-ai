@@ -190,9 +190,9 @@ Run npm.cmd run supabase -- migration up. On a new owner stack use npm.cmd run r
 
 With port 3000 free, node scripts/browser-extension.mjs exercises Edge against a synthetic receiver. Append chrome to try Chrome. A headless load failure requires the manual steps above. The harness never signs in or saves. Verify the Unlimit adapter manually in each browser.
 
-### One approved Gmail test after owner setup
+### Gmail preflight on hold
 
-No OAuth setup was present at review. The owner authorized one labelled read after configuration and sender confirmation. No recurring grant for agent use. The [Google setup guide](https://developers.google.com/workspace/gmail/api/quickstart/python) and [scope list](https://developers.google.com/workspace/gmail/api/auth/scopes) describe the required Desktop client.
+The 20 December readiness audit found an incompatible Web client. Follow [current setup](INTEGRATION_SETUP.md). Do not connect or read until explicit live authorization, account preflight and sender confirmation. No recurring grant for agent use. The [Google setup guide](https://developers.google.com/workspace/gmail/api/quickstart/python) and [scope list](https://developers.google.com/workspace/gmail/api/auth/scopes) describe the required Desktop client.
 
 1. In Gmail create the parent label CareerOps and nested JobAlerts. Manually label only permitted job notices. Confirm provider retention rights and exact senders. No broad inbox filter.
 2. In a Google Cloud project you control enable Gmail API under APIs & Services. In Google Auth Platform configure Branding and Audience. For an external testing app add your account under Test users. Under Data Access add only https://www.googleapis.com/auth/gmail.readonly. Google grants mailbox-wide read access. The client enforces [label filtering](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list).

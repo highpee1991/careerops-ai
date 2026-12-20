@@ -1,8 +1,18 @@
 ﻿# Product specification
 
+## Owner revision of 20 December 2026
+
+These are requirements. See [current behavior](PRODUCT_AUDIT.md) and [inventory](FEATURE_INVENTORY.md). This revision supersedes the guide's seven-day product target. Runtime remains seven days until a later accepted change. No phase transition is implied.
+
+- Operate at zero required API cost. Use local deterministic checks and templates when models are unavailable. No automatic paid fallback, employer contact or submission.
+- Make the [verified profile](CAREER_PROFILE.md) the single candidate authority. Imports propose facts for review. Support additional evidence, proficiency, disputes, revision history and owner-only portable JSON. Derive every application independently from verified facts.
+- Prioritize Nigeria onsite, hybrid and remote, then compatible African, worldwide and other international remote vacancies. Include junior, associate, intermediate, mid-level, senior and lead roles by duties. Include relevant Azure, systems, IT operations and deployment work. Reject internships and keyword-only commercial, product, sales and ML matches. Check conflicts across titles, employer restrictions and region labels.
+- Offer rolling 24 hours, 3, 7, 14, 21 and 30 days, default 14. Store original, updated, first seen, reposted, closing and last verified active time separately. Separate closure from age, unknown geography, unknown activity and publication uncertainty. No discovery or email timestamp may stand in for original publication.
+- Supplement the watchlist with permitted broad search and alerts. Prioritize a reviewable, policy-gated URL importer with manual fallback over advanced extension work. Preserve employer provenance, compensation and qualification evidence. Expand tracking and draft assistance only within the existing roadmap and phase gates.
+
 CareerOps AI is a private, single-user, cloud-capable job discovery and application preparation platform focused on Cloud, DevOps, Infrastructure, Platform, Site Reliability, DevSecOps, Cloud Support/Operations, CI/CD, Build/Release, Terraform/IaC, Kubernetes, cloud consulting and genuinely overlapping roles. Include junior through senior and unspecified experience levels; exclude internships, not junior roles. Do not infer professional cloud experience from unrelated employment.
 
-At 09:00 Africa/Lagos (08:00 UTC), run a daily pipeline independently of the user's computer or Codex session. Find every obtainable relevant job from configured authorized sources; normalize, deduplicate, check freshness and location eligibility, extract structured job requirements, rank by genuine candidate evidence, produce truthful tailored documents, persist results privately and deliver a digest. Distinguish new discoveries from already-known fresh jobs. The active view must show all eligible jobs actually discovered within the previous seven days of original publication, ranked strongest to weakest; a verification queue handles unknowns. A failed source is not a zero-result source. No guarantee of collecting every internet job.
+At 09:00 Africa/Lagos (08:00 UTC), run a daily pipeline independently of the user's computer or Codex session. Find every obtainable relevant job from configured authorized sources; normalize, deduplicate, check freshness and location eligibility, extract structured job requirements, rank by genuine candidate evidence, produce truthful tailored documents, persist results privately and deliver a digest. Distinguish new discoveries from already-known fresh jobs. The active view must show all eligible jobs actually discovered within the selected original-publication window (default 14 days), with recent vacancies prioritized within equivalent geographic and evidence bands; a verification queue handles unknowns. A failed source is not a zero-result source. No guarantee of collecting every internet job.
 
 Eligible locations: roles physically located in Nigeria (onsite/hybrid/remote), or international remote roles explicitly accepting Nigeria-based workers. Foreign employers with onsite roles in Nigeria are eligible. Nigerian employers with onsite roles abroad are not. Check worldwide/Africa/EMEA labels against country, residency, time-zone, employment and work authorization restrictions. Remote alone is not enough. Unclear geography or posting dates must enter a separate Needs Verification queue. Never guess immigration or authorization status. Explicit ineligibility cannot become eligible because of a high score.
 
@@ -12,7 +22,7 @@ Talent Intelligence & Outreach: for each eligible relevant job, identify a short
 
 # Dashboard and daily operation
 
-- Today (new discoveries), Active (rolling seven-day window), Needs Verification, Saved, CV Library, Applications, Profile, Sources, Reports, Settings.
+- Today (new discoveries), Active (configurable rolling window), Needs Verification, Saved, CV Library, Applications, Profile, Sources, Reports, Settings.
 - Table/cards: title, company, location/work mode, actual published date & age, source and official application URL, salary only when listed, score & confidence, eligibility status/reason, strengths/gaps, freshness state, CV readiness and application status. Default order eligible fit score descending then fresh date/stable ID. Filter/search/paginate.
 - Job detail: requirement extraction, supporting source excerpts, missing mandatory requirements, score component breakdown, eligibility/date evidence, original description, fraud red flags with evidence, CV before/after, approved DOCX/PDF downloads, optional cover letter/answer packet.
 - Profile: upload, confirm facts, career evidence, verified vs draft, screening answers, source and location preferences. No salary floor, visa declaration or contractor preference invented.
@@ -39,9 +49,10 @@ Adapted from [the build guide](../CareerOps_AI_Codex_Build_Guide.md). These are 
 | Evidence | Result |
 | --- | --- |
 | Confirmed closure or expiry | Closed or expired, retain history |
-| Irrelevant, internship, incompatible work restrictions, foreign onsite/hybrid, US-only or UK-only remote, or older than 168 hours | Exclude with reason even when other fields are unknown |
+| Irrelevant, internship, incompatible work restrictions, foreign onsite/hybrid, US-only or UK-only remote | Exclude with reason even when other fields are unknown |
 | Unclear sponsorship, residency, location, employment terms or original age | Needs Verification with evidence and the unresolved question |
-| Relevant, open, compatible with Nigeria and original age from zero through 168 hours | Active |
+| Relevant, open, compatible with Nigeria and original age from zero through the selected duration inclusive | Active within window |
+| Confirmed open and older than the window | Active outside window, retain tracking |
 
 Use UTC for elapsed time. If the entire possible publication interval is within the window, accept its age. If wholly too old, exclude. Review intervals crossing a boundary, future dates and missing dates. Updates, reposts and first discovery cannot refresh the original age. Re-evaluate as time advances even after source failure.
 

@@ -1,0 +1,22 @@
+# Using CareerOps locally
+
+**Start here.** Open [Career profile](http://127.0.0.1:3000/profile) and expand **Optional manual review**. Your current CV is already stored. Follow [the profile guide](CAREER_PROFILE.md) at your own pace. No external API key is needed.
+
+## Everyday use
+
+- Open [CareerOps](http://127.0.0.1:3000/). If prompted, sign in with your local demo owner credentials from private/demo-owner.json. Keep these on your computer. This login is separate from Google.
+- On the dashboard read **All leads** and the verification reasons. Active currently uses seven days. Today's eligible count, new discoveries, keyword overlap and verified compatibility are different measures. Expand filters for role, employer, location, source and date. Check the source link and restrictions before acting.
+- Open [Discovery](http://127.0.0.1:3000/discovery#capture). In **Save a permitted job**, supply a public HTTPS job link without tracking, title, employer, location, work arrangement, permitted description and original publication evidence. Include a time zone when known. Leave uncertain dates blank. Save and inspect the receipt. Pasting a URL alone cannot retrieve the listing yet.
+- Use the watchlist to search employers, review evidence and pause sources. A new name or careers URL does not approve automation. Test one page only when due. A failed source does not prove a vacancy closed.
+- For a confirmed profile and eligible job run local scoring. Open **Application packet & history**, inspect strengths, gaps and required evidence, then build and review a draft. Approve only accurate wording. Download the private CV as PDF and DOCX. The cover letter is a draft in the packet. Check the actual employer destination and submit yourself. Record status manually. Confirm Applied only after you personally submitted.
+- If there is no eligible role, the preparation link may be unavailable. No hiring-contact search or outreach generator is available today.
+
+## Optional Chrome installation
+
+1. Leave the local app running and sign in at http://127.0.0.1:3000 in Chrome.
+2. Enter chrome://extensions in the address bar. Enable Developer mode, choose **Load unpacked** and select the extension folder inside the careerops-ai project. Select the folder containing manifest.json, not the project root. Pin **Save to CareerOps** from the puzzle menu. For Edge use edge://extensions.
+3. Open a public listing you may capture. Click the extension. Supported Paystack and Greenhouse job paths prefill a clean URL. Paystack also sets employer. A supported Unlimit Lever job presents a separate **Read this public Unlimit posting** button for visible text. It may miss fields. Other sites require permitted manual paste. No LinkedIn page extraction.
+4. Paste permitted visible details or one JobPosting JSON excerpt, review every field, then select **Review in CareerOps**. Keep the popup open until the local tab is activated. Check and correct the local draft. Nothing is submitted until you confirm the local save.
+5. If transfer fails, sign in again at the exact loopback address, reload the extension and reopen the job tab. Use [the same form directly](http://127.0.0.1:3000/discovery#capture) if needed. Avoid sensitive URLs and never capture an application form.
+
+The Edge synthetic transfer passed previously. Chrome's automated unpacked load failed. Manual toolbar use and full live extraction remain to be verified. The app works without the extension. Gmail is also optional. See [integration setup](INTEGRATION_SETUP.md) only when ready.

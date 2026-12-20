@@ -1,5 +1,8 @@
 ﻿# Matching and truthfulness
 
+The 168-hour references below describe the deployed local rule. The [revised specification](PRODUCT_SPEC.md) proposes a configurable window, default 336 hours. Keep age separate from confirmed closure. The [read-only audit](PRODUCT_AUDIT.md) found geographic conflicts that must be tested before switching.
+
+
 Hard gates: irrelevant role, internship, confirmed closed/expired, original age >168 hours, explicitly incompatible location or authorization. Date-only and ambiguous timestamps require conservative precision handling. Keep original publication date, update date and first discovery separate; a recent update or repost is not proof of fresh publication. Unknown original dates remain Needs Verification. Store UTC, display Africa/Lagos. Recheck posting/apply links before preparing packages where feasible; source failure is not closure.
 
 Scoring initial weights:

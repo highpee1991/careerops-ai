@@ -103,3 +103,15 @@ Completed locally on main after a5bc02c. Reconciled the existing uncommitted cap
 Checks passed in the workspace with 117 pytest tests, Ruff, strict mypy (25 files), npm.cmd test, lint, typecheck, production build, integration, web smoke, transactional SQL, isolated discovery/profile suite including repeated imports, evidence, paired downloads, tracking and source-layout export. An elevated pytest run had two fixture setup errors. The normal workspace run passed twice. The obsolete launcher assertion and a Ruff fixture violation were corrected. Edge 159 real unpacked extension passed synthetic receiver transfer. Chrome 159 failed automatic unpacked loading. No real toolbar or employer extraction acceptance claimed.
 
 Open work includes M-KOPA nullable field validation on the next permitted scan, Remote OK retest, Himalayas truncation, additional employer research, installed-browser checks and observing the actual scheduled trigger. Windows task pre-existed, Ready with previous exit zero. Gmail code and synthetic checks only. Owner authorized one labelled read after setup and sender confirmation. No credentials or connection. No live packet or CV download without eligible work and verified facts. Phase E unstarted. Owner authorized local commit only.
+
+## 20 December 2026 / security and readiness milestone
+
+Completed the [product audit](PRODUCT_AUDIT.md), [feature inventory](FEATURE_INVENTORY.md), [profile plan](CAREER_PROFILE.md), [integration review](INTEGRATION_SETUP.md), [user guide](USER_GUIDE.md) and [manual checks](MANUAL_ACCEPTANCE_TESTS.md). Updated existing policies, requirements and roadmap. Only docs and ignore rules changed. Preserved pre-existing ignore edits and the separate generated apps/web/AGENTS.md file. No commit.
+
+Verified the requested local Web client is ignored, absent from index and available Git history. Zero common OAuth matches across 204 blobs. Private token and document ignore samples passed. node scripts/check.mjs and git diff --check passed. Existing local GET / returned 200 and private routes 307 signed out. Read-only database parity control had zero discrepancies. One draft master, 88 unverified facts, 401 jobs, no matches, packets or Gmail origins. The 14-day projection gave five apparent matches, all needing geographic review. No code, schema, app restart, mailbox, paid API or live provider run. Full build, worker, profile and browser suites were not repeated during this documentation-only audit.
+
+In progress D.1. Blocked on owner profile confirmation, approval for next implementation and separate Gmail prerequisites. Prior provider partials, Chrome and scheduled-trigger verification remain open. Unstarted revised window, URL-first import, evidence editor, export and optional provider pilots. Phase E remains on hold.
+
+## Audit Git checkpoint
+
+Owner authorized commit and push on main following 51dfe5f. Extended ignore coverage for prefixed Gmail client downloads in config. Verified both local OAuth paths are excluded. The next product task remains owner review of the verified profile plan. No live integration or deployment is part of the Git checkpoint.

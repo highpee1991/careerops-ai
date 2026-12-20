@@ -57,3 +57,9 @@ Adding reviewed boards should not require a migration per employer. Use explicit
 ## 20 December 2026 / D.1
 
 Page the registry until empty because PostgREST caps results at 100. Separate provider cooldowns and owner intervals from scan outcomes. Keep tracking identities intact when an older employer posting conflicts with a newer aggregator date. Hold such matches for review. Never promote Ashby last publication to an original date. Use the existing Windows task and keep reads of Gmail manual. The owner approved a local checkpoint and one labelled read conditional on private setup and sender confirmation. No push, deployment or new scheduler.
+
+## 20 December 2026 / revised product and security audit
+
+Preserve existing D.1 work. Treat 14 days as the proposed default and keep the current seven-day runtime until a separately approved change. Track closure, active state, date uncertainty and regional restrictions independently. Require explicit owner confirmation for each candidate claim, with one database-backed career authority. Reuse existing local scoring and approved discovery channels. No paid fallback. Prioritize URL resolution through reviewed source IDs over browser automation.
+
+The supplied OAuth download is a Web client. Keep it private and unchanged. The current installed-client flow needs a separate Desktop client. Do not treat file possession or prior conditional approval as live authorization in this milestone. Confirm mailbox identity before any live message read. No new external accounts, commit, deployment or Phase E work authorized.
