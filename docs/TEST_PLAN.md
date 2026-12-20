@@ -66,3 +66,7 @@ For a fresh D.1 test stack, use the Phase C instructions with private/phase-d1-c
 ## Board registration and office evidence
 
 Exercise new employer insertion, untouched seed update, repeated registration, paused targets, conflicting edits, disabled targets and a concurrent change. Test ambiguous hybrid locations, foreign office lists, Nigeria alternatives and nonengineering cloud mentions. Verify failed scans have unknown outcome counts while successful empty scans report zero. Rerun the profile suite after dashboard changes.
+
+## D.1 live acceptance follow-up
+
+Run npm.cmd test for receiver isolation, adapter navigation guards and daily output parsing. Follow [browser and Gmail instructions](RUNBOOK.md). Real Edge synthetic transfer, manual toolbar tests and authenticated save are separate checks. Use the SQL rollback suite after 01600 to test owner isolation and publication conflicts. Check the registry beyond row 100, nullable Ashby booleans and Hybrid handling with the worker suite. Record scheduler exit, actual trigger time, source outcomes and eligible yield independently.

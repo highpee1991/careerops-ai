@@ -19,10 +19,20 @@ begin
  perform public.record_listings('test-a',jsonb_build_array(a||'{"closed":true}'));
  if not exists(select from public.discovery where id=target and decision='Closed') or
  (select count(*) from public.job_versions where source='test-a')<>2 then raise exception 'Closure';end if;
+ a:=a||jsonb_build_object('title','Cloud Engineer','company','Example','location','Anywhere',
+    'external_id','recent','canonical','https://example.org/recent','identity','recent',
+    'description',repeat('Cloud engineering. ',50),'early',now(),'late',now());
+ perform public.record_listings('test-a',jsonb_build_array(a));
+ b:=a||jsonb_build_object('external_id','prior','canonical','https://example.org/prior',
+    'identity','prior','location','Remote, Global','description',repeat('CLOUD engineering ',50),
+    'early',null,'late',null,'updated',now()-interval '60 days');
+ perform public.record_listings('ashby:example',jsonb_build_array(b));
+ if not exists(select from public.discovery where current_data->>'external_id'='recent' and decision='Verify date')
+ then raise exception 'Ashby conflicting earlier publication'; end if;
 end $$;
 select set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
 do $$ begin
- if exists(select from public.discovery) or exists(select from public.job_versions) or exists(select from public.source_health)
+ if exists(select from public.discovery_health) or exists(select from public.source_yield) or exists(select from public.discovery) or exists(select from public.job_versions) or exists(select from public.source_health)
  then raise exception 'Owner isolation'; end if;
  begin
  insert into public.source_runs(source,outcome) values('test','running');

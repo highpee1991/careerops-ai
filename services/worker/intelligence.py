@@ -6,6 +6,7 @@ import re
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 from keywords import terms
@@ -87,7 +88,12 @@ def capture(fields: dict[str, str]) -> Listing:
         or len(fields["description"]) > 50000
     ):
         raise ValueError("Invalid capture")
+    mode = fields.get("arrangement", "Unspecified")
+    if mode not in ("Remote", "Hybrid", "Onsite", "Unspecified"):
+        raise ValueError
     return Listing(
+        arrangement=mode,
+        capture_source=urlsplit(url).hostname or "",
         external_id=hashlib.sha256(url.encode()).hexdigest(),
         url=url,
         title=fields["title"],
@@ -95,7 +101,8 @@ def capture(fields: dict[str, str]) -> Listing:
         location=fields["location"],
         description=fields["description"],
         posted=fields.get("posted") or None,
-        remote=fields.get("remote") == "on",
+        remote=mode == "Remote"
+        or (mode == "Unspecified" and fields.get("remote") == "on"),
         captured_at=datetime.now(UTC).isoformat(),
     )
 
@@ -140,12 +147,31 @@ def control(
         from keywords import compare
 
         j = capture(fields)
-        client.post(
-            "rest/v1/rpc/record_listings",
-            json={"provider": "manual", "items": [observation(j)]},
-        ).raise_for_status()
-        if profile:
+        path = "rest/v1/job_origins"
+        params = {
+            "source": "eq.manual",
+            "external_id": "eq." + j.external_id,
+            "select": "job_id",
+        }
+        existing = client.get(path, params=params).raise_for_status().json()
+        if not existing:
+            client.post(
+                "rest/v1/rpc/record_listings",
+                json={"provider": "manual", "items": [observation(j)]},
+            ).raise_for_status()
+        origin = existing or client.get(path, params=params).raise_for_status().json()
+        job_id = origin[0]["job_id"]
+        row = (
+            client.get(
+                "rest/v1/discovery",
+                params={"id": "eq." + job_id, "select": "decision,sources"},
+            )
+            .raise_for_status()
+            .json()[0]
+        )
+        if profile and not existing:
             compare(client, profile)
+        return {"job": job_id, "duplicate": bool(existing or len(row["sources"]) > 1)}
     elif action == "test_board":
         import os
         import socket

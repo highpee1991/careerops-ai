@@ -95,3 +95,11 @@ D.1.2 remains open for Remote OK and Ashby after cooldown. Workable pending auth
 ## D.1 Git checkpoint
 
 Prepared the D.1.2 changes following e770f96 for the requested main branch push. The remaining provider cooldowns and Phase E stop still apply.
+
+## 20 December 2026 / D.1 acceptance review
+
+Completed locally on main after a5bc02c. Reconciled the existing uncommitted capture, Gmail, Windows task and 01400 work. Fixed the 100-row registry cutoff, nullable Ashby flags and historical employer date conflicts. Added Unlimit and current source/cohort reporting. Local and isolated databases now through 01600. [Funnel evidence](DISCOVERY_RESEARCH.md) covers five scans, 216 raw, 19 retained, nine new. 399 saved job IDs, 129 employers, 14 enabled boards, 284 expired, 91 other exclusions, 24 review and zero eligible. No current verified facts. Two former leads active on Jobicy require date review.
+
+Checks passed in the workspace with 117 pytest tests, Ruff, strict mypy (25 files), npm.cmd test, lint, typecheck, production build, integration, web smoke, transactional SQL, isolated discovery/profile suite including repeated imports, evidence, paired downloads, tracking and source-layout export. An elevated pytest run had two fixture setup errors. The normal workspace run passed twice. The obsolete launcher assertion and a Ruff fixture violation were corrected. Edge 159 real unpacked extension passed synthetic receiver transfer. Chrome 159 failed automatic unpacked loading. No real toolbar or employer extraction acceptance claimed.
+
+Open work includes M-KOPA nullable field validation on the next permitted scan, Remote OK retest, Himalayas truncation, additional employer research, installed-browser checks and observing the actual scheduled trigger. Windows task pre-existed, Ready with previous exit zero. Gmail code and synthetic checks only. Owner authorized one labelled read after setup and sender confirmation. No credentials or connection. No live packet or CV download without eligible work and verified facts. Phase E unstarted. Owner authorized local commit only.

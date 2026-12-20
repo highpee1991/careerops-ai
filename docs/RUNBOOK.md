@@ -165,7 +165,7 @@ The command checks whitespace-normalized text, pagination, blank pages, heading 
 
 Use /profile to upload and compare immediately. For recognized single-column CVs confirm the source once to score eligible jobs. Earlier compatible uploads can use the same confirmation. Manual line review switches to the standard template. Source-layout export requires LibreOffice and uses Calibri where installed. Replacing the source creates a new version. The dashboard supports private unsaved description comparison and a 70% keyword view. Check eligibility separately.
 
-Run npm.cmd run supabase -- migration up before the first comparison. Run npm.cmd run discover for approved feeds subject to cooldowns, or npm.cmd run compare to refresh local keyword overlap only. Scoring confirmed evidence remains available from /profile. No scheduled refresh is enabled.
+Run npm.cmd run supabase -- migration up before the first comparison. Run npm.cmd run discover for approved feeds subject to cooldowns, or npm.cmd run compare to refresh local keyword overlap only. Scoring confirmed evidence remains available from /profile. See the current Windows task below.
 
 ## D.1 operations
 
@@ -174,12 +174,37 @@ Start Docker and the existing local Supabase stack. Run npm.cmd run supabase -- 
 - npm.cmd run discover uses all enabled targets. A provider error is reported even when others succeed.
 - npm.cmd run discover -- --source greenhouse:grafanalabs selects one reviewed board. Use --source greenhouse for that provider or --source remoteok after its retry time.
 - npm.cmd run discover -- --concurrency 2 permits two distinct providers simultaneously. Default one, maximum three, up to 50 pages by default, 15-minute dispatch cutoff, bounded network retries and provider cooldowns. The budget counts pages, not retry attempts. Port 32819 must be free. A CLI run and board test exclude each other.
-- npm.cmd run discover:daily is the future 09:00 Africa/Lagos entry point. Before 08:00 UTC the discovery worker returns without scanning. There is no active scheduler or catch-up service. Do not enable a second schedule.
+- npm.cmd run discover:daily runs immediately, even before 09:00. Windows controls the scheduled start. Do not enable a second schedule.
 - npm.cmd run check:jobicy checks existing Jobicy IDs. Lack of an item on a limited page never proves closure. Do not bypass cooldowns.
 - npm.cmd run compare refreshes keyword comparisons. Use the profile page for owner-requested scoring. Manual imports remain subject to all gates.
 
-For local browser use open chrome://extensions, enable developer mode yourself if acceptable, load unpacked and select the repository extension directory. With the local application on port 3000, click Save to CareerOps. Sign in if needed, reopen the form and paste only permitted fields. Review the URL and original date before confirming. No browser data is read. No marketplace publication.
+### D.1 local installation and review
 
-### Gmail authorization boundary
+Run npm.cmd run supabase -- migration up. On a new owner stack use npm.cmd run register:board -- greenhouse:cloudflare and repeat for greenhouse:alxafrica, greenhouse:beaconpowerservices and lever:unlimit. Reviewed Paystack RSS metadata comes from 01400. Check /discovery for owner edits and pauses.
 
-No real mailbox integration is configured. Only after separate approval, create or select a Google Cloud project, enable Gmail API, configure consent and the owner as a test user, create a Desktop OAuth client and retain its JSON outside version control. Create a dedicated CareerOps/JobAlerts label and manually label only permitted alerts. Resolve its ID, require an explicit sender and message allowlist, use a local loopback OAuth flow and only [gmail.readonly](https://developers.google.com/workspace/gmail/api/auth/scopes). This scope is mailbox-wide. Enforce [labelIds](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list) and recheck labels before parsing. Never request send, modify or delete. Do not supply secrets in chat. Token storage, real templates, retention approval, revocation testing and live connection remain unimplemented. See [Google setup](https://developers.google.com/workspace/gmail/api/quickstart/python).
+1. Run npm.cmd run dev. Sign in at http://127.0.0.1:3000 and check that /discovery shows Save a permitted job.
+2. In Chrome open chrome://extensions and enable Developer mode. In Edge open edge://extensions and enable Developer mode. In each browser choose Load unpacked and select the repository extension folder containing manifest.json. Pin Save to CareerOps. Reload it after changes and reopen the job tab.
+3. Open a permitted public job such as [Unlimit Senior Platform Engineer](https://jobs.lever.co/unlimit/8a6a5159-277b-4053-8f2b-784a2e26a0e3) if still listed. Open the popup and explicitly select Read this public Unlimit posting. Check employer, role, city and description against the visible listing. Leave the date blank without evidence. On other sites use permitted paste or a single JobPosting JSON excerpt. Never import private links, account screens or application forms.
+4. Choose Review in CareerOps. Confirm the local origin, correct fields and check that nothing saved automatically. To verify without writing, stop before saving. To test a real permitted save, confirm the form and inspect the resulting decision, source URL and score state. Repeat the same manual URL for duplicate status. Unknown dates should stay under review. Signed-out transfers should fail. Sign in and reopen the popup.
+5. Follow Career profile to confirm real facts and request local scoring. Eligible matches show evidence, strengths, gaps and mandatory issues. Review any packet before approving the paired PDF and DOCX. Use the official employer link and track your own action manually. No application is sent.
+
+With port 3000 free, node scripts/browser-extension.mjs exercises Edge against a synthetic receiver. Append chrome to try Chrome. A headless load failure requires the manual steps above. The harness never signs in or saves. Verify the Unlimit adapter manually in each browser.
+
+### One approved Gmail test after owner setup
+
+No OAuth setup was present at review. The owner authorized one labelled read after configuration and sender confirmation. No recurring grant for agent use. The [Google setup guide](https://developers.google.com/workspace/gmail/api/quickstart/python) and [scope list](https://developers.google.com/workspace/gmail/api/auth/scopes) describe the required Desktop client.
+
+1. In Gmail create the parent label CareerOps and nested JobAlerts. Manually label only permitted job notices. Confirm provider retention rights and exact senders. No broad inbox filter.
+2. In a Google Cloud project you control enable Gmail API under APIs & Services. In Google Auth Platform configure Branding and Audience. For an external testing app add your account under Test users. Under Data Access add only https://www.googleapis.com/auth/gmail.readonly. Google grants mailbox-wide read access. The client enforces [label filtering](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list).
+3. Under Clients create a Desktop app client. Download its JSON directly to ignored private/gmail-client.json, accessible only to your Windows user. Create private/gmail-alerts.json with a senders object mapping exact lowercase approved addresses to Jobberman, MyJobMag, LinkedIn or Indeed. Example shape only, replace the placeholder locally before use.
+
+    {"senders":{"replace@example.invalid":"Jobberman"}}
+
+4. Run npm.cmd run gmail:connect locally. Review the consent screen and approve only read access. Loopback PKCE stores a user-encrypted refresh token in private/gmail-refresh.dpapi. Never share files, callback links or tokens. If a grant already exists, stop and check it first.
+5. Once configured and senders confirmed, run npm.cmd run gmail:read exactly once. An optional labelId in the settings avoids listing label names. Otherwise the client resolves the exact label by metadata. It checks up to 20 labelled message headers and reads matching plain text only, never fetching attachments or following links. Check recognized and newly added counts and review results. Unrecognized templates, HTML-only notices and redirects can produce zero. Do not infer successful parsing from OAuth. Do not retry without approval. Revoke the connection in Google Account under third-party connections after the test. Keep all private files out of Git.
+
+### Windows daily discovery
+
+The existing CareerOps AI - Daily Discovery task targets scripts/daily.mjs at 09:00 Lagos (08:00 UTC). Inspect with Get-ScheduledTask -TaskName 'CareerOps AI - Daily Discovery' and Get-ScheduledTaskInfo -TaskName 'CareerOps AI - Daily Discovery'. Never register a duplicate. scripts/register-daily.ps1 is for a separately approved first installation only. Manual npm.cmd run discover:daily starts immediately. npm.cmd run discover -- --source lever:unlimit selects a single board. Neither reads mail.
+
+Inspect Get-Content private/daily.jsonl -Tail 4 and source_runs. Exit 0 means completed, including cooldown skips. Exit 2 means partial and 1 means failed or locked. Check individual source status even if a later retry skipped it. A second daily worker cannot bind port 32820. Worker scans and board tests share 32819. Successful rows survive another source failing. Retry only due sources after checking discovery_health.retry_at. A powered-off or sleeping computer cannot scan. Missed starts require an available logged-in session, Docker, Supabase and connectivity. Check task history after wake. A cloud cutover would disable the local trigger first, use one 08:00 UTC job, an owner-scoped worker identity, a shared database lease, persistent cooldowns and monitored summaries. No cloud resources provisioned.

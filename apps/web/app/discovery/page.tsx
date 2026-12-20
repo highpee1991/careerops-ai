@@ -4,6 +4,7 @@ import taxonomy from "../../../../config/taxonomy.json";
 import { allowed, api } from "../data";
 
 type Employer = {
+	reason: string;
 	name: string;
 	careers: string | null;
 	notes: string | null;
@@ -129,7 +130,7 @@ export default async function Controls({
 			: "";
 	const [employers, runs, [prefs], counts, trends] = await Promise.all([
 		get<Employer>(
-			"employer_activity?order=enabled.desc,priority.desc,name&limit=26&offset=" +
+			"employer_review?order=enabled.desc,priority.desc,name&limit=26&offset=" +
 				start +
 				"&name=ilike.*" +
 				encodeURIComponent(term) +
@@ -201,8 +202,16 @@ export default async function Controls({
 							<input name="location" required maxLength={400} />
 						</label>
 						<label>
-							<input name="remote" className="inline w-auto" type="checkbox" />{" "}
-							Remote explicitly stated
+							Work arrangement
+							<select
+								name="arrangement"
+								className="block w-full border rounded p-2"
+							>
+								<option>Unspecified</option>
+								<option>Remote</option>
+								<option>Hybrid</option>
+								<option>Onsite</option>
+							</select>
 						</label>
 						<label>
 							Original publication with time zone
@@ -260,7 +269,7 @@ export default async function Controls({
 						</label>
 						<label>
 							Pause providers (himalayas, jobicy, wwr, remoteok, remotive,
-							greenhouse, lever, ashby)
+							greenhouse, lever, ashby, teamtailor)
 							<input name="paused" defaultValue={prefs?.paused.join(", ")} />
 						</label>
 						<label>
@@ -310,7 +319,7 @@ export default async function Controls({
 							· {e.eligible} eligible
 						</summary>
 						<p className="break-all">
-							{e.provider} {e.slug} {e.evidence}
+							{e.reason} / {e.provider} {e.slug} {e.evidence}
 						</p>
 						<p>
 							{e.total} jobs · {e.fresh} fresh · {e.relevant} relevant

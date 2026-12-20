@@ -19,6 +19,7 @@ from pydantic import ValidationError
 ROOT = Path(__file__).parents[2]
 POLICY = json.loads((ROOT / "config/sources.json").read_text(encoding="utf8"))
 ENDPOINTS = {
+    "teamtailor": "https://careers.paystack.com/jobs.rss",
     "workable": "https://www.workable.com/api/accounts/{slug}",
     "remoteok": "https://remoteok.com/api",
     "himalayas": "https://himalayas.app/jobs/api/search",
@@ -37,6 +38,8 @@ class Failure(Exception):
 
 
 def request(name: str, slug: str, params: dict[str, str]) -> bytes:
+    if name == "teamtailor" and slug != "paystack":
+        raise Failure("Unreviewed RSS site")
     if "{slug}" in ENDPOINTS[name] and not re.fullmatch("[a-zA-Z0-9_-]+", slug):
         raise Failure("Invalid board")
     url = urlsplit(ENDPOINTS[name].format(slug=slug))
@@ -111,6 +114,19 @@ def fetch(name: str, slug: str, params: dict[str, str]) -> bytes:
 
 
 def convert(n: str, x: dict[str, Any], company: str = "") -> Listing:
+    if n == "teamtailor":
+        if not x["link"].startswith("https://careers.paystack.com/jobs/"):
+            raise ValueError("Unexpected RSS listing")
+        return Listing(
+            external_id=x.get("guid") or x["link"],
+            title=x["title"],
+            company=company,
+            location=x.get("location") or x.get("locations") or "",
+            url=x["link"],
+            description=x.get("description", ""),
+            posted=x.get("pubDate"),
+            remote=x.get("remote", "").lower() in {"true", "fully", "remote"},
+        )
     if n == "workable":
         return Listing(
             external_id=x["shortcode"],
@@ -173,7 +189,16 @@ def convert(n: str, x: dict[str, Any], company: str = "") -> Listing:
             posted=x.get("pubDate"),
             expires=x.get("expiryDate"),
             remote=True,
-            restrictions=str(zones) if zones else "",
+            restrictions=str(zones)
+            if zones
+            and not (
+                location == "Nigeria"
+                and isinstance(zones, list)
+                and all(type(z) in (int, float) and -12 <= z <= 14 for z in zones)
+                and 1 in zones
+            )
+            else "",
+            timezone_evidence=str(zones) if zones else "",
         )
     if n == "jobicy":
         return Listing(
@@ -223,6 +248,11 @@ def convert(n: str, x: dict[str, Any], company: str = "") -> Listing:
             remote=x.get("workplaceType") == "remote",
         )
     if n == "ashby":
+        # Hybrid postings can also carry isRemote. A null flag proves nothing.
+        workplace = x.get("workplaceType")
+        flag = x.get("isRemote")
+        if flag is not None and type(flag) is not bool:
+            raise ValueError("Invalid remote flag")
         return Listing(
             external_id=x["id"],
             title=x["title"],
@@ -231,20 +261,35 @@ def convert(n: str, x: dict[str, Any], company: str = "") -> Listing:
             url=x["jobUrl"],
             description=x.get("descriptionPlain", ""),
             updated=x.get("publishedAt"),
-            remote=x.get("isRemote", False),
-            employment=x.get("employmentType", ""),
+            remote=workplace == "Remote" or (not workplace and flag is True),
+            arrangement=workplace if workplace in ("Remote", "Hybrid", "Onsite") else "",
+            employment=x.get("employmentType") or "",
         )
     raise Failure("Unknown adapter")
 
 
 def parse(n: str, raw: bytes) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    if n == "wwr":
+    if n in {"wwr", "teamtailor"}:
         xml = raw.decode("utf-8-sig")
         if "<!DOCTYPE" in xml.upper() or "<!ENTITY" in xml.upper() or "\x00" in xml:
             raise Failure("Unsafe XML")
         channel = ET.fromstring(xml).find("channel")
         if channel is None:
             raise Failure("Expected RSS")
+        if n == "teamtailor":
+            rows = []
+            for item in channel.findall("item"):
+                row = {el.tag.split("}")[-1]: (el.text or "").strip() for el in item}
+                locations = [
+                    (el.text or "").strip()
+                    for el in item.iter()
+                    if el.tag.split("}")[-1] in ("location", "city", "country")
+                    and (el.text or "").strip()
+                ]
+                if locations:
+                    row["location"] = ", ".join(dict.fromkeys(locations))
+                rows.append(row)
+            return rows, {}
         return [
             {child.tag.split("}")[-1]: child.text or "" for child in item}
             for item in channel.findall("item")
@@ -271,9 +316,11 @@ class Result:
     seen: int = 0
     pages: int = 0
     observed_ids: set[str] = field(default_factory=set)
+    near_misses: dict[str, int] = field(default_factory=dict)
     invalid_fields: dict[str, int] = field(default_factory=dict)
     duplicates: int = 0
     irrelevant: int = 0
+    unlisted: int = 0
     invalid: int = 0
     problem: str = ""
 
@@ -330,6 +377,7 @@ def collect(
                 out.seen += 1
                 try:
                     if n == "ashby" and row.get("isListed") is not True:
+                        out.unlisted += 1
                         continue
                     item = convert(n, row, board.get("company", ""))
                     if item.external_id in seen_ids:
@@ -340,6 +388,21 @@ def collect(
                         out.items.append(item)
                     else:
                         out.irrelevant += 1
+                        # Count only allowlisted concepts, never external title text.
+                        for concept in (
+                            "devops",
+                            "cloud",
+                            "platform",
+                            "infrastructure",
+                            "linux",
+                            "security",
+                            "support",
+                            "reliability",
+                        ):
+                            if concept in item.title.casefold():
+                                out.near_misses[concept] = (
+                                    out.near_misses.get(concept, 0) + 1
+                                )
                 except (KeyError, ValueError, AttributeError, TypeError) as exc:
                     out.invalid += 1
                     reason = type(exc).__name__

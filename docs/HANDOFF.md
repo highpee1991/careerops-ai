@@ -44,3 +44,11 @@ Next read source_health.retry_at. On 20 December 2026 after 03:06:16 Lagos run n
 ## D.1 Git checkpoint
 
 The D.1.2 checkpoint follows e770f96 on main. Use git log -1 --oneline and git status -sb to verify the current revision and upstream status. The Ashby and Remote OK checks above remain next.
+
+## Current handoff / 20 December 2026
+
+Main, parent a5bc02c. Identify the owner-approved D.1 checkpoint with git log -1 --oneline and git status -sb. No push or deployment. [Progress](PROGRESS.md) and [regional audit](DISCOVERY_RESEARCH.md) supersede the 19 December counts. Both stacks through 01600. Keep Phase E on hold.
+
+1. Next inspect the existing daily task after 09:00 Lagos with Get-ScheduledTaskInfo -TaskName 'CareerOps AI - Daily Discovery' and Get-Content private/daily.jsonl -Tail 4. It uses interactive logon, IgnoreNew, missed starts, two 30-minute retries and no wake. Do not register another. Check docker exec supabase_db_careerops-ai psql -U postgres -c "select source,state,retry_at from discovery_health order by retry_at". Use the newer live gate if it changes. Never duplicate a successful due scan.
+2. Earliest safe times on 20 December, Lagos, rounded up. ALX 03:57:51, Beacon 03:57:56, Remote OK 09:00:44, Andela 09:27:15, M-KOPA 09:27:16, Supabase 09:31:38, Unlimit 09:36:56, Sysdig 09:45:10 and Paystack 09:57:45. A 09:00 start may skip Remote OK. If due and not already run, use npm.cmd run discover -- --source remoteok once and inspect credit links, invalid and date counts. Then when due run npm.cmd run discover -- --source ashby:M-KOPA once. Compare the previous 24 remote errors in 52 rows. Do not bypass cooldowns. Query select * from search_counts and select * from decision_counts via local psql.
+3. Use [the runbook](RUNBOOK.md) for Chrome and Edge toolbar checks, local Google setup and a single approved labelled read after sender confirmation. No repeated mail reads. No credentials in chat. Confirm career facts only with owner evidence. Check the next eligible live role through scoring, packet and tracking without submission. Continue employer verification and review Himalayas truncation. Repeat the regression commands above and npm.cmd test before acceptance.

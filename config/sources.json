@@ -65,6 +65,22 @@
     "pages": 1,
     "boards": [
       {
+        "slug": "alxafrica",
+        "company": "ALX Africa",
+        "domain": "careers.alxafrica.com",
+        "proof": "https://careers.alxafrica.com/",
+        "reviewed": "2026-12-19",
+        "approved": true
+      },
+      {
+        "slug": "beaconpowerservices",
+        "company": "Beacon Power Services",
+        "domain": "www.beaconpowerservices.com",
+        "proof": "https://www.beaconpowerservices.com/en/about/careers",
+        "reviewed": "2026-12-19",
+        "approved": true
+      },
+      {
         "slug": "cloudflare",
         "company": "Cloudflare",
         "domain": "www.cloudflare.com",
@@ -123,6 +139,14 @@
     "pages": 5,
     "boards": [
       {
+        "slug": "unlimit",
+        "company": "Unlimit",
+        "domain": "www.unlimit.com",
+        "proof": "https://www.unlimit.com/careers/",
+        "reviewed": "2026-12-20",
+        "approved": true
+      },
+      {
         "slug": "binance",
         "company": "Binance",
         "domain": "binance.com",
@@ -135,6 +159,24 @@
         "company": "Sysdig",
         "domain": "sysdig.com",
         "proof": "https://jobs.lever.co/sysdig",
+        "reviewed": "2026-12-19",
+        "approved": true
+      }
+    ]
+  },
+  "teamtailor": {
+    "docs": "https://support.teamtailor.com/en/articles/11171756-rss-feed-how-to-guide",
+    "reviewed": "2026-12-19",
+    "credit": "Paystack Careers",
+    "date": "RSS pubDate",
+    "cooldown_hours": 12,
+    "pages": 1,
+    "boards": [
+      {
+        "slug": "paystack",
+        "company": "Paystack",
+        "domain": "careers.paystack.com",
+        "proof": "https://careers.paystack.com/jobs",
         "reviewed": "2026-12-19",
         "approved": true
       }

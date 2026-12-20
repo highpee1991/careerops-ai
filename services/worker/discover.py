@@ -16,6 +16,27 @@ from pydantic import TypeAdapter, ValidationError
 from status import refresh
 
 
+def read_registry(client: httpx.Client) -> list[dict[str, Any]]:
+    registry: list[dict[str, Any]] = []
+    while True:
+        rows = (
+            client.get(
+                "employers",
+                params={
+                    "select": "provider,slug,enabled,verified_at,priority,hours,identity_key",
+                    "order": "identity_key",
+                    "limit": 100,
+                    "offset": len(registry),
+                },
+            )
+            .raise_for_status()
+            .json()
+        )
+        registry.extend(rows)
+        if not rows:
+            return registry
+
+
 def observation(j: Listing) -> dict[str, Any]:
     early, late = dates(j.posted)
     expiry, _ = dates(j.expires)
@@ -71,7 +92,7 @@ def store(
         previous = datetime.fromisoformat(last[0]["started_at"])
         if previous + timedelta(hours=frequency) > datetime.now(UTC):
             print(name, "deferred by employer frequency")
-            return str(last[0]["outcome"]) in {"success", "partial"}
+            return True
     if (
         last
         and last[0]["retry_at"]
@@ -80,7 +101,7 @@ def store(
         print(
             name, "skipped until", last[0]["retry_at"], "previous:", last[0]["outcome"]
         )
-        return str(last[0]["outcome"]) in {"success", "partial"}
+        return True
     wait = POLICY[source]["cooldown_hours"] if source != "manual" else 0
     retry = datetime.now(UTC) + timedelta(hours=wait)
     run = (
@@ -120,8 +141,10 @@ def store(
         budget[0] -= max(result.pages, 1)
     metrics: dict[str, Any] = {
         "duplicates": result.duplicates,
+        **{"miss_" + k: v for k, v in result.near_misses.items()},
         "irrelevant": result.irrelevant,
-        "valid": result.seen - result.invalid,
+        "unlisted": result.unlisted,
+        "valid": result.seen - result.invalid - result.unlisted,
     }
     if not saved and result.status == "success":
         metrics.update(
@@ -160,7 +183,12 @@ def store(
             + " Invalid: "
             + json.dumps(result.invalid_fields, sort_keys=True)
         ).strip()
-    if board and result.observed_ids and result.status == "success":
+    if (
+        source in {"greenhouse", "ashby", "lever"}
+        and board
+        and result.observed_ids
+        and result.status == "success"
+    ):
         try:
             previous = (
                 client.get(
@@ -302,13 +330,14 @@ def main() -> None:
         "--manual", action="store_true", help="Import permitted private/listings.json"
     )
     args.add_argument("--register", metavar="provider:slug")
+    args.add_argument("--alerts", action="store_true")
     args.add_argument("--status", action="store_true")
     parser.add_argument("--source", help="Approved provider or provider:slug")
-    parser.add_argument("--daily", action="store_true", help="Run after 09:00 Lagos")
+    parser.add_argument(
+        "--daily", action="store_true", help="Include scheduled summary"
+    )
     parser.add_argument("--concurrency", type=int, choices=(1, 2, 3), default=1)
     options = parser.parse_args()
-    if options.daily and datetime.now(UTC).hour < 8:
-        return
     guard = socket.socket()
     try:
         guard.bind(("127.0.0.1", 32819))
@@ -346,6 +375,48 @@ def main() -> None:
                     "Registration refused. Check approval, duplicate targets and existing employer edits."
                 )
             return
+        if options.alerts:
+            from gmail_reader import read
+
+            try:
+                alerts = read()
+                fresh = []
+                for job in alerts:
+                    prior = (
+                        client.get(
+                            "job_origins",
+                            params={
+                                "source": "in.(manual,gmail)",
+                                "external_id": "eq." + job.external_id,
+                                "select": "external_id",
+                                "limit": 1,
+                            },
+                        )
+                        .raise_for_status()
+                        .json()
+                    )
+                    if not prior:
+                        fresh.append(job)
+                if fresh:
+                    client.post(
+                        "rpc/record_listings",
+                        json={
+                            "provider": "gmail",
+                            "items": [observation(j) for j in fresh],
+                        },
+                    ).raise_for_status()
+                print(
+                    "Recognized",
+                    len(alerts),
+                    "alerts. Added",
+                    len(fresh),
+                    "for verification.",
+                )
+            except Exception:  # noqa: BLE001 - no mail or tokens in errors
+                parser.error(
+                    "Alert read failed. Check local grant, label and sender settings."
+                )
+            return
         if options.status:
             refresh(client)
             return
@@ -361,24 +432,7 @@ def main() -> None:
                 prefs,
                 POLICY["himalayas"]["queries"],
             )
-            registry: list[dict[str, Any]] = []
-            while True:
-                rows = (
-                    client.get(
-                        "employers",
-                        params={
-                            "select": "provider,slug,enabled,verified_at,priority,hours,identity_key",
-                            "order": "identity_key",
-                            "limit": 500,
-                            "offset": len(registry),
-                        },
-                    )
-                    .raise_for_status()
-                    .json()
-                )
-                registry.extend(rows)
-                if len(rows) < 500:
-                    break
+            registry = read_registry(client)
             known = {e["identity_key"] for e in registry}
             approved = {
                 (e["provider"], e["slug"]): e
@@ -458,6 +512,12 @@ def main() -> None:
                         except Exception as exc:  # noqa: BLE001 - isolate provider failures, log only type
                             print(source, "failed", type(exc).__name__)
                             success = False
+            if options.daily:
+                summary = client.get("search_counts").raise_for_status().json()[0]
+                summary.update(
+                    client.get("discovery_cohorts").raise_for_status().json()[0]
+                )
+                print("SUMMARY", json.dumps(summary))
         if not success:
             raise SystemExit(1)
 

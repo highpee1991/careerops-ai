@@ -68,3 +68,11 @@ See [provider research](DISCOVERY_RESEARCH.md) for access status and data limita
 ## Second board pilot
 
 Jumia and Cloudflare use only the existing [Greenhouse Job Board API](https://developers.greenhouse.io/job-board.html) public GET with content, one page per board, six-hour minimum interval and no paid services. Keep public listing URLs, employer names and source attribution in private storage. Use first_published only. [Evidence and pilot results](DISCOVERY_RESEARCH.md) describe verification. Neither board grants an assumption of Nigeria eligibility. The registration command accepts a reviewed configuration key, never a caller-supplied destination.
+
+### 20 December approved routes
+
+Use the [regional evidence](DISCOVERY_RESEARCH.md) and exact keys in config/sources.json. Unlimit joins the existing Lever public GET policy. Paystack uses only the fixed Teamtailor RSS endpoint every 12 hours or slower. ALX Africa and Beacon Power Services use the Greenhouse GET policy. Do not retry the former Paystack board.
+
+The only page text adapter is explicit user-click capture of a single published Unlimit posting on jobs.lever.co under the [Lever published jobs policy](https://github.com/lever/postings-api). Recheck origin and UUID path after navigation, read visible role fields only and skip application forms. No hidden metadata extraction. Other structured data must be pasted by the owner. Never follow a pasted link. Verify employer terms before adding any other adapter.
+
+One Gmail label test authorized after private setup and owner confirmation of permitted senders. No unattended reads. Save normalized job fields, public link, provider, hashed message reference and receipt timestamp only. Do not store raw email, summaries or attachments. No original publication inferred. Follow [setup](RUNBOOK.md) and revoke after testing.

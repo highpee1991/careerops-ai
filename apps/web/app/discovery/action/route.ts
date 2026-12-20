@@ -24,13 +24,20 @@ export async function POST(req: NextRequest) {
 		return new Response(null, { status: 413 });
 	try {
 		const fields = Object.fromEntries(new URLSearchParams(await req.text()));
-		await worker({
+		const output = await worker({
 			action: "discovery",
 			fields,
 			token,
 			owner: process.env.OWNER_ID,
 			key: process.env.SUPABASE_PUBLISHABLE_KEY,
 		});
+		if (fields.operation === "capture") {
+			const result = JSON.parse(output);
+			const href = new URL("/", `http://${host}`);
+			href.searchParams.set("job", result.job);
+			href.searchParams.set("saved", result.duplicate ? "duplicate" : "saved");
+			return NextResponse.redirect(href, 303);
+		}
 		return NextResponse.redirect(`http://${host}/discovery?saved=1`, 303);
 	} catch {
 		return new Response(

@@ -164,7 +164,7 @@ try {
 		"employer_activity",
 		"discovery_preferences",
 		"discovery_filters",
-		"decision_counts",
+		"decision_counts","source_yield","employer_review",
 	])
 		assert.deepEqual(await rows(table, b.token), []);
 	const capture = {
@@ -185,7 +185,13 @@ try {
 		400,
 	);
 	for (let i = 0; i < 2; i++) {
-		assert.equal((await control(capture)).status, 303);
+		const result=await control(capture);
+assert.equal(result.status,303);
+const receipt=new URL(result.headers.get("location"));
+assert(receipt.searchParams.get("job"));
+if(i)assert.equal(receipt.searchParams.get("saved"),"duplicate");
+const response=await get(receipt.pathname+receipt.search);
+assert((await response.text()).includes("Needs verification"));
 		assert.equal(
 			(
 				await control({

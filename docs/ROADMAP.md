@@ -93,3 +93,7 @@ Use Greenhouse first_published where supplied. Measure additional boards by uniq
 ## D.1 acceptance gate before E
 
 [Research and measurements](DISCOVERY_RESEARCH.md) cover the December pilot. Registry, new board trials, taxonomy, owner capture, mock email, controls and analytics are implemented locally. Validate the corrected Remote OK adapter live after cooldown, resolve partial providers and establish a multi-run trend. Confirm permitted mail formats and live authorization separately. Hold Phase E for owner review. Scheduling activation is still pending.
+
+### 20 December review
+
+D.1 remains open. Follow [acceptance evidence](DISCOVERY_RESEARCH.md) and [current handoff](HANDOFF.md) for remaining verification. An existing 09:00 task is installed. Confirm a scheduled run before accepting. Hold E.

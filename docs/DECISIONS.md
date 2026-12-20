@@ -53,3 +53,7 @@ Use reviewed provider configuration as the network allowlist, with owner-managed
 ## 19 December 2026 / Board registration
 
 Adding reviewed boards should not require a migration per employer. Use explicit local registration after review in the checked-in allowlist. Preserve existing pauses and reject edits that conflict with proof or identity. Restrict office exclusions to labelled, complete lists of recognized foreign locations in nonremote roles. Leave vague, mixed or open-ended evidence in review. Preserve original run metrics when correcting current decisions.
+
+## 20 December 2026 / D.1
+
+Page the registry until empty because PostgREST caps results at 100. Separate provider cooldowns and owner intervals from scan outcomes. Keep tracking identities intact when an older employer posting conflicts with a newer aggregator date. Hold such matches for review. Never promote Ashby last publication to an original date. Use the existing Windows task and keep reads of Gmail manual. The owner approved a local checkpoint and one labelled read conditional on private setup and sender confirmation. No push, deployment or new scheduler.

@@ -32,6 +32,8 @@ type Row = Match & {
 	};
 };
 type Health = {
+	state: string;
+	retry_at: string | null;
 	source: string;
 	outcome: string;
 	started_at: string;
@@ -76,7 +78,8 @@ const views: Record<string, string> = {
 	"All leads": "or=(decision.eq.Eligible,decision.like.Verify*)",
 	"70%+ keywords": "coverage=gte.70",
 	Active: "decision=eq.Eligible",
-	Today: "today=eq.true",
+	Today: "today=eq.true&decision=eq.Eligible",
+	"Earlier active": "today=eq.false&decision=eq.Eligible",
 	"Needs Verification": "decision=like.Verify*",
 	Excluded:
 		"decision=not.in.(Eligible,Verify%20location,Verify%20restrictions,Verify%20date)",
@@ -111,6 +114,10 @@ export default async function Discovery({
 		params.view && Object.hasOwn(views, params.view)
 			? params.view
 			: "All leads";
+	const job =
+		typeof params.job === "string" && /^[a-f0-9-]{36}$/.test(params.job)
+			? params.job
+			: null;
 	const page = Math.min(
 		10000,
 		Math.max(1, Number.parseInt(params.page || "1", 10) || 1),
@@ -132,27 +139,50 @@ export default async function Discovery({
 	}
 	const href = (key: string, num = 1) =>
 		`/?view=${encodeURIComponent(key)}&page=${num}&${keep}`;
-	let rows: Row[],
+	let cohort: { new_open: number; new_review: number },
+		rows: Row[],
 		health: Health[],
+		yields: {
+			source: string;
+			eligible: number;
+			relevant: number;
+			total: number;
+			strong: number;
+		}[],
 		counts: {
 			total: number;
 			active: number;
 			strong: number;
 			review: number;
 			promising: number;
+			dates: number;
+			geography: number;
+			today: number;
+			previous: number;
+			high_fit: number;
+			scored: number;
+			expired: number;
+			excluded: number;
+			boards: number;
+			registry: number;
 		};
 	try {
-		const [jobs, runs, stats] = await Promise.all([
+		const [jobs, runs, stats, performance, daily] = await Promise.all([
 			api(
-				`/rest/v1/discovery_filters?${views[view]}&${filters}&order=score.desc.nullslast,coverage.desc.nullslast,latest.desc.nullslast,id&limit=11&offset=${(page - 1) * 10}`,
+				`/rest/v1/discovery_filters?${job ? `id=eq.${job}` : views[view]}&${filters}&order=score.desc.nullslast,coverage.desc.nullslast,latest.desc.nullslast,id&limit=11&offset=${(page - 1) * 10}`,
 				token,
 			),
-			api("/rest/v1/source_health?order=source", token),
+			api("/rest/v1/discovery_health?order=source", token),
 			api("/rest/v1/search_counts", token),
+			api("/rest/v1/source_yield", token),
+			api("/rest/v1/discovery_cohorts", token),
 		]);
-		if (!jobs.ok || !runs.ok || !stats.ok) throw Error();
+		if (!daily.ok || !performance.ok || !jobs.ok || !runs.ok || !stats.ok)
+			throw Error();
+		[cohort] = await daily.json();
 		rows = await jobs.json();
 		health = await runs.json();
+		yields = await performance.json();
 		[counts] = await stats.json();
 	} catch {
 		return (
@@ -165,6 +195,29 @@ export default async function Discovery({
 		<div className="discovery">
 			<div className="flex flex-wrap justify-between items-center">
 				<h1>Job discovery</h1>
+				{job && rows[0] && (
+					<article role="status">
+						<h2>
+							{params.saved === "duplicate"
+								? "Duplicate / already saved"
+								: "Saved"}{" "}
+							/{" "}
+							{rows[0].decision.startsWith("Verify")
+								? "Needs verification"
+								: rows[0].decision === "Eligible"
+									? "Eligible"
+									: "Ineligible"}
+						</h2>
+						<p>
+							{rows[0].decision} /{" "}
+							{rows[0].score == null
+								? "No verified compatibility score"
+								: `Score ${rows[0].score}`}
+						</p>
+						<a href="/profile">Review facts and run scoring</a> /{" "}
+						<a href="/">All leads</a>
+					</article>
+				)}
 				<a href="/discovery">Watchlist, imports &amp; scan history</a>
 				<a href="/profile">Career profile &amp; scoring →</a>
 			</div>
@@ -173,6 +226,32 @@ export default async function Discovery({
 				<h2>
 					{counts.active} eligible · {counts.review} need verification
 				</h2>
+				<p>
+					{counts.today} new eligible today / {counts.previous} earlier active /{" "}
+					{counts.scored} scored / {counts.high_fit} scored 70+.
+				</p>
+				<p>
+					{counts.dates} date checks / {counts.geography} geography checks /{" "}
+					{counts.excluded} excluded / {counts.expired} expired.
+				</p>
+				<p>
+					{counts.boards} enabled boards across {counts.registry} employers.{" "}
+					{health.filter((h) => h.state === "Failed").length} failed /{" "}
+					{health.filter((h) => h.state === "Partial").length} partial /{" "}
+					{
+						health.filter(
+							(h) =>
+								!["Paused", "Disabled"].includes(h.state) &&
+								h.retry_at &&
+								Date.parse(h.retry_at) > Date.now(),
+						).length
+					}{" "}
+					cooling down.
+				</p>
+				<p>
+					{cohort.new_open} first seen today excluding expired and closed
+					listings, including {cohort.new_review} awaiting review.
+				</p>
 				<p>
 					Of {counts.total} saved listings, {counts.strong} eligible and{" "}
 					{counts.promising} unverified roles share at least 70% of detected job
@@ -220,6 +299,14 @@ export default async function Discovery({
 			</article>
 			<details>
 				<summary>Source status · {health.length} feeds and boards</summary>
+				<p>
+					Workable awaits policy verification. Gmail requires local credentials
+					and explicit authorization. Neither runs on schedule.
+				</p>
+				<p>
+					Yield uses all unique saved jobs per source. Shared jobs can appear
+					under multiple sources.
+				</p>
 				<div className="grid gap-3 mt-6 sm:grid-cols-2 lg:grid-cols-4">
 					{health.map((h) => (
 						<div
@@ -229,12 +316,12 @@ export default async function Discovery({
 							<strong>{labels[h.source] ?? h.source}</strong>
 							<div
 								className={
-									h.outcome === "success"
+									h.state === "Operational"
 										? "text-emerald-800"
 										: "text-amber-800"
 								}
 							>
-								{h.outcome} {h.detail && `· ${h.detail}`}
+								{h.state} {h.detail && `· ${h.detail}`}
 							</div>
 							{["success", "partial"].includes(h.outcome) && (
 								<p>
@@ -242,7 +329,20 @@ export default async function Discovery({
 								</p>
 							)}
 							{h.invalid > 0 && <p>{h.invalid} invalid</p>}
-							<small>{date(h.started_at)}</small>
+							{yields
+								.filter((y) => y.source === h.source)
+								.map((y) => (
+									<p key={y.source}>
+										{y.eligible} eligible / {y.total} unique saved (
+										{((100 * y.eligible) / y.total).toFixed(1)}%) / {y.strong}{" "}
+										scored 70+ / {y.relevant} relevant including historical
+										listings
+									</p>
+								))}
+							{h.retry_at && Date.parse(h.retry_at) > Date.now() && (
+								<p>Cooling down until {date(h.retry_at)}</p>
+							)}
+							{h.started_at && <small>{date(h.started_at)}</small>}
 						</div>
 					))}
 				</div>

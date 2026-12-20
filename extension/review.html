@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Save to CareerOps</title>
+<style>
+body{font:14px system-ui;color:#163634;width:355px;padding:14px;margin:0;background:#f3f8f7}
+h1{font-size:21px;margin:0} label{display:block;margin-top:9px}input,textarea,select,button{display:block;font:inherit;width:100%;border-radius:7px;border:1px solid #9cb6af;padding:6px;box-sizing:border-box;background:white}
+button{background:#075f52;color:white;padding:9px;margin-top:10px;cursor:pointer} p{margin:7px 0}summary{cursor:pointer}
+</style></head>
+<body><h1>Save to CareerOps</h1>
+<p id="status" role="status">Paste permitted content. Page text requires a separate click on a supported listing.</p>
+<button type="button" hidden id="extract" style="display:none">Read this public Unlimit posting</button>
+<details><summary>Import a permitted JobPosting JSON excerpt</summary>
+<textarea aria-label="JobPosting JSON" id="schema" maxlength="65000"></textarea>
+<button type="button" id="parse">Fill from excerpt</button></details>
+<form>
+<label>Public listing URL<input name="url" type="url" required maxlength="2048"></label>
+<label>Title<input name="title" required maxlength="250"></label>
+<label>Employer<input name="company" required maxlength="160"></label>
+<label>Location as listed<input name="location" required maxlength="400"></label>
+<label>Arrangement<select name="arrangement"><option>Unspecified</option><option>Remote</option><option>Hybrid</option><option>Onsite</option></select></label>
+<label>Original publication (include time zone if known)<input name="posted" maxlength="60"></label>
+<label>Visible description<textarea name="description" required maxlength="50000" rows="4"></textarea></label>
+<button>Review in CareerOps</button></form>
+<p>Sign in at 127.0.0.1:3000 first. Confirm the final save there.</p>
+<script src="save.js"></script></body></html>

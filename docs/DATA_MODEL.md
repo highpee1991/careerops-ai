@@ -56,3 +56,7 @@ A final decision is exclusive. Run diagnostics can overlap. New means canonical 
 ## D.1 second pilot
 
 20261219001200 associates the untouched Jumia seed with the reviewed Greenhouse board. Cloudflare is registered through the authenticated CLI. 20261219001300 updates cached Cloudflare rules with explicit office or scope evidence, preserving observation timestamps and appending seven changed versions locally. Three older reclassifications remain expired under SQL precedence. Source history remains a snapshot at scan time.
+
+## D.1 acceptance views
+
+01400 adds employer review reasons, regional seeds, historical date checks, search totals and source yield. 01500 adds conservative Ashby date conflicts for long matching worldwide descriptions. 01600 adds discovery_health (last outcome, configuration state and later of local interval and source retry), discovery_cohorts (first seen today excluding closed and expired) and per-source relevant counts excluding internships and out-of-scope origin rules. Views use caller privileges. Source yield uses lifetime distinct job IDs per source. A job can have more than one source. Search totals represent current decisions. Run metrics are immutable observations at scan time.

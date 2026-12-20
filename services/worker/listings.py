@@ -106,6 +106,9 @@ class Listing(BaseModel):
     posted: str | int | None = None
     updated: str | None = None
     expires: str | int | None = None
+    timezone_evidence: str = ""
+    arrangement: str = ""
+    capture_source: str = ""
     feed_date: str | None = None
     captured_at: str | None = None
     alert_source: str | None = None
@@ -135,7 +138,7 @@ class Listing(BaseModel):
 
 
 ROLE = re.compile(
-    r"\b(cloud|dev[ -]?ops|devsecops|site reliability|sre|platform engineer\w*|infrastructure|ci[ /-]*cd|build (?:and )?release|release engineer\w*|build engineer\w*|platform reliability|k8s|terraform|iac|kubernetes|containers?|aws|azure|gcp|systems? engineer\w*|finops)\b",
+    r"\b(cloud|dev[ -]?ops|devsecops|site reliability|sre|platform (?:security |operations )?engineer\w*|linux (?:systems? )?administrator|cloudops|azure administrator|infrastructure automation|devop['\u2019]s|infrastructure|ci[ /-]*cd|build (?:and )?release|release engineer\w*|build engineer\w*|platform reliability|k8s|terraform|iac|kubernetes|containers?|aws|azure|gcp|systems? engineer\w*|finops)\b",
     re.IGNORECASE,
 )
 
@@ -247,6 +250,8 @@ def gate(j: Listing) -> str:
         body,
     ):
         return "Verify restrictions"
+    if j.arrangement in ("Hybrid", "Onsite") and not nigeria:
+        return "Verify location"
     if nigeria:
         return "Eligible"
     if re.search(
@@ -254,8 +259,10 @@ def gate(j: Listing) -> str:
         body,
     ):
         return "Verify restrictions"
-    if (j.remote or "remote" in loc) and re.fullmatch(
-        r"(?:remote[ ,:()\-]*)?(africa|africa-wide|africa remote|worldwide|anywhere in the world|anywhere|global|worldwide remote)\)?",
+    if (
+        j.remote or "remote" in loc or loc.startswith("home based - ")
+    ) and re.fullmatch(
+        r"(?:home based - |remote[ ,:()\-]*)?(africa|africa-wide|africa remote|worldwide|anywhere in the world|anywhere|global|worldwide remote)\)?",
         loc,
     ):
         return "Eligible"
@@ -268,11 +275,11 @@ def classify(j: Listing, now: datetime) -> str:
     rule = gate(j)
     if j.closed or (expiry and expiry <= now):
         return "Closed"
-    if rule not in {"Eligible", "Verify location", "Verify restrictions"}:
-        return rule
     cutoff = now - timedelta(hours=168)
     if late and late < cutoff:
         return "Expired"
+    if rule not in {"Eligible", "Verify location", "Verify restrictions"}:
+        return rule
     if not early or not late or early < cutoff or late > now:
         return "Verify date"
     return rule

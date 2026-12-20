@@ -76,3 +76,39 @@ Before requests at 20:20 UTC there were 323 unique listings, 221 expired, 8 rest
 - [Workable Job Board terms](https://jobs.workable.com/terms) and [customer terms](https://www.workable.com/terms) did not establish a clear third-party aggregation grant or appropriate polling limits for Kuda. The documented endpoint remains fixture-only. [Flutterwave Nigeria careers](https://www.flutterwave.com/ng/careers) is a usable manual reference. Its availability alone does not authorize an adapter.
 
 At 20:26 UTC there were 389 jobs with 88 in the publication window. Exclusive decisions were 282 expired, 82 incompatible, 7 internships, 2 outside scope, 6 date reviews, 8 restriction reviews and 2 eligible. Seed plus reviewed registry totalled 118 employers, 10 enabled. Avoid extrapolating yield from one scan.
+## 20 December D.1 acceptance audit, Lagos morning
+
+The 268 and 389 snapshots are historical. At session start migration 01400 had already changed the data to 390 jobs, 128 employers and 13 enabled boards. The Jobicy pilot scanned 289, filtered 266 and rediscovered 23 including one then eligible. Paystack RSS added a Senior DevOps Engineer listing including Lagos, originally dated June 6 and expired. ALX Africa (14) and Beacon Power Services (5) returned only off-scope roles. The old Paystack Greenhouse failure is disabled.
+
+### Live observations this session
+
+| Board | Raw | Invalid | Normalized | Off scope | Retained | New | Currently eligible |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Andela | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| M-KOPA | 52 | 24 | 28 | 28 | 0 | 0 | 0 |
+| Supabase | 83 | 0 | 83 | 69 | 14 | 7 | 0 |
+| Unlimit | 48 | 0 | 48 | 46 | 2 | 2 | 0 |
+| Total | 183 | 24 | 159 | 143 | 16 | 9 | 0 |
+
+The M-KOPA partial reported 24 remote validation errors and three off-scope security title hits. Only field names and counts were retained. The raw invalid types remain unknown. Nullable flags now preserve jobs without assuming remote eligibility. Explicit Hybrid overrides the boolean. Supabase succeeded after this change. M-KOPA needs another scan after cooldown. Unlisted records now have a separate counter. Historical raw bodies and rejected titles are unavailable. These four requests cannot establish recall across the market.
+
+The local REST limit of 100 truncated a worker request for 500 employers. Supabase and Sysdig fell beyond the first page. Paging to exhaustion restored Supabase. Regression covers 128 rows. Jobicy requests engineering in batches of 100 by cursor. Lever offsets by 100 up to five pages. Himalayas searches NG by recent query with a bounded first page per query, so a truncated search remains partial. Remotive caps at 500. No absence on limited pages proves closure. Role aliases include CloudOps, platform security and Linux administration. Adjacent support or deployment titles need technical evidence. Date-only inputs use a conservative timezone interval, zone-less timestamps stay unknown and UTC times are compared with 168 hours including the boundary.
+
+### Why the previous two leads are held
+
+Jobicy status checked all 71 IDs with no status changes. Both earlier role rules remained Eligible at source. Both employer boards contradict original freshness.
+
+- [Canonical Engineering Manager](https://job-boards.greenhouse.io/canonical/jobs/4810491) has an identical body and first publication on 17 March 2023. [Jobicy](https://jobicy.com/jobs/161669-engineering-manager-mlops-analytics-2) shows 13 December 2026 03:32:16 UTC. Migration 01400 already held it at session start.
+- [Supabase AI Platform Engineer](https://jobs.ashbyhq.com/supabase/3b5d54ca-741b-45ac-bd3f-31605a0d3541) was live in the Ashby response with last publication 31 July 2026. [Jobicy](https://jobicy.com/jobs/155385-ai-platform-engineer) shows 16 December 02:56:11 UTC. The 10,720 and 10,656 character descriptions match after folding case and stripping punctuation and whitespace. [Ashby semantics](https://developers.ashbyhq.com/docs/public-job-posting-api) support prior existence only. Migration 01500 sends matching worldwide roles to date review and preserves tracking. Neither employer page was used for submission.
+
+At 03:42 Lagos there were 399 origins and 399 database jobs, with 29 repeated employer/title groups. Distinct locations and source identities can represent the same opportunity. The two pairs above remain separate records. 87 date intervals fit the window, 28 lack dates and 284 expired. Exclusive decisions were 284 expired, 82 incompatible, 7 internships, 2 outside scope, 17 date checks, 7 restriction checks and zero eligible or scored. Nine first seen today all need review. Three review rows meet 70% keyword overlap. No current profile facts were verified. Samples include Agentic AI Lead in Nigeria (expired), Supabase API Engineer (AMER), Binance Accelerator Program (internship), Senior Director Alliances Cloud & Platform Partnerships (off scope), Unlimit Senior Platform Engineer (Belgrade, missing date, no Nigerian clearance) and M-KOPA Lead Security Engineer (Nigeria, restrictions unresolved). Review precedence can mask additional barriers.
+
+### Regional batches
+
+The registry contains 14 reviewed boards, four manual records, eight evidence leads and 103 awaiting research. The last group needs individual review. Current dashboard health shows 16 successful targets including zero-yield scans, two partial, one failed and one disabled. Registry totals exclude general feeds.
+
+- [Paystack](https://careers.paystack.com/jobs) uses [Teamtailor RSS](https://support.teamtailor.com/en/articles/11171756-rss-feed-how-to-guide). [ALX](https://careers.alxafrica.com/) and [Beacon Power Services](https://beaconpowerservices.com/en/about/careers) use reviewed Greenhouse keys. [Unlimit](https://www.unlimit.com/careers/) identifies Nigeria and Kenya and links to jobs.lever.co/unlimit. The [published postings API](https://github.com/lever/postings-api) permits third-party access. Both retained infrastructure and platform jobs list Belgrade. The employer footprint alone confers no eligibility.
+- [Jobberman](https://www.jobberman.com/), [MyJobMag digest](https://www.myjobmag.com/featured-email), [Hot Nigerian Jobs](https://www.hotnigerianjobs.com/hotfacts/privacy/) and [TechCabal](https://techcabal.com/jobs/) offer research or alert routes. Use permitted manual fields only until rights are confirmed. Hot Nigerian Jobs and TechCabal have no mail adapter. [Workable](https://workable.readme.io/reference/jobs) requires r_jobs for its SPI. Keep Kuda disabled.
+- Next manual candidates include [Access Bank](https://careers.accessbankplc.com/), [IHS Towers](https://www.ihstowers.com/join-us/careers-faqs), [Wave security](https://www.wave.com/en/careers/) and [PawaPay](https://www.pawapay.io/careers/). Wave lists African hiring locations without Nigeria for the reviewed security role. Check direct ATS evidence before enabling. Queue MTN, MainOne, SystemSpecs, Moove and managed IT, consulting, data-centre and cybersecurity employers for deeper review. Cloud, software, infrastructure, e-commerce and logistics coverage remains uneven.
+
+Follow-up at 03:45 Lagos confirmed the second omitted board Sysdig. All 33 normalized, 30 off scope and three previously known incompatible roles. Across the five live scans that makes 216 raw, 24 invalid, 192 normalized, 173 off scope, 19 retained, ten known and nine new. The 399 database jobs did not increase on the replay.

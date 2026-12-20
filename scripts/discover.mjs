@@ -41,7 +41,7 @@ const mode = process.argv[2];
 if (mode !== "--compare")
 	process.exitCode =
 		run(["services/worker/discover.py", ...process.argv.slice(2)]).status ?? 1;
-if (["--compare", "--live", "--manual"].includes(mode)) {
+if (["--compare", "--live", "--manual", "--alerts"].includes(mode)) {
 	const result = run(["services/worker/keywords.py"]);
 	if (result.status !== 0) process.exitCode = 1;
 }
