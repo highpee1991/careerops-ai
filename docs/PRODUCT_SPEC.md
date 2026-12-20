@@ -2,7 +2,7 @@
 
 ## Owner revision of 20 December 2026
 
-These are requirements. See [current behavior](PRODUCT_AUDIT.md) and [inventory](FEATURE_INVENTORY.md). This revision supersedes the guide's seven-day product target. Runtime remains seven days until a later accepted change. No phase transition is implied.
+These are requirements. See [current behavior](PRODUCT_AUDIT.md) and [inventory](FEATURE_INVENTORY.md). This revision supersedes the guide's seven-day product target. Migration 01800 activates the configurable 14-day default locally. No phase transition is implied.
 
 - Operate at zero required API cost. Use local deterministic checks and templates when models are unavailable. No automatic paid fallback, employer contact or submission.
 - Make the [verified profile](CAREER_PROFILE.md) the single candidate authority. Imports propose facts for review. Support additional evidence, proficiency, disputes, revision history and owner-only portable JSON. Derive every application independently from verified facts.

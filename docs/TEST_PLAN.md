@@ -4,7 +4,7 @@ Use synthetic inputs in CI. Label permitted live checks separately and record co
 
 - Bootstrap. Check required docs, local links, template values, ignore exceptions and tool availability.
 - A. Lint, types, unit tests, clean migration replay and mock worker to dashboard. Deny anonymous and cross-owner row, object and download access. Inspect client bundle and logs for secrets.
-- B. Freeze UTC time at 168 hours and either side. Test date-only ambiguity, updated-only, reposts, closure, multiple origins and distinct locations. Include internships, junior and senior roles, Nigeria, compatible global, US-only and unknown remote. Exercise malformed HTML, blocked redirects, private IPs, pagination, 429, timeouts and partial failure versus zero.
+- B. Freeze UTC time at the 336-hour default and either side. Repeat at 1, 3, 7, 14, 21 and 30 days. Test date-only ambiguity, updated-only, reposts, closure, multiple origins and distinct locations. Include internships, junior and senior roles, Nigeria, compatible global, US-only and unknown remote. Exercise malformed HTML, blocked redirects, private IPs, pagination, 429, timeouts and partial failure versus zero.
 - C. Verify exact, partial, unknown and absent categories, stable ranking, mandatory gaps and lab versus commercial years. Reject injected instructions and invalid schemas.
 - D. Block invented skills, numbers, dates, titles, credentials, context changes and unapproved wording. Compare extracted DOCX/PDF text, special characters, long page breaks and visual layout. Reject failed renders and unauthorized downloads.
 - E/F. Verify all eligible records remain visible, stable sorting, run locks, retries, missed runs, budget limits, digest privacy and export idempotency. Check container build, backup recovery, rollback and actual hosted run separately.
@@ -17,7 +17,7 @@ Use owner A, unrelated user B and anonymous requests. Freeze evaluation at 12 De
 | Phase | Input or action | Expected observation |
 | --- | --- | --- |
 | A | Replay one synthetic import and fetch its row and object as each identity | One labeled job for A. B and anonymous requests denied even with the UUID |
-| B | Compatible job published 5 December at 08:00 UTC, then advance one second | Active at exactly 168 hours, then excluded. A fresh update cannot restore it |
+| B | Compatible job published 5 December at 08:00 UTC, then advance one second | Active at exactly 336 hours on 19 December at 08:00 UTC, then outside the window. A fresh update cannot restore it |
 | B | Only 5 December supplied without a time | Needs Verification because the interval straddles the cutoff |
 | B | Lagos onsite junior, worldwide senior explicitly accepting Nigeria, UK-only remote, ambiguous EMEA and internship | First two eligible, UK-only and internship excluded, EMEA queued with evidence |
 | B | Two feeds share a requisition, a separate location has another ID, a third feed times out | Two jobs with provenance, partial run and no false closure |

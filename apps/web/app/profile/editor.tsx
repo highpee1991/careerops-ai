@@ -62,8 +62,9 @@ export function Settings({ profile, save }: { profile: Profile; save: Save }) {
 			}}
 		>
 			<p>
-				These choices are stored on your profile. Discovery still uses its
-				existing rules and seven-day window. Internships are excluded.
+				Discovery uses the rolling publication window below. Changing it saves a
+				new preference version and can require fresh scoring. Other preferences
+				do not change discovery. Internships are excluded.
 			</p>
 			<div className="bank-grid">
 				{(Object.keys(preferences) as (keyof typeof preferences)[]).map(

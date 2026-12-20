@@ -64,3 +64,7 @@ A final decision is exclusive. Run diagnostics can overlap. New means canonical 
 ## Milestone 2 / migration 01700
 
 profile_versions now includes non-null preferences JSONB with empty default and a 16 KB bound. current_profile is refreshed with security_invoker. The new insert trigger serializes writes per owner and rejects stale parents. Facts keep stable IDs through section-level edits. details holds optional skill/project fields, linked IDs, references and source notes. Status, reviewed and modified coexist with the legacy verified flag. Legacy booleans are interpreted on read. No historical rewrite or additional candidate table. The existing 300-fact limit remains.
+
+## Discovery window 20261220001800
+
+The security-invoker function public.publication_days() resolves current_profile.preferences.days or 14. search_counts.publication_days exposes the effective value. discovery, employer_activity and run_quality use elapsed 24-hour periods. No tables or profile rows were rewritten. The stored job_origins.data.rule is evaluated by the worker at ingestion, separately from the dynamic SQL age calculation.

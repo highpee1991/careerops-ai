@@ -51,7 +51,7 @@ from test_discovery import NOW, job
         (
             {
                 "title": "Production Support Engineer",
-                "description": "Docker Azure Kubernetes Linux",
+                "description": "Maintain Docker deployments on Azure Kubernetes",
             },
             "Eligible",
         ),

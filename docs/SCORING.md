@@ -1,9 +1,9 @@
 ﻿# Matching and truthfulness
 
-The 168-hour references below describe the deployed local rule. The [revised specification](PRODUCT_SPEC.md) proposes a configurable window, default 336 hours. Keep age separate from confirmed closure. The [read-only audit](PRODUCT_AUDIT.md) found geographic conflicts that must be tested before switching.
+Migration 01800 uses a rolling 336-hour default. A saved publication window overrides it. Aging does not imply closure. Verify stored role and geographic decisions before treating pre-migration listings as qualified.
 
 
-Hard gates: irrelevant role, internship, confirmed closed/expired, original age >168 hours, explicitly incompatible location or authorization. Date-only and ambiguous timestamps require conservative precision handling. Keep original publication date, update date and first discovery separate; a recent update or repost is not proof of fresh publication. Unknown original dates remain Needs Verification. Store UTC, display Africa/Lagos. Recheck posting/apply links before preparing packages where feasible; source failure is not closure.
+Hard gates: irrelevant role, internship, confirmed closed/expired, original age beyond the selected window, explicitly incompatible location or authorization. Date-only and ambiguous timestamps require conservative precision handling. Keep original publication date, update date and first discovery separate; a recent update or repost is not proof of fresh publication. Unknown original dates remain Needs Verification. Store UTC, display Africa/Lagos. Recheck posting/apply links before preparing packages where feasible; source failure is not closure.
 
 Scoring initial weights:
 - Required technical qualifications 35

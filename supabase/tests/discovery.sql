@@ -1,8 +1,12 @@
 begin;
 select set_config('request.jwt.claim.sub',(select owner_id::text from public.app_owner),true);
 set local role authenticated;
+-- Synthetic, rollback-only configuration. Never depend on a user's saved window.
+insert into public.profile_versions(parent_id,master,digest,facts,preferences)
+values ((select id from public.current_profile), auth.uid()::text||'/window-fixture.txt',
+ 'fixture','[{"text":"Synthetic"}]','{}');
 do $$
-declare a jsonb:=jsonb_build_object('external_id','fixture-a','identity','fixture-Lagos','canonical','https://example.org/job','rule','Eligible','closed',false,'early',now()-interval '168 hours','late',now()-interval '168 hours');
+declare a jsonb:=jsonb_build_object('external_id','fixture-a','identity','fixture-Lagos','canonical','https://example.org/job','rule','Eligible','closed',false,'early',now()-interval '336 hours','late',now()-interval '336 hours');
  b jsonb; target uuid;
 begin
  perform public.record_listings('test-a',jsonb_build_array(a,a));
@@ -12,7 +16,7 @@ begin
  then raise exception 'Replay or boundary'; end if;
  b:=a||jsonb_build_object('external_id','fixture-b','early',now(),'late',now());
  perform public.record_listings('test-b',jsonb_build_array(b));
- if not exists(select from public.discovery where id=target and decision='Verify date' and jsonb_array_length(sources)=2 and earliest=now()-interval '168 hours')
+ if not exists(select from public.discovery where id=target and decision='Verify date' and jsonb_array_length(sources)=2 and earliest=now()-interval '336 hours')
  then raise exception 'Repost'; end if;
  perform public.record_listings('test-b',jsonb_build_array(b||'{"identity":"fixture-Abuja","external_id":"fixture-c"}'));
  if (select count(distinct job_id) from public.job_origins where source='test-b')<>2 then raise exception 'Location merge'; end if;
@@ -29,6 +33,49 @@ begin
  perform public.record_listings('ashby:example',jsonb_build_array(b));
  if not exists(select from public.discovery where current_data->>'external_id'='recent' and decision='Verify date')
  then raise exception 'Ashby conflicting earlier publication'; end if;
+end $$;
+-- First-seen and update timestamps are current even for the older listing.
+do $$
+declare
+ item jsonb;
+ n int;
+ initial_active bigint;
+ rid uuid;
+begin
+ if public.publication_days()<>14 then raise exception 'Default window'; end if;
+ select active into initial_active from public.search_counts;
+ insert into public.source_runs(source,outcome) values('window-test','running') returning id into rid;
+ foreach n in array array[10,15,0] loop
+  item:=jsonb_build_object('external_id','age-'||n,'identity','window-'||n,
+    'canonical','https://example.org/window-'||n,'rule','Eligible','closed',false,
+    'early',case when n>0 then now()-n*interval '24 hours' end,
+    'late',case when n>0 then now()-n*interval '24 hours' end,'updated',now());
+  perform public.record_listings('window-test',jsonb_build_array(item));
+ end loop;
+ if not exists(select from public.search_counts where active=initial_active+1 and publication_days=14)
+ or not exists(select from public.discovery_filters where current_data->>'external_id'='age-10' and decision='Eligible')
+ or not exists(select from public.discovery where current_data->>'external_id'='age-15' and decision='Expired' and today)
+ or not exists(select from public.discovery where current_data->>'external_id'='age-0' and decision='Verify date')
+ or not exists(select from public.source_yield where source='window-test' and eligible=1)
+ or (public.run_quality(rid)->>'fresh')::int is distinct from 1
+ then raise exception 'Original-date window or count mismatch'; end if;
+
+ foreach n in array array[1,3,7,14,21,30] loop
+  insert into public.profile_versions(parent_id,master,digest,facts,preferences)
+  values ((select id from public.current_profile),auth.uid()::text||'/window-fixture.txt',
+   'fixture','[{"text":"Synthetic"}]',jsonb_build_object('days',n));
+  if not exists(select from public.search_counts where publication_days=n and active=(select count(*) from public.discovery where decision='Eligible'))
+  or (public.run_quality(rid)->>'fresh')::int is distinct from (case when n<10 then 0 when n<15 then 1 else 2 end)
+  or not exists(select from public.source_yield where source='window-test' and eligible=(case when n<10 then 0 when n<15 then 1 else 2 end))
+  then raise exception 'Custom window %',n; end if;
+ end loop;
+
+ -- A conflicting republication must go to review even if the earliest date is old.
+ perform public.record_listings('window-test',jsonb_build_array(
+  item||jsonb_build_object('external_id','age-10','early',now()-interval '40 days','late',now()-interval '40 days')));
+ if not exists(select from public.discovery where current_data->>'external_id'='age-10' and decision='Verify date')
+ or (public.run_quality(rid)->>'fresh')::int is distinct from 1
+ then raise exception 'Old conflicting date counted as fresh'; end if;
 end $$;
 select set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
 do $$ begin

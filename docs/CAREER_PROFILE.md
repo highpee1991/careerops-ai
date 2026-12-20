@@ -28,7 +28,7 @@ Individual decisions switch to the standard CV layout. The master and archived v
 | Certifications & training | Record completed training separately from credentials earned. Use certification or education as appropriate. |
 | Leadership & transferable skills | Link each claim to its real setting. Do not turn leadership in one field into tenure in another. |
 | Supporting evidence | Identify a GitHub repository, portfolio, article, architecture note, demo, employment or certification source. Add a permitted excerpt and clean public HTTPS URLs, one per line. |
-| Career preferences | Save roles, adjacent roles, technical interests, cloud platforms, seniority, employment types, locations, work arrangements, objectives and desired window. Default 14 days. Live discovery still uses seven days. |
+| Career preferences | Save roles, adjacent roles, technical interests, cloud platforms, seniority, employment types, locations, work arrangements, objectives and desired window. Discovery reads this window from the current saved preferences. Default 14 days. Saving creates a new version and can require rescoring. |
 
 Use **Add fact → Save as unconfirmed**. Review the saved claim, details and relationships before confirming. Select related facts with Ctrl or Command. Use the conflict list for mutually incompatible assertions. Reject an incorrect alternative or correct the relationship before confirming. Warnings cover repeated wording, repeated canonical skill names, proficiency discrepancies, multiple names and explicit conflicts. They cannot detect every semantic contradiction.
 

@@ -32,10 +32,10 @@ def job(**updates: Any) -> Listing:
 @pytest.mark.parametrize(
     ("updates", "expected"),
     [
-        ({"posted": (NOW - timedelta(hours=168)).isoformat()}, "Eligible"),
-        ({"posted": (NOW - timedelta(hours=168, seconds=1)).isoformat()}, "Expired"),
-        ({"posted": "2026-12-12"}, "Verify date"),
-        ({"posted": "2026-12-10"}, "Expired"),
+        ({"posted": (NOW - timedelta(hours=336)).isoformat()}, "Eligible"),
+        ({"posted": (NOW - timedelta(hours=336, seconds=1)).isoformat()}, "Expired"),
+        ({"posted": "2026-12-05"}, "Verify date"),
+        ({"posted": "2026-12-03"}, "Expired"),
         ({"posted": None, "updated": NOW.isoformat()}, "Verify date"),
         ({"posted": "2026-12-19T01:00:00"}, "Verify date"),
         ({"posted": (NOW + timedelta(hours=1)).isoformat()}, "Verify date"),
@@ -46,7 +46,10 @@ def job(**updates: Any) -> Listing:
             "Verify location",
         ),
         (
-            {"title": "Support Engineer", "description": "Linux Azure Docker"},
+            {
+                "title": "Support Engineer",
+                "description": "Troubleshoot Linux servers in Azure",
+            },
             "Eligible",
         ),
         ({"title": "Junior Cloud Engineer"}, "Eligible"),
@@ -114,7 +117,7 @@ def test_adapters() -> None:
         },
         "Example",
     )
-    earlier = (NOW - timedelta(days=8)).isoformat()
+    earlier = (NOW - timedelta(days=15)).isoformat()
     prior = feeds.convert(
         "greenhouse",
         {
@@ -271,3 +274,226 @@ def test_manual_store() -> None:
         assert store(client, "manual", {}, [job(posted=None)])
     assert saved[0]["early"] is None and saved[0]["rule"] == "Eligible"
     assert saved[0]["url"] == URL
+
+
+@pytest.mark.parametrize(
+    ("age", "fields", "expected"),
+    [
+        (10, {"location": "Nigeria", "arrangement": "Onsite"}, "Eligible"),
+        (
+            15,
+            {
+                "location": "Nigeria",
+                "updated": NOW.isoformat(),
+                "captured_at": NOW.isoformat(),
+            },
+            "Expired",
+        ),
+        (
+            2,
+            {
+                "location": "Worldwide",
+                "remote": True,
+                "description": "Open to applicants from Nigeria.",
+            },
+            "Eligible",
+        ),
+        (
+            2,
+            {
+                "location": "Worldwide",
+                "remote": True,
+                "description": "Restricted to US residents.",
+            },
+            "Incompatible location",
+        ),
+        (2, {"location": "Lagos, Nigeria", "arrangement": "Hybrid"}, "Eligible"),
+        (
+            None,
+            {
+                "location": "Lagos",
+                "updated": NOW.isoformat(),
+                "feed_date": NOW.isoformat(),
+            },
+            "Verify date",
+        ),
+        (2, {"title": "DevOps Internship"}, "Internship"),
+        (
+            2,
+            {
+                "title": "Technical Support Analyst",
+                "description": "Troubleshoot customer cloud infrastructure and provision AWS resources.",
+            },
+            "Eligible",
+        ),
+        (
+            2,
+            {
+                "title": "Cloud Payroll Coordinator",
+                "description": "Use cloud software to manage payroll.",
+            },
+            "Outside scope",
+        ),
+        (
+            2,
+            {"title": "Support Engineer", "description": "Linux Azure Docker"},
+            "Outside scope",
+        ),
+        (
+            2,
+            {
+                "location": "Remote",
+                "remote": True,
+                "description": "Open to candidates across Africa.",
+            },
+            "Eligible",
+        ),
+        (
+            2,
+            {
+                "location": "Remote",
+                "remote": True,
+                "description": "Our customers are in Nigeria and Africa.",
+            },
+            "Verify location",
+        ),
+        (
+            2,
+            {
+                "location": "Remote",
+                "remote": True,
+                "description": "Applicants from Nigeria are not eligible.",
+            },
+            "Incompatible location",
+        ),
+        (
+            2,
+            {
+                "location": "Worldwide",
+                "remote": True,
+                "description": "Not open to applicants from Nigeria.",
+            },
+            "Incompatible location",
+        ),
+        (
+            2,
+            {
+                "location": "Remote",
+                "remote": True,
+                "description": "Open to candidates based in Nigeria.",
+            },
+            "Eligible",
+        ),
+        (
+            2,
+            {
+                "location": "Remote",
+                "remote": True,
+                "description": "Open to candidates worldwide.",
+            },
+            "Eligible",
+        ),
+        (2, {"location": "Abuja (Remote)", "remote": True}, "Eligible"),
+        (2, {"location": "Remote - South Africa", "remote": True}, "Verify location"),
+        (
+            2,
+            {
+                "location": "Worldwide",
+                "remote": True,
+                "description": "Only applicants based in Canada may apply.",
+            },
+            "Verify restrictions",
+        ),
+        (
+            2,
+            {
+                "location": "Remote",
+                "remote": True,
+                "description": "Open to applicants from Nigeria. Must reside in the US.",
+            },
+            "Incompatible location",
+        ),
+        (
+            2,
+            {
+                "location": "Remote",
+                "remote": True,
+                "description": "Open to Nigeria. Requires US citizenship.",
+            },
+            "Incompatible location",
+        ),
+        (
+            2,
+            {"location": "Nigeria", "description": "Must be based in Nigeria."},
+            "Eligible",
+        ),
+        (2, {"title": "Linux Systems Engineer"}, "Eligible"),
+        (2, {"title": "Deployment Engineer"}, "Eligible"),
+        (2, {"title": "Cloud Infrastructure Engineer"}, "Eligible"),
+        (2, {"title": "Site Reliability Engineer"}, "Eligible"),
+        (2, {"title": "Platform Engineer"}, "Eligible"),
+        (
+            2,
+            {"location": "Hybrid", "description": "Job location: Abuja, Nigeria"},
+            "Eligible",
+        ),
+        (
+            2,
+            {"location": "Remote", "description": "Must be based in Lagos."},
+            "Eligible",
+        ),
+        (
+            2,
+            {
+                "remote": True,
+                "location": "Worldwide",
+                "description": "Must be a US resident.",
+            },
+            "Incompatible location",
+        ),
+        (
+            2,
+            {
+                "remote": True,
+                "location": "Worldwide",
+                "description": "No international applicants.",
+            },
+            "Verify restrictions",
+        ),
+        (2, {"title": "Technical Writer - DevOps"}, "Outside scope"),
+    ],
+)
+def test_discovery_window(
+    age: int | None, fields: dict[str, Any], expected: str
+) -> None:
+    published = (NOW - timedelta(days=age)).isoformat() if age is not None else None
+    item = job(posted=published, **fields)
+    assert classify(item, NOW) == expected
+    data = observation(item)
+    assert data["posted"] == published and data["updated"] == item.updated
+    assert data["rule"] == (
+        "Eligible" if expected in ("Expired", "Verify date") else expected
+    )
+
+
+@pytest.mark.parametrize("days", [1, 3, 7, 14, 21, 30])
+def test_configured_window(days: int) -> None:
+    from bank import Preferences
+
+    days = Preferences.model_validate({"days": days}).days
+    cutoff = NOW - timedelta(days=days)
+    assert classify(job(posted=cutoff.isoformat()), NOW, days) == "Eligible"
+    assert (
+        classify(job(posted=(cutoff - timedelta(seconds=1)).isoformat()), NOW, days)
+        == "Expired"
+    )
+    assert classify(job(posted=cutoff.date().isoformat()), NOW, days) == "Verify date"
+
+
+def test_default_agrees_with_saved_preference() -> None:
+    from bank import Preferences
+    from listings import publication_days
+
+    assert publication_days() == Preferences().days == 14
+    for invalid in (True, 0, 8, -1, 31, "7"):
+        assert publication_days(invalid) == 14

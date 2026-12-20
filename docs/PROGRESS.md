@@ -157,3 +157,35 @@ Implemented the requested Master Career Profile overview using existing records,
 ### Owner review after 7652dd8
 
 Owner approved moving forward from the improved profile workflow. No separate manual line-by-line sign-off claimed. Live scoring and tailoring remain unverified against real vacancies. Verification fixes are still uncommitted. Next priority is offline mail readiness. Desktop client present, sender settings and refresh grant absent. No mailbox access.
+
+### Discovery eligibility and freshness · synthetic implementation checkpoint
+
+Based on main 84e552be8167d90989d33d891c70acd204a80fc9. Added migration 01800, rolling original-date boundaries, dashboard and source statistics, stricter geographic and role checks, and regression coverage. No credentials, live provider calls, real profile access or persistent migration. Profile acceptance is preserved.
+
+Passed 172 worker tests, Ruff checks and format, strict mypy, frontend lint, typecheck and production build. Python observations matched the SQL discovery view for 32 synthetic scenarios including the nine requested. Transactional discovery.sql passed on isolated phase-d1-check with migration 01800 and rollback verified. Dashboard rendered against stub data across all six windows including failed source counts. No live yield measurement. Activation pending. No mail or additional discovery provider work.
+
+### Migration 01800 activated locally on 20 December 2026
+
+At main 84e552be8167d90989d33d891c70acd204a80fc9 plus the local discovery changes, verified the pending ledger and applied only 20261220001800 to the working local database. All 18 profile versions had an identical combined fingerprint before and after. All 71 claims remain approved. No window override. Source runs remained at 38. No provider, mailbox, scoring, credential or listing changes.
+
+Read-only SQL and dashboard component rendering with local view results agreed. Before and after at 16:20 Lagos, total 401 unchanged, eligible 0 to 5, verification 22 to 56, outside window 301 to 235, other exclusions 78 to 105. The revised gate accepted none of the five stored passes. Historical gate reconciliation remains open. No new integration started.
+
+### Offline reconciliation from 84e552b
+
+Read-only comparison completed at 16:26 Lagos on 20 December. Validated 401 rows, 250 proposed origin changes and 105 projected dashboard changes. Proposed totals are zero eligible, 37 to verify, 235 outside window and 129 otherwise excluded. Private CSV verified and ignored. No database updates, profile changes, live calls or scoring. Historical writes pending review.
+
+## Historical review applied on 20 December 2026
+
+Local main 84e552be8167d90989d33d891c70acd204a80fc9 with pending discovery edits. Supersedes the dry run. Reviewed 104 scope changes and one SRE against cached evidence. Kept 15 location exclusions and nine verification decisions for plausible adjacent roles. Applied 80 outside-scope rules and one incompatible location (SRE hiring list specifies Singapore, Sydney and Melbourne) to job_origins.data.rule only after rollback rehearsal and snapshot checks. Private historical-audit.csv records the 105 decisions. Left 145 age-masked differences untouched.
+
+Fresh owner session verified all 401 stored rules against the review and baseline. search_counts, discovery_filters and decision_counts agree at 14 days. Eligible 0, verification 45 (18 date and 27 geography), outside window 235, other exclusions 121 (82 scope, 32 location, 7 internships). Database views checked, browser rendering untested. No provider calls or profile changes. These historical decisions may be overwritten on re-ingestion.
+
+Next task is to add synthetic worker regression tests for the missed adjacent duties and explicit hiring lists before any source refresh. Run .venv\Scripts\python.exe -m pytest services/worker/test_discovery.py and npm.cmd test. Git checkpoint, coverage measurement, connectors and scoring remain pending.
+
+## Discovery Git checkpoint and local CI · 20 December 2026
+
+Checkpoint on main after 84e552be8167d90989d33d891c70acd204a80fc9. Identify the commit with git log -1 --oneline -- supabase/migrations/20261220001800_discovery_window.sql. Historical database edits and private audit files stay local.
+
+Passed installed dependency check, npm tests, lint, TypeScript, Ruff checks, strict mypy, 172 worker tests, four synthetic layout checks, production build and web smoke. Isolated D1 stack upgraded from 01700 to 01800 and passed discovery SQL. A temporary integration copy targeting D1 with synthetic accounts and process-only web configuration passed replay, access isolation, login, dashboard and logout. No clean Linux install or hosted CI run. Extra npm run test:profile passed discovery checks then failed at scripts/profile-check.mjs line 270 expecting literal Skills: Linux on /profile. Later assertions did not run.
+
+Next task is to verify the synthetic skills evidence in the accepted profile interface and reconcile that assertion. Reproduce in PowerShell with $env:CAREEROPS_DISCOVERY_TEST='1' then npm.cmd run test:profile. Push and hosted CI, classifier regressions, coverage measurement and connectors remain pending.

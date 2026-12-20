@@ -85,3 +85,7 @@ Use owner-authenticated Next.js forms and a local Python worker for parsing and 
 The same local worker handles scheduled-ready and selected CLI scans. Source configuration selects fixed endpoints, public search or board traversal, page caps and cooldowns. The employer registry narrows that list. Candidate records and arbitrary URLs cannot add network destinations. Queries use verified facts, the checked-in taxonomy and owner preferences. Only dictionary phrases leave the machine. Up to three provider workers can run with independent page reservations. One board per provider runs at once. The local CLI and dashboard board test share a loopback lock. Database writes serialize by owner and retain source histories.
 
 Manual form submissions go through the authenticated Next route, private worker stdin, Listing validation, observation, record_listings and the existing local comparison path. Existing profile scoring remains owner-controlled. The extension only opens the form. Gmail fixtures stop at Listing. No scheduler, external AI, account or new dependency was added.
+
+## Publication window and stored eligibility
+
+Migration 01800 evaluates original publication age at query time. Dashboard counts follow the effective saved preference. Role and location gates run at ingestion. Deploying a new gate or changing the window cannot update historical decisions on its own. Compare stored decisions with the current offline gate before relying on older results.

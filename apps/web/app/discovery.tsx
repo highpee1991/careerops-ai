@@ -162,6 +162,7 @@ export default async function Discovery({
 			high_fit: number;
 			scored: number;
 			expired: number;
+			publication_days: number;
 			excluded: number;
 			boards: number;
 			registry: number;
@@ -209,7 +210,10 @@ export default async function Discovery({
 									: "Ineligible"}
 						</h2>
 						<p>
-							{rows[0].decision} /{" "}
+							{rows[0].decision === "Expired"
+								? "Outside window"
+								: rows[0].decision}{" "}
+							/{" "}
 							{rows[0].score == null
 								? "No verified compatibility score"
 								: `Score ${rows[0].score}`}
@@ -221,18 +225,29 @@ export default async function Discovery({
 				<a href="/discovery">Watchlist, imports &amp; scan history</a>
 				<a href="/profile">Career profile &amp; scoring →</a>
 			</div>
-			<p>Nigeria & worldwide remote · All times in Lagos</p>
+			<p>Nigeria & eligible remote roles · All times in Lagos</p>
 			<article className="my-4">
 				<h2>
 					{counts.active} eligible · {counts.review} need verification
 				</h2>
 				<p>
-					{counts.today} new eligible today / {counts.previous} earlier active /{" "}
-					{counts.scored} scored / {counts.high_fit} scored 70+.
+					{counts.publication_days ? (
+						<>
+							Original publication within the last {counts.publication_days}{" "}
+							{counts.publication_days === 1 ? "day" : "days"} ·{" "}
+							<a href="/profile?section=preferences#review">Change window</a>
+						</>
+					) : (
+						"Legacy window active. Apply discovery migration 01800 to enable the publication setting."
+					)}
+				</p>
+				<p>
+					{counts.today} eligible first seen today / {counts.previous} earlier
+					active / {counts.scored} scored / {counts.high_fit} scored 70+.
 				</p>
 				<p>
 					{counts.dates} date checks / {counts.geography} geography checks /{" "}
-					{counts.excluded} excluded / {counts.expired} expired.
+					{counts.excluded} excluded / {counts.expired} outside the window.
 				</p>
 				<p>
 					{counts.boards} enabled boards across {counts.registry} employers.{" "}
@@ -249,7 +264,7 @@ export default async function Discovery({
 					cooling down.
 				</p>
 				<p>
-					{cohort.new_open} first seen today excluding expired and closed
+					{cohort.new_open} first seen today excluding older and closed
 					listings, including {cohort.new_review} awaiting review.
 				</p>
 				<p>
@@ -356,7 +371,7 @@ export default async function Discovery({
 							aria-current={view === key ? "page" : undefined}
 							href={href(key)}
 						>
-							{key}
+							{key === "Expired" ? "Outside window" : key}
 						</a>
 					))}
 			</nav>
@@ -377,8 +392,8 @@ export default async function Discovery({
 						<div className="flex flex-wrap justify-between gap-2">
 							<small>{hidden ? "Himalayas" : j.company}</small>
 							<small>
-								{row.decision}
-								{row.today ? " · New today" : ""}
+								{row.decision === "Expired" ? "Outside window" : row.decision}
+								{row.today ? " · First seen today" : ""}
 							</small>
 						</div>
 						{!hidden && (
@@ -423,7 +438,9 @@ export default async function Discovery({
 						)}
 						<p className="text-sm mt-3">
 							Published{" "}
-							{row.earliest && row.earliest === row.latest
+							{row.decision !== "Verify date" &&
+							row.earliest &&
+							row.earliest === row.latest
 								? date(row.earliest)
 								: "unconfirmed or approximate"}{" "}
 							· First seen {date(row.first_seen_at)}

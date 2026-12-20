@@ -137,8 +137,42 @@ class Listing(BaseModel):
         return link(value)
 
 
+DEFAULT_DAYS = 14
+WINDOWS = (1, 3, 7, 14, 21, 30)
+
+
+def publication_days(value: object = None) -> int:
+    """Mirror public.publication_days for the saved preferences.days value."""
+    return value if type(value) is int and value in WINDOWS else DEFAULT_DAYS
+
+
 ROLE = re.compile(
-    r"\b(cloud|dev[ -]?ops|devsecops|site reliability|sre|platform (?:security |operations )?engineer\w*|linux (?:systems? )?administrator|cloudops|azure administrator|infrastructure automation|devop['\u2019]s|infrastructure|ci[ /-]*cd|build (?:and )?release|release engineer\w*|build engineer\w*|platform reliability|k8s|terraform|iac|kubernetes|containers?|aws|azure|gcp|systems? engineer\w*|finops)\b",
+    r"\b(?:dev[ -]?ops|devop['’]s|devsecops|site reliability|sre|cloudops|"
+    r"platform (?:security |operations |reliability )?engineer\w*|"
+    r"(?:cloud|linux|aws|azure|gcp|kubernetes|k8s|terraform|infrastructure|deployment|ci[ /-]*cd) "
+    r"(?:(?:infrastructure|platform|systems?|security|operations|support|solutions?|automation|network|deployment) )?"
+    r"(?:engineer\w*|administrator|sysadmin|architect|specialist|technician|operations|support)|"
+    r"engineer\w*\s*[-,(/]?\s*(?:cloud|infrastructure|platform|linux|deployment)|"
+    r"infrastructure automation|build (?:and )?release|release engineer\w*|build engineer\w*)\b",
+    re.IGNORECASE,
+)
+ADJACENT = re.compile(
+    r"\b(?:technical support|production support|it support|support engineer|systems? engineer|sysadmin|"
+    r"systems? administrator|deployment|technical operations|developer (?:platform|productivity|experience)|"
+    r"reliability|automation engineer|finops|infrastructure|platform operations)\b",
+    re.IGNORECASE,
+)
+DUTY = re.compile(
+    r"\b(?:deploy|provision|troubleshoot|administer|maintain|manag|operat|automat|monitor|"
+    r"configur|support|build|debug|implement|diagnos|resolv)\w*\b[^.!?;]{0,85}"
+    r"\b(?:cloud (?:infrastructure|services|platforms?|resources?|environments?|deployments?)|"
+    r"linux|aws|azure|gcp|terraform|kubernetes|k8s|docker|ci[ /-]*cd|infrastructure as code)\b",
+    re.IGNORECASE,
+)
+UNRELATED = re.compile(
+    r"\b(?:customer service|administrative assistant|accounting|alliances|partnerships|sales|"
+    r"recruiter|marketing|account executive|civil|construction|copywriter|recruitment|"
+    r"business development|content writer|technical writer|product manager|real estate|talent acquisition|copywriting|journalist)\b",
     re.IGNORECASE,
 )
 
@@ -155,39 +189,29 @@ FOREIGN_OFFICE_LIST = re.compile(
 
 def gate(j: Listing) -> str:
     title = j.title.lower()
-    overlap = (
-        re.search(
-            r"\b(?:engineering|engineer|operations|administrator|technical support|sysadmin|architect|developer)\b",
-            title,
-        )
-        and re.search(
-            r"\b(support|linux|systems?|deployment|automation|operations|developer (?:platform|experience|productivity)|reliability|production)\b",
-            title,
-        )
-        and len(
-            set(
-                re.findall(
-                    r"\b(?:terraform|aws|azure|kubernetes|docker|ci/cd|devops|linux|gcp|iac)\b",
-                    j.description.lower(),
-                )
-            )
-        )
-        >= 3
-    )
-    if (not ROLE.search(title) and not overlap) or re.search(
-        r"\b(customer service|administrative assistant|accounting|alliances|partnerships manager|sales|recruiter|marketing|account executive|civil)\b",
-        title,
-    ):
-        return "Outside scope"
-    if re.search(r"\b(interns?|internships?)\b", title + " " + j.employment.lower()):
-        return "Internship"
-    if re.search(r"systems? engineer|finops", title) and not re.search(
-        r"cloud|azure|aws|devops|gcp|kubernetes",
-        title + " " + j.description,
+    if re.search(
+        r"\b(?:interns?|internships?)\b", title + " " + j.employment.lower()
+    ) or re.search(
+        r"\b(?:this (?:role|position|job) is an? (?:paid |unpaid )?internship|employment type:\s*internship)\b",
+        j.description,
         re.IGNORECASE,
+    ):
+        return "Internship"
+    if UNRELATED.search(title) or not (
+        ROLE.search(title) or (ADJACENT.search(title) and DUTY.search(j.description))
     ):
         return "Outside scope"
     loc = j.location.lower()
+    # Permit an explicit worksite when a feed supplies only the arrangement.
+    if loc in {"", "on-site", "onsite", "hybrid", "in-office", "remote"}:
+        worksite = re.search(
+            r"\b(?:job location:|location:|this (?:role|position) is based in|must be based in)\s*"
+            r"(lagos|abuja|port harcourt|ibadan|nigeria)\b",
+            j.description,
+            re.IGNORECASE,
+        )
+        if worksite:
+            loc = f"{loc} {worksite[1].lower()}".strip()
     if (
         loc in {"hybrid", "in-office", "on-site", "onsite"}
         and FOREIGN_OFFICE_LIST.search(j.description)
@@ -198,7 +222,43 @@ def gate(j: Listing) -> str:
         )
     ):
         return "Incompatible location"
-    body = loc + " " + title + " " + j.description.lower()
+    body = f"{loc} {title} {j.description.lower()} {j.restrictions.lower()}"
+    body = re.sub(r"\bu\.s\.(?:a\.)?", "us", body)
+    if re.search(
+        r"\b(?:must be (?:a )?(?:us|usa|united states) (?:citizen|resident)|(?:us|usa|united states) (?:residency|residence) required)\b",
+        body,
+    ):
+        return "Incompatible location"
+    if re.search(
+        r"\b(?:(?:restricted|limited) to (?:the )?(?:us|usa|united states|uk|canada|europe)\b|"
+        r"(?:us|usa|united states)[ -](?:residents?|citizens?)\s+only|"
+        r"only (?:open to |accepting )?(?:us|usa|united states) (?:residents?|citizens?|applicants?)|"
+        r"(?:not open to|not available (?:to|in)|excluding|except|excludes) (?:applicants (?:from|in) )?(?:nigeria|africa)\b|"
+        r"(?:applicants|candidates) (?:from|in) (?:nigeria|africa) (?:are |will be )?not (?:eligible|accepted|considered)|"
+        r"(?:not accepting|cannot hire|not hiring) (?:candidates |applicants )?(?:in|from) (?:nigeria|africa)|"
+        r"nigeria (?:is )?(?:excluded|ineligible))",
+        body,
+    ):
+        return "Incompatible location"
+    remote = (
+        j.remote
+        or j.arrangement.lower() == "remote"
+        or bool(re.search(r"\bremote\b", loc + " " + title))
+        or loc.startswith("home based - ")
+    )
+    # Only explicit applicant eligibility is evidence. References to offices or clients are insufficient.
+    invitation = re.compile(
+        r"\b(?:open to (?:remote )?(?:(?:candidates|applicants) (?:(?:in|from|across|based in) )?)?|"
+        r"(?:work|apply) from |hiring (?:in|across) |accept(?:ing)? applications from |"
+        r"(?:must (?:be based|reside|live|be located) in )|"
+        r"(?:applicants|candidates) (?:from|in|based in) (?=(?:nigeria|africa) (?:are (?:welcome|eligible)|may apply|can apply)))"
+        r"(?:nigeria|africa(?:-wide)?|worldwide|anywhere in the world)\b"
+    )
+    positive = invitation.search(body) and not re.search(
+        r"\b(?:not|except|excluding|no|cannot|unable|restricted|limited)\b[^.;]{0,45}\b(?:nigeria|africa|worldwide)\b",
+        body,
+    )
+    invited = remote and positive
     if re.search(
         r"\b(?:americas|amer|latam|apac|asia|mexico|china|london|nairobi|san francisco|serbia|brazil|taiwan|japan|poland|argentina|spain|italy|south america|north america)\b",
         j.location,
@@ -215,7 +275,20 @@ def gate(j: Listing) -> str:
         body,
     ):
         return "Incompatible location"
-    nigeria = bool(re.search(r"\b(nigeria|lagos|abuja|port harcourt|ibadan)\b", loc))
+    nigeria = bool(
+        re.search(
+            r"\b(nigeria|lagos|abuja|port harcourt|ibadan|enugu|ilorin|kano|kaduna|benin city|abeokuta|uyo|owerri)\b",
+            loc,
+        )
+    )
+    if nigeria and not re.search(r"\b(?:not|never) (?:be )?based in\b", body):
+        body = re.sub(
+            r"\b(?:must be |this (?:role|position) is )?based in (?:lagos|abuja|port harcourt|ibadan|nigeria)\b",
+            " ",
+            body,
+        )
+    if positive and (remote or nigeria):
+        body = invitation.sub(" ", body)
     if not nigeria and (
         re.search(
             r"\b(us|usa|uk|canada|united states|united kingdom|europe|germany|india|australia)\b",
@@ -235,6 +308,11 @@ def gate(j: Listing) -> str:
         body,
     ):
         return "Incompatible location"
+    if re.search(
+        r"\b(?:not|never|excluding|except|cannot|unable)\b[^.;]{0,45}\b(?:nigeria|africa|worldwide)\b",
+        body,
+    ):
+        return "Verify restrictions"
     if j.restrictions or re.search(
         r"work authori[sz]|visa|sponsor(ship)?\b|residency|citizen|time ?zones?|utc[ +\-]|eligible to work|right to work|must be located|must reside|must be based|only (?:open|available)|work permit|remote\s*[-:]\s*(?:usa?\b|uk\b|canada|europe)|eligible hiring locations|based in|us zone|country restrictions|applicants from|located in",
         body,
@@ -250,32 +328,38 @@ def gate(j: Listing) -> str:
         body,
     ):
         return "Verify restrictions"
-    if j.arrangement in ("Hybrid", "Onsite") and not nigeria:
+    if j.arrangement.lower() in ("hybrid", "onsite", "on-site") and not nigeria:
         return "Verify location"
     if nigeria:
         return "Eligible"
+    if re.search(
+        r"\b(?:not remote|no remote|no international applicants|domestic only)\b", body
+    ):
+        return "Verify restrictions"
     if re.search(
         r"\b(?:hybrid|on[ -]?site|in.office|select countries|restricted to|only in|excluding|except|not available in)\b",
         body,
     ):
         return "Verify restrictions"
-    if (
-        j.remote or "remote" in loc or loc.startswith("home based - ")
-    ) and re.fullmatch(
-        r"(?:home based - |remote[ ,:()\-]*)?(africa|africa-wide|africa remote|worldwide|anywhere in the world|anywhere|global|worldwide remote)\)?",
-        loc,
+    if invited or (
+        remote
+        and re.fullmatch(
+            r"(?:home based - |remote[ ,:()\-]*)?(africa|africa-wide|africa remote|worldwide|anywhere in the world|anywhere|global|worldwide remote)\)?",
+            loc,
+        )
     ):
         return "Eligible"
     return "Verify location"
 
 
-def classify(j: Listing, now: datetime) -> str:
+def classify(j: Listing, now: datetime, days: int = DEFAULT_DAYS) -> str:
     early, late = dates(j.posted)
     expiry, _ = dates(j.expires)
     rule = gate(j)
     if j.closed or (expiry and expiry <= now):
         return "Closed"
-    cutoff = now - timedelta(hours=168)
+    now = now.astimezone(UTC)
+    cutoff = now - timedelta(days=publication_days(days))
     if late and late < cutoff:
         return "Expired"
     if rule not in {"Eligible", "Verify location", "Verify restrictions"}:

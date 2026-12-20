@@ -112,3 +112,32 @@ The registry contains 14 reviewed boards, four manual records, eight evidence le
 - Next manual candidates include [Access Bank](https://careers.accessbankplc.com/), [IHS Towers](https://www.ihstowers.com/join-us/careers-faqs), [Wave security](https://www.wave.com/en/careers/) and [PawaPay](https://www.pawapay.io/careers/). Wave lists African hiring locations without Nigeria for the reviewed security role. Check direct ATS evidence before enabling. Queue MTN, MainOne, SystemSpecs, Moove and managed IT, consulting, data-centre and cybersecurity employers for deeper review. Cloud, software, infrastructure, e-commerce and logistics coverage remains uneven.
 
 Follow-up at 03:45 Lagos confirmed the second omitted board Sysdig. All 33 normalized, 30 off scope and three previously known incompatible roles. Across the five live scans that makes 216 raw, 24 invalid, 192 normalized, 173 off scope, 19 retained, ten known and nine new. The 399 database jobs did not increase on the replay.
+
+## Local activation snapshot, 20 December 2026, 16:20 Lagos
+
+The 14-day window exposed five previously aged-out remote listings. None had an explicit Nigeria, Lagos or Abuja location label. Applying the current Python gate to their stored data in memory returned four Outside scope and one Verify restrictions. Zero of these five passed that check. This snapshot does not measure all opportunities in Nigeria. No external listings were fetched.
+
+## Offline historical reconciliation · 20 December 2026, 16:26 Lagos
+
+Replayed the current worker gate on all 401 origins for 401 vacancies. All parsed. The baseline SQL projection matched every working discovery decision. Substituting 250 proposed rules in a read-only query changed 105 dashboard decisions. The other 145 changes remained behind the age cutoff. Seven new role/location passes were all outside the window.
+
+| Dashboard decision | Stored | Proposed |
+|---|---:|---:|
+| Eligible | 5 | 0 |
+| Verify date | 19 | 17 |
+| Verify restrictions | 36 | 19 |
+| Verify location | 1 | 1 |
+| Outside window | 235 | 235 |
+| Incompatible location | 96 | 16 |
+| Outside scope | 2 | 106 |
+| Internship | 7 | 7 |
+
+Four current passes are country-specific application security roles. The remaining SRE listing combines a worldwide label with general hybrid wording. Verify the role-specific arrangement before deciding. Several newly excluded titles concern cloud architecture or infrastructure. Audit scope precision before a bulk change. A changed exclusion reason does not establish a positive match. No writes or external verification.
+
+## Historical review applied on 20 December 2026
+
+Local main 84e552be8167d90989d33d891c70acd204a80fc9 with pending discovery edits. Supersedes the dry run. Reviewed 104 scope changes and one SRE against cached evidence. Kept 15 location exclusions and nine verification decisions for plausible adjacent roles. Applied 80 outside-scope rules and one incompatible location (SRE hiring list specifies Singapore, Sydney and Melbourne) to job_origins.data.rule only after rollback rehearsal and snapshot checks. Private historical-audit.csv records the 105 decisions. Left 145 age-masked differences untouched.
+
+Fresh owner session verified all 401 stored rules against the review and baseline. search_counts, discovery_filters and decision_counts agree at 14 days. Eligible 0, verification 45 (18 date and 27 geography), outside window 235, other exclusions 121 (82 scope, 32 location, 7 internships). Database views checked, browser rendering untested. No provider calls or profile changes. These historical decisions may be overwritten on re-ingestion.
+
+Next task is to add synthetic worker regression tests for the missed adjacent duties and explicit hiring lists before any source refresh. Run .venv\Scripts\python.exe -m pytest services/worker/test_discovery.py and npm.cmd test. Git checkpoint, coverage measurement, connectors and scoring remain pending.

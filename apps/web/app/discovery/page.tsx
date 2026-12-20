@@ -365,7 +365,7 @@ export default async function Controls({
 							{t.added ?? "unknown"} new
 						</summary>
 						<p>
-							Known {t.repeated ?? "unknown"} / expired{" "}
+							Known {t.repeated ?? "unknown"} / outside the window at scan time{" "}
 							{t.expired ?? (t.added === null ? "unknown" : 0)} / incompatible{" "}
 							{t.incompatible ?? (t.added === null ? "unknown" : 0)} / eligible{" "}
 							{t.eligible ?? (t.added === null ? "unknown" : 0)} / strong{" "}

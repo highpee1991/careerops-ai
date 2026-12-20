@@ -110,3 +110,40 @@ One next task — owner to inspect one merged claim via Review and evidence → 
 ### Owner approved moving on from profile review
 
 main at 7652dd8 plus uncommitted verification fixes. Preserve the 71 approved claims. The owner has cleared the profile workflow to proceed. Next task is to verify account binding and exact sender and label checks with synthetic fixtures before any live authorization. Only the Desktop client is present. Do not connect or read mail without fresh explicit approval. D.1 remains open and Phase E stays on hold.
+
+### Discovery eligibility and freshness in progress
+Base main 84e552be8167d90989d33d891c70acd204a80fc9. Owner accepted the Master Career Profile. Preserve it. Current scope is configurable original-publication freshness (14 days by default), Nigeria-compatible eligibility and duty-based role review. Synthetic validation only. No live sources or credentials.
+
+### Discovery eligibility and freshness · current stop
+
+Base main 84e552be8167d90989d33d891c70acd204a80fc9 plus local uncommitted discovery changes. Master Career Profile accepted. Do not re-import or change evidence. Migration 20261220001800_discovery_window.sql reads preferences.days with a 14-day default. The dashboard distinguishes first seen, original publication, updates, outside-window age and closure. Python gates adjacent roles by duties and checks compatible geography. Unknown original dates and conflicting reposts require verification.
+
+172 worker tests passed, as did Ruff, strict mypy, frontend lint, types, build, six synthetic dashboard settings, Python-to-SQL parity and rollback-only SQL tests on the isolated stack. No live connections to providers or API credentials used. The working database remains unmigrated. Historical role and geography decisions reflect the rules at ingestion until a permitted refresh. Historical scan summaries are unchanged. Real Nigerian yield remains unknown.
+
+One next task — after owner authorization, apply only migration 01800 to the local working database after checking the pending migration list, then verify the dashboard window and counts without a scan or profile edit. Keep Jooble, SerpApi, Gmail and Phase E on hold.
+
+### Current stop after local activation, 20 December 2026
+
+Base main 84e552be8167d90989d33d891c70acd204a80fc9 plus uncommitted discovery work. Migration 20261220001800 is applied on the local working stack. Do not rerun it. Source file is still untracked and must accompany a future authorized commit. Approved master intact. SQL and the rendered dashboard component agreed on 14 days, 401 saved, 5 eligible by stored rules, 56 for verification (19 date, 37 geography), 235 outside window and 105 otherwise excluded. No eligible dates were out of bounds. No live scan. See PROGRESS and DISCOVERY_RESEARCH for offline gate comparison.
+
+One next task: reconcile historical role and geography decisions with the current gate using an offline dry run across saved origins before any write or scoring. Preserve source histories, deduplication, failures and the approved profile. No approval to modify listings, contact providers, integrate mail, commit or push.
+
+### Current stop · historical eligibility dry run
+
+Main 84e552be8167d90989d33d891c70acd204a80fc9 with uncommitted discovery changes. Read-only replay complete. See DISCOVERY_RESEARCH and private/eligibility-review-20261220-162640.csv. Working counts remain unchanged. One next task is to audit the 104 newly out-of-scope dashboard decisions for missed technical duties and the SRE hybrid flag using cached evidence before proposing any write. Recompute against current dates before applying. No authorization for bulk writes, sources, scoring or publication.
+
+## Historical review applied on 20 December 2026
+
+Local main 84e552be8167d90989d33d891c70acd204a80fc9 with pending discovery edits. Supersedes the dry run. Reviewed 104 scope changes and one SRE against cached evidence. Kept 15 location exclusions and nine verification decisions for plausible adjacent roles. Applied 80 outside-scope rules and one incompatible location (SRE hiring list specifies Singapore, Sydney and Melbourne) to job_origins.data.rule only after rollback rehearsal and snapshot checks. Private historical-audit.csv records the 105 decisions. Left 145 age-masked differences untouched.
+
+Fresh owner session verified all 401 stored rules against the review and baseline. search_counts, discovery_filters and decision_counts agree at 14 days. Eligible 0, verification 45 (18 date and 27 geography), outside window 235, other exclusions 121 (82 scope, 32 location, 7 internships). Database views checked, browser rendering untested. No provider calls or profile changes. These historical decisions may be overwritten on re-ingestion.
+
+Next task is to add synthetic worker regression tests for the missed adjacent duties and explicit hiring lists before any source refresh. Run .venv\Scripts\python.exe -m pytest services/worker/test_discovery.py and npm.cmd test. Git checkpoint, coverage measurement, connectors and scoring remain pending.
+
+## Discovery Git checkpoint and local CI · 20 December 2026
+
+Checkpoint on main after 84e552be8167d90989d33d891c70acd204a80fc9. Identify the commit with git log -1 --oneline -- supabase/migrations/20261220001800_discovery_window.sql. Historical database edits and private audit files stay local.
+
+Passed installed dependency check, npm tests, lint, TypeScript, Ruff checks, strict mypy, 172 worker tests, four synthetic layout checks, production build and web smoke. Isolated D1 stack upgraded from 01700 to 01800 and passed discovery SQL. A temporary integration copy targeting D1 with synthetic accounts and process-only web configuration passed replay, access isolation, login, dashboard and logout. No clean Linux install or hosted CI run. Extra npm run test:profile passed discovery checks then failed at scripts/profile-check.mjs line 270 expecting literal Skills: Linux on /profile. Later assertions did not run.
+
+Next task is to verify the synthetic skills evidence in the accepted profile interface and reconcile that assertion. Reproduce in PowerShell with $env:CAREEROPS_DISCOVERY_TEST='1' then npm.cmd run test:profile. Push and hosted CI, classifier regressions, coverage measurement and connectors remain pending.
