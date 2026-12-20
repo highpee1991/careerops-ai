@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { contexts, order, type Section, sections } from "./model";
 
 type Claim = {
+	record: string;
 	id: string;
 	ids: string[];
 	lines: number[];
@@ -15,6 +16,7 @@ type Claim = {
 	level: string;
 };
 type Plan = {
+	stored: boolean;
 	provider: string;
 	rows: Claim[];
 	outline: unknown[];
@@ -62,7 +64,7 @@ export default function Organized({ parent }: { parent: string }) {
 	const held = plan.rows.filter((r) => r.held);
 	const pending = rows.filter((r) => !r.verified);
 	const context = (r: Claim) => chosen[r.id] ?? r.context;
-	async function run(claims?: Claim[]) {
+	async function run(claims?: Claim[], save = false) {
 		wait(true);
 		warn("");
 		allow(false);
@@ -72,7 +74,7 @@ export default function Organized({ parent }: { parent: string }) {
 				return;
 			}
 			const result = await post(parent, "manage", {
-				op: "approve",
+				op: save ? "save-organized" : "approve",
 				claims: claims.map((r) => ({
 					id: r.id,
 					ids: r.ids,
@@ -120,16 +122,40 @@ export default function Organized({ parent }: { parent: string }) {
 	}
 	return (
 		<section id="organized" className="my-6">
-			<h2>Review your career profile</h2>
+			<h2>
+				{!plan.stored
+					? "Organized draft · unsaved"
+					: pending.length
+						? "Profile in review"
+						: held.length
+							? "Review complete · evidence held"
+							: "Approved profile"}
+			</h2>
 			<p role="status">
-				<strong>{plan.provider}</strong> · {rows.length - pending.length}{" "}
-				approved · {pending.length} awaiting review
+				<strong>{plan.stored ? "Saved master" : plan.provider}</strong> ·{" "}
+				{rows.length} claims · {rows.length - pending.length} approved ·{" "}
+				{pending.length} awaiting review · {held.length} held
 			</p>
 			<p>
 				Check the wording and context before approving. Headings and repeated
 				source lines stay in the original. Skills alone do not prove
 				professional experience.
 			</p>
+			{(!plan.stored || Object.keys(chosen).length > 0) && (
+				<div className="my-4">
+					<button
+						type="button"
+						disabled={busy || !rows.length}
+						onClick={() => run(pending, true)}
+					>
+						Save organized profile
+					</button>
+					<p>
+						Save without approving new claims. Previously approved evidence
+						keeps its status.
+					</p>
+				</div>
+			)}
 			<details className="my-4">
 				<summary>Optional Gemini grouping · preview shared data</summary>
 				<p>
@@ -159,67 +185,100 @@ export default function Organized({ parent }: { parent: string }) {
 				const group = rows.filter((r) => r.section === s);
 				if (!group.length) return null;
 				return (
-					<details
-						key={s}
-						className="my-2 rounded-lg border p-4"
-						open={s === pending[0]?.section}
-					>
+					<details key={s} className="my-2 rounded-lg border p-4" open={true}>
 						<summary className="cursor-pointer font-semibold">
 							{sections[s]} · {group.filter((r) => !r.verified).length} pending
 						</summary>
-						{group.map((r) => (
-							<article
-								key={r.id}
-								className={
-									r.related ? "ml-5 border-l-2 pl-3 py-2" : "mt-3 border-t py-3"
-								}
-							>
-								<p className="whitespace-pre-wrap break-words">{r.text}</p>
-								<small>
-									{r.lines[0]
-										? `Source lines ${r.lines.join(", ")}`
-										: "Owner entry"}{" "}
-									{r.level} {r.related && " · Related to preceding evidence"}
-								</small>
-								<div className="flex flex-wrap items-center gap-3">
-									{r.verified ? (
-										<strong>Approved · {r.context}</strong>
+						{Array.from(new Set(group.map((r) => r.record))).map((record) => {
+							const items = group.filter((r) => r.record === record);
+							const first = items[0];
+							return (
+								<article
+									key={record}
+									className="my-3 break-words"
+									data-record={s}
+								>
+									{s === "summary" ||
+									s === "identity" ||
+									s === "skills" ||
+									s === "leadership" ? (
+										<p className="leading-7">
+											{items
+												.map((r) => r.text)
+												.join(s === "summary" ? " " : " · ")}
+										</p>
 									) : (
-										<label>
-											{context(r) === "unspecified"
-												? s === "identity"
-													? "Is this your name, contact information or headline? "
-													: s === "skills"
-														? "Was this theory, a guided lab or an independent project? "
-														: "Where did you demonstrate this? "
-												: "Context "}
-											<select
-												value={context(r)}
-												onChange={(e) =>
-													choose({ ...chosen, [r.id]: e.target.value })
-												}
-											>
-												{contexts
-													.filter(
-														(c) => c !== "employment" || s === "employment",
-													)
-													.map((c) => (
-														<option key={c} value={c}>
-															{c === "unspecified" ? "Choose…" : c}
-														</option>
-													))}
-											</select>
-										</label>
+										<>
+											<strong>{first.text}</strong>
+											{items.slice(1).map((r) => (
+												<p className="mt-2" key={r.id}>
+													{r.text}
+												</p>
+											))}
+										</>
 									)}
-									{r.ids.map((id, i) => (
-										<a key={id} href={`/profile?section=${s}#fact-${id}`}>
-											Edit or dispute
-											{r.ids.length > 1 ? ` part ${i + 1}` : ""}
-										</a>
-									))}
-								</div>
-							</article>
-						))}
+									<small>
+										{Array.from(
+											new Set(items.map((r) => r.level || context(r))),
+										).join(" · ")}{" "}
+										· {items.filter((r) => r.verified).length}/{items.length}{" "}
+										approved
+									</small>
+									{items
+										.filter((r) => !r.verified && r.context === "unspecified")
+										.map((r) => (
+											<label className="my-3 block" key={r.id}>
+												{s === "identity"
+													? "Is this a name, contact detail or headline?"
+													: s === "skills"
+														? "Was this theory, a lab or a project?"
+														: "Where did you demonstrate this?"}{" "}
+												{r.text}
+												<select
+													value={context(r)}
+													onChange={(e) =>
+														choose({ ...chosen, [r.id]: e.target.value })
+													}
+												>
+													{contexts
+														.filter(
+															(c) => c !== "employment" || s === "employment",
+														)
+														.map((c) => (
+															<option key={c} value={c}>
+																{c === "unspecified" ? "Choose…" : c}
+															</option>
+														))}
+												</select>
+											</label>
+										))}
+									<details className="mt-2">
+										<summary>Sources and corrections ({items.length})</summary>
+										{items.map((r) => (
+											<div className="my-3" key={r.id}>
+												<p>{r.text}</p>
+												<small>
+													{r.lines[0]
+														? `Source lines ${r.lines.join(", ")}`
+														: "Owner entry"}{" "}
+													· {context(r)} · {r.verified ? "Approved" : "Pending"}
+												</small>
+												{r.ids.map((id, i) => (
+													<a
+														key={id}
+														className="block"
+														href={`/profile?section=${s}#fact-${id}`}
+													>
+														Edit or dispute
+														{r.ids.length > 1 ? ` part ${i + 1}` : ""}
+													</a>
+												))}
+											</div>
+										))}
+									</details>
+								</article>
+							);
+						})}
 						{approval(
 							group.filter((r) => !r.verified),
 							"Approve reviewed section",

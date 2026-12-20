@@ -211,12 +211,15 @@ def change(
             "education": "education",
             "evidence": "link",
         }.get(item.section, "statement")  # type: ignore[assignment]
-        fragments = old.details.get("fragments")
+        provenance: dict[str, Any] = {
+            k: old.details[k]
+            for k in ("fragments", "organized", "recordStart")
+            if k in old.details
+        }
         old.details = item.model_dump(
             exclude={"text", "context"}, exclude_defaults=True
         )
-        if fragments:
-            old.details["fragments"] = fragments
+        old.details.update(provenance)
         old.status = "unconfirmed"
         old.verified = False
         old.modified = now

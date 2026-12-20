@@ -6,6 +6,7 @@ import pytest
 import semantic as s
 from bank import change
 from semantic_smoke import fixture
+from structured_ai import Completion, StructuredProvider
 
 
 def test_two_pages() -> None:
@@ -72,7 +73,7 @@ def test_provider(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, mode: str) ->
     rows = s.reconstruct(fixture())
     calls = []
 
-    def fake(key: str, items: list[s.Row]) -> list[str]:
+    def fake(key: str, items: list[s.Row], provider: StructuredProvider) -> Completion:
         calls.append(key)
         if mode == "quota":
             raise httpx.HTTPStatusError(
@@ -83,8 +84,8 @@ def test_provider(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, mode: str) ->
         if mode == "timeout":
             raise httpx.ReadTimeout("fixture")
         if mode == "invalid":
-            return []
-        return [i["section"] for i in items]
+            return Completion([])
+        return Completion([i["section"] for i in items])
 
     monkeypatch.setattr(s, "generate", fake)
     assert s.organize(rows)["provider"] == "Local rules" and not calls

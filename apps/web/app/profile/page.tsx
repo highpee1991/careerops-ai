@@ -61,19 +61,16 @@ export default async function ProfilePage({
 			{p && (
 				<>
 					<Organized key={p.id} parent={p.id} />
-					{!confirmed && !query.layout && (
-						<p>
-							<a href="/profile?layout=original">
-								Review original layout options
-							</a>
-						</p>
+					{query.section ? (
+						<details id="manual" open>
+							<summary>Evidence editor, history and preferences</summary>
+							<Review profile={p} initial={query.section} />
+						</details>
+					) : (
+						<a href="/profile?section=identity#review">
+							Open supporting evidence and history
+						</a>
 					)}
-					<details id="manual" open={!!query.section}>
-						<summary>
-							Evidence editor, decisions, history and career preferences
-						</summary>
-						<Review profile={p} initial={query.section} />
-					</details>
 					<p className="my-4">
 						Individual review uses the standard layout. Earlier versions and
 						your original file stay private. Saving changes requires fresh
@@ -102,40 +99,14 @@ export default async function ProfilePage({
 							Each upload replaces the active facts, including additions.
 							Earlier versions are retained. Do not upload a tailored CV.
 						</p>
-						<button type="submit">Upload and compare jobs</button>
+						<button type="submit">Upload and organize CV</button>
 					</form>
 				</article>
 			</details>
 			{p && (
 				<article>
-					<h2>
-						{confirmed ? "Confirmed profile" : "Your CV is ready to compare"}
-					</h2>
+					<h2>Job matching</h2>
 					<a href="/">See keyword matches →</a>
-					{query.layout === "original" &&
-						!confirmed &&
-						!p.facts.some((f) => f.reviewed || f.details?.section) &&
-						(p.facts[0].style === "name" ||
-							(p.facts[0].style === undefined &&
-								p.facts.some((f) => f.text === "TECHNICAL SKILLS"))) && (
-							<form className="my-4" action="/profile/action" method="post">
-								{parent}
-								<p>
-									Keep your headings, dates, roles and projects. Relevant skills
-									and bullets move up within their own groups. Original wording
-									stays intact.
-								</p>
-								<p>
-									This confirms every original line. Use only after reviewing
-									the entire original. Scoring can generate up to ten private
-									document pairs daily for eligible roles scoring 75 or more
-									with no mandatory gaps.
-								</p>
-								<button name="action" value="confirm" type="submit">
-									I confirm my original CV · Score jobs
-								</button>
-							</form>
-						)}
 					<p>
 						Version {p.id.slice(0, 8)} ·{" "}
 						{new Date(p.created_at).toLocaleString("en-GB", {
@@ -147,34 +118,12 @@ export default async function ProfilePage({
 						Your original stays private. Nothing is submitted to employers.
 					</p>
 					{confirmed > 0 && (
-						<>
-							<form action="/profile/action" method="post">
-								{parent}
-								<button type="submit" name="action" value="score">
-									Score eligible jobs locally
-								</button>
-							</form>
-							<details className="mt-4">
-								<summary>Optional OpenAI extraction</summary>
-								<form action="/profile/action" method="post">
-									{parent}
-									<label>
-										<input
-											type="checkbox"
-											required
-											name="consent"
-											value="yes"
-										/>{" "}
-										Allow approved job descriptions to go to OpenAI for this
-										run. Charges may apply. Requires private configuration. CV
-										facts stay local.
-									</label>
-									<button type="submit" name="action" value="external">
-										Run configured provider
-									</button>
-								</form>
-							</details>
-						</>
+						<form action="/profile/action" method="post">
+							{parent}
+							<button type="submit" name="action" value="score">
+								Score eligible jobs locally
+							</button>
+						</form>
 					)}
 				</article>
 			)}

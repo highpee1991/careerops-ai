@@ -19,7 +19,8 @@ def run_matches(
     client: httpx.Client, profile: dict[str, Any], external: bool
 ) -> dict[str, int]:
     facts = [Fact.model_validate(f) for f in profile["facts"]]
-    if not any(f.verified for f in facts):
+    facts = [f for f in facts if f.verified]
+    if not facts:
         raise ValueError("Review facts first")
     weights = json.loads((ROOT / "config/weights.json").read_text())
     check_weights(weights)
@@ -148,15 +149,21 @@ def execute(client: httpx.Client, data: dict[str, Any]) -> dict[str, Any]:
     if action == "organize":
         from semantic import organize, reconstruct
 
-        return organize(
+        result_plan = organize(
             reconstruct(current["facts"]),
             data["payload"].get("consent") == "outline-free",
         )
+        result_plan["stored"] = all(
+            f.get("details", {}).get("organized") for f in current["facts"]
+        ) and not data["payload"].get("consent")
+        return result_plan
     if action == "manage":
         from bank import change
-        from semantic import approve
+        from semantic import approve, materialize
 
-        mutate = approve if data["payload"]["op"] == "approve" else change
+        mutate = {"approve": approve, "save-organized": materialize}.get(
+            data["payload"]["op"], change
+        )
         facts, preferences = mutate(current, data["payload"])
         path = current["master"]
         digest = current["digest"]
