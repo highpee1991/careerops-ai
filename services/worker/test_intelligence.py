@@ -80,6 +80,20 @@ def test_query_privacy() -> None:
     assert words == ["cloud support", "kubernetes engineer", "devops"]
 
 
+def test_pathways_in_full_query_budget() -> None:
+    words = queries(
+        [{"verified": True, "text": "Kubernetes Linux Azure Docker Terraform AWS"}],
+        {"queries": ["cloud support"], "exclusions": ["systems administrator"]},
+        ["application support", "systems administrator", "software testing"]
+        + [f"query {i}" for i in range(17)],
+    )
+    assert len(words) == 15 and words[0] == "cloud support"
+    assert {"kubernetes engineer", "application support", "software testing"} <= set(
+        words
+    )
+    assert "systems administrator" not in words
+
+
 def test_candidate() -> None:
     assert identity("TeamApt") == identity("Moniepoint")
     assert candidate_rows([job(company="TeamApt")], {"moniepoint"}) == []

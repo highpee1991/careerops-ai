@@ -86,3 +86,7 @@ The owner authorized one Jooble Nigeria search and one SerpApi account check on 
 [Sand Tech careers](https://www.sandtech.com/careers/) links to its [public Greenhouse board](https://job-boards.greenhouse.io/sandtechholdingslimited). Use only the existing public board GET adapter under the same bounds and cooldown. An owner-reviewed exact requisition and matching identity can link a syndicated record. No automated application-page retrieval or submission.
 
 [GiveDirectly careers](https://www.givedirectly.org/careers/) links to its [Greenhouse board](https://job-boards.greenhouse.io/givedirectly). Use one public GET page per six hours through the existing adapter. Use first_published only. Check each role's restrictions against the employer's [hiring countries](https://perfectwiki.page/p/iOeyfUha_9) manually. Never assume every remote position accepts Nigerian applicants.
+
+## Discovery follow-up on 21 December 2026
+
+[Karat](https://karat.com/become-an-interview-engineer/) links to [Interview Engineering](https://job-boards.greenhouse.io/interviewengineering). [Alpaca](https://alpaca.markets/hiring) links to its [public board](https://job-boards.greenhouse.io/alpaca). Use the existing public Greenhouse adapter, one page per board and six-hour cooldown. Generic company geography is insufficient. The Himalayas search keeps the NG filter and 15-query cap, with explicit preferences first and a mix of technical skill and pathway queries.

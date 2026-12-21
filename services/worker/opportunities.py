@@ -9,6 +9,9 @@ from matching import NEGATIVE, UNSAFE, YEARS
 
 # Patterns describe work, not job titles. Named technologies also match independently.
 ACTIVITIES = {
+    "Copilot Studio": r"(?:microsoft )?copilot studio",
+    "Microsoft Foundry": r"microsoft (?:ai )?foundry|azure ai foundry",
+    "Power Automate": r"(?:microsoft )?power automate",
     "cloud infrastructure": r"cloud (?:infrastructure|resources|services|environments)|virtual machines?|infrastructure as code|kubernetes clusters?",
     "release automation": r"ci[/ -]?cd|release pipelines?|deployment pipelines?|software releases?|release management",
     "service reliability": r"incident response|production incidents?|service reliability|observability|on-call|outages?",
@@ -17,7 +20,7 @@ ACTIVITIES = {
     "software testing": r"test (?:cases?|plans?|scripts?|automation|suites?)|automated tests?|regression test\w*|software testing|quality assurance|software defects?",
     "software development": r"software development|web applications?|rest(?:ful)? apis?|software features?|backend services?|frontend components?",
     "IT operations": r"it operations|it services?|technology operations|it infrastructure|it assets?|it systems?",
-    "technical leadership": r"(?:engineering|it|technical|software|support) teams?|it leadership|technical staff",
+    "technical leadership": r"(?:engineering|it|technical|software|support) teams?|teams? of (?:software )?engineers|it leadership|technical staff",
     "project delivery": r"(?:software|it|technical|technology|infrastructure) projects?|project delivery|project management|project timelines?",
     "application operations": r"(?:maintain|deploy|monitor|support|troubleshoot)\w* (?:production |business )?(?:software )?applications?\b(?! to\b)|production systems?",
     "access administration": r"access control|access management|permissions?|identity management|user provisioning",
@@ -72,7 +75,7 @@ SENIOR = re.compile(
     r"\b(?:senior|sr\.?|principal|staff|director|head of|lead|manager)\b", re.IGNORECASE
 )
 TECH_HINT = re.compile(
-    r"\b(?:devops|sre|site reliability|linux|cloud infrastructure|backend|frontend|software|"
+    r"\b(?:devops|mlops|sre|site reliability|linux|cloud infrastructure|backend|frontend|software|"
     r"technical support|platform engineering|IT support|IT operations|systems? admin\w*|"
     r"information technology|cybersecurity|network support|forward deployed|QA automation)\b",
     re.IGNORECASE,
@@ -161,10 +164,17 @@ def assess(
         text = ""
     duties: set[str] = set()
     required: set[str] = set()
+    production_required: set[str] = set()
     examples: dict[str, str] = {}
     core_duties: set[str] = set()
     for clause in re.split(r"[;\n•]|[.!?]\s+", text):
-        if NEGATIVE.search(clause) or UNSAFE.search(clause) or NONWORK.search(clause):
+        if (
+            NEGATIVE.search(
+                re.sub(r"\bmachine[- ]learning\b", "ML", clause, flags=re.IGNORECASE)
+            )
+            or UNSAFE.search(clause)
+            or NONWORK.search(clause)
+        ):
             continue
         if re.search(
             r"\b(?:must|required|requires?|experience with|proficien\w+|mandatory)\b",
@@ -172,6 +182,12 @@ def assess(
             re.IGNORECASE,
         ):
             required.update(capabilities(clause))
+            if re.search(
+                r"\bproduction (?:experience|solutions?|deployments?|systems?)\b",
+                clause,
+                re.IGNORECASE,
+            ):
+                production_required.update(capabilities(clause))
         for action in ACTION.finditer(clause):
             fragment = clause[action.start() : action.end() + 120]
             if re.match(
@@ -191,8 +207,36 @@ def assess(
                 duties.add(skill)
                 examples.setdefault(skill, fragment.strip()[:145])
     matched = duties & known.keys()
+    # Channel managers may 'manage AWS' commercially without operating systems.
+    commercial = (
+        re.search(
+            r"\b(?:strategic partnerships?|channel sales|alliances)\b",
+            j.title,
+            re.IGNORECASE,
+        )
+        and re.search(
+            r"\b(?:partner.sourced pipeline|co.sell\w*|channel revenue|revenue targets?)\b",
+            text,
+            re.IGNORECASE,
+        )
+        and not re.search(
+            r"\b(?:deploy|administer|troubleshoot|provision|maintain|configure)\w*\b[^.;\n]{0,70}\b(?:servers?|infrastructure|networks?|applications?|clusters?|pipelines?)\b",
+            text,
+            re.IGNORECASE,
+        )
+    )
+    if commercial:
+        matched.clear()
     required_gaps = required - known.keys()
+    production_gaps = {
+        s for s in production_required if "employment" not in known.get(s, set())
+    }
     risks = []
+    if production_gaps:
+        risks.append(
+            "Verify production experience with "
+            + ", ".join(sorted(production_gaps)[:8])
+        )
     years = YEARS.search(text)
     if years:
         risks.append(
@@ -231,18 +275,26 @@ def assess(
         )
     )
     direct = bool(
-        core_duties & employed and not required_gaps and not years and not level_gap
+        core_duties & employed
+        and not required_gaps
+        and not production_gaps
+        and not years
+        and not level_gap
     )
     category = None
     rule = location
     if location not in {"Internship", "Incompatible location"}:
-        if matched:
+        if commercial:
+            rule = "Outside scope"
+        elif matched:
             category = "Direct fit" if direct else "Adjacent / pathway"
             if not employed:
                 risks.append(
                     "No matching employment evidence. Skills, study and projects do not establish professional tenure."
                 )
-            if (years or required_gaps or level_gap) and rule == "Eligible":
+            if (
+                years or required_gaps or production_gaps or level_gap
+            ) and rule == "Eligible":
                 rule = "Verify fit"
         elif (
             not TECH_HINT.search(j.title)

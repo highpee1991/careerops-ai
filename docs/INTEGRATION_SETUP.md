@@ -94,3 +94,7 @@ For an intentional live import on the local owner stack, run npm.cmd run discove
 ## Gmail extraction and employer review, 21 December 2026
 
 Each run examines up to 20 labelled messages and keeps up to 25 distinct links per message. LinkedIn, Indeed, Jobberman and MyJobMag layouts have synthetic tests. Aggregate diagnostics include labelled, approved_sender, oversized, sender_not_approved, no_supported_body, no_valid_listing_or_public_url, repeated_link and messages_with_jobs. A multipart message can count under both text formats. Repeated links within one parsed part are collapsed before counting. No subjects, sender addresses, raw messages or private links belong in diagnostics.
+
+## Discovery follow-up on 21 December 2026
+
+The owner authorized one subsequent labelled batch. LinkedIn ingestion succeeded with 18 distinct links. No additional reads authorized. Keep the grant private and revoke it after testing. Future access requires fresh permission.

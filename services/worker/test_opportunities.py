@@ -72,6 +72,53 @@ def test_title_limits_worldwide_feed() -> None:
     assert data["rule"] == "Incompatible location"
 
 
+def test_production_requirements_survive_other_matches() -> None:
+    for tools in ("Copilot Studio, Microsoft Foundry and Power Automate", "Docker"):
+        result = observation(
+            job(
+                title="Automation Engineer",
+                description=f"Deploy Azure. Required qualifications: demonstrated experience delivering production solutions using {tools}.",
+            ),
+            PROFILE,
+        )
+        assert result["rule"] == "Verify fit"
+        assert result["opportunity"]["category"] != "Direct fit"
+        assert any(
+            "production experience" in risk for risk in result["opportunity"]["risks"]
+        )
+
+
+def test_historical_exceptions() -> None:
+    commercial = observation(
+        job(
+            title="Cloud & Strategic Partnerships Manager",
+            description="Manage Azure relationships. Drive co-selling and partner-sourced pipeline. Lead engineering teams.",
+        ),
+        PROFILE,
+    )
+    assert (
+        commercial["rule"] == "Outside scope"
+        and not commercial["opportunity"]["evidence"]
+    )
+    manager = observation(
+        job(
+            title="Engineering Manager - MLOps",
+            description="Manage a distributed team of engineers building machine learning systems.",
+        ),
+        PROFILE,
+    )
+    assert manager["opportunity"]["category"] == "Adjacent / pathway"
+    amer = observation(
+        job(
+            title="API Engineer",
+            location="Remote, AMER",
+            description="Develop Python services. Work from anywhere.",
+        ),
+        PROFILE,
+    )
+    assert amer["rule"] == "Incompatible location"
+
+
 @pytest.mark.parametrize(
     ("title", "duties", "expected"),
     [

@@ -101,3 +101,7 @@ Require an exact primary mailbox match before grant storage and before label acc
 ## Gmail extraction and employer review, 21 December 2026
 
 Migration 02000 records Gmail imports under the owner lock. Use normalized employer, title and location plus canonical URL, shared recognized requisition link or substantial identical description. Preserve the prior manually verified employer link rule. Ambiguous shared links do not justify a merge. Preserve the stronger source for review when a Gmail alert has no duties. Keep internship and incompatible location exclusions. No retrospective merging or historical reclassification.
+
+## Discovery follow-up on 21 December 2026
+
+A location specific to the requisition outweighs general distributed-work messaging. Commercial partner pipeline ownership is insufficient for operational engineering. Preserve leadership duties around machine learning, while keeping negative claims excluded. Treat explicitly required production tools without employment evidence as fit risks. The 15-query budget interleaves categories when generated searches would crowd out configured duties.

@@ -71,3 +71,7 @@ The zero-cost baseline requires no Sheets, Gemini, OpenAI, RapidAPI or paid sear
 GET /profile uses profile/model.ts, review.tsx and editor.tsx for ten sections, six-item paging, search, filtering, reviewed selections, progress, evidence links, project metadata preview, decisions and preferences. POST /profile/action with manage passes bounded edits to profile_cli.py and bank.py via the existing server worker. Each change appends a snapshot. Migration 01800 uses the saved publication window in live local discovery. Every request requires the owner. See [profile guide](CAREER_PROFILE.md).
 
 GET /profile/export returns a private no-store JSON download. The fact and offset parameters return paged history restricted to that same owner. No storage credentials or original CV bytes. This supersedes the earlier absence of an evidence editor and JSON export. Owner acceptance remains open.
+
+## Discovery follow-up on 21 December 2026
+
+Gmail updated live result supersedes the initial zero. One authorized read produced 18 unique LinkedIn vacancies. Direct discovery includes Karat and Alpaca. See [history](HISTORICAL_REVIEW.md) and [lead checks](LEAD_VERIFICATION_20261221.md).

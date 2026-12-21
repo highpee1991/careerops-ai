@@ -23,6 +23,12 @@
     "queries": [
       "devops",
       "cloud engineer",
+      "technical support engineer",
+      "application support",
+      "systems administrator",
+      "software testing",
+      "IT operations",
+      "software developer",
       "platform engineer",
       "site reliability",
       "infrastructure engineer",
@@ -78,6 +84,22 @@
     "cooldown_hours": 6,
     "pages": 1,
     "boards": [
+      {
+        "slug": "alpaca",
+        "company": "Alpaca",
+        "domain": "alpaca.markets",
+        "proof": "https://alpaca.markets/hiring",
+        "reviewed": "2026-12-21",
+        "approved": true
+      },
+      {
+        "slug": "interviewengineering",
+        "company": "Karat",
+        "domain": "karat.com",
+        "proof": "https://karat.com/become-an-interview-engineer/",
+        "reviewed": "2026-12-21",
+        "approved": true
+      },
       {
         "slug": "givedirectly",
         "company": "GiveDirectly",

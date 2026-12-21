@@ -28,3 +28,7 @@ Start with step 1 only. Use real facts only when you intend to save a genuine re
 5. In the isolated stack mark a test assertion disputed, unsupported or rejected. It must stay out of new packets and verified search terms. Confirming a held claim requires reopening. Exact duplicates are refused. Mark conflicting references, resolve them and verify dependent reviews reopen.
 6. Save preferences and reopen the page. On isolated data, confirm the dashboard and source counts follow the saved target window. Download private JSON and inspect schema, version, source, status and preferences locally. Never upload this export to Git.
 7. Sign out. Both /profile/export and history should return 403. Run the isolated profile suite for true cross-owner and server restart checks. Never change a real record for a negative test.
+
+## Discovery follow-up on 21 December 2026
+
+A9 positive ingestion verified once with explicit approval. Three approved LinkedIn digests yielded 18 distinct stored links and two dashboard pages of 10 and 8. No eligible records. Other provider layouts and rejection paths remain synthetic. No additional access authorized.

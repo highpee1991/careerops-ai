@@ -38,10 +38,20 @@ def queries(
     generated = [s + " engineer" for s in SKILLS if s in known]
     selected = [s for s in prefs.get("queries", []) if s in OPTIONS]
     blocked = set(prefs.get("exclusions", []))
+    # Keep explicit preferences first. On a full page budget, interleave
+    # generated skills and configured pathways so neither can crowd out the other.
+    candidates = generated + defaults
+    if len(set(selected + candidates)) > 15:
+        candidates = [
+            group[i]
+            for i in range(max(len(generated), len(defaults)))
+            for group in (defaults, generated)
+            if i < len(group)
+        ]
     return list(
         dict.fromkeys(
             s
-            for s in selected + generated + defaults
+            for s in selected + candidates
             if s.lower() not in blocked
             and (not s.lower().startswith("aws") or "aws" in known)
         )

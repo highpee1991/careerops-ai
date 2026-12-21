@@ -309,6 +309,16 @@ Passed 288 worker tests, Ruff and strict mypy, web lint, typecheck and productio
 
 Next task is to review individual work authorization and the five-year professional and three-year technical delivery requirements for GiveDirectly 4765036005 against approved evidence. Use the Application forms view. Keep the three historical exceptions, any bulk application of the 77, further employer evidence and positive Gmail acceptance pending. No additional mailbox reads without fresh authorization. Phase E remains on hold. Safe check is .venv/Scripts/python.exe -m pytest -q services/worker.
 
+## Discovery follow-up on 21 December 2026
+
+Main 12bfc2d3598e10b2a9d6a48c219dc6385b4838ac plus local changes. Owner authorized one Gmail import. Three approved LinkedIn digests produced 18 distinct new jobs, 12 UK and six US. Both stored pages verified. No further reads. The approved profile was read locally only. GiveDirectly remains a pathway pending hands-on tenure, rights and travel. See ignored private/givedirectly-review-4765036005.md.
+
+Applied 77 supported decisions and resolved three exceptions. See [historical outcomes](HISTORICAL_REVIEW.md). [Nine dates](LEAD_VERIFICATION_20261221.md) remain unknown. Verified a fifth application form. Karat and Alpaca scanned 20 and 76 records, retaining 9 and 71. The Nigeria-filtered Himalayas run reached the 15-page cap, 284 results, 139 retained, 98 net additions. Partial coverage. One initial Microsoft AI recommendation lacked required production-tool evidence and was moved to fit review. No eligibility threshold was lowered.
+
+Latest total 699 saved, 101 review, 423 outside window, 175 excluded including internships, zero fully eligible. Verified authenticated dashboard with five forms, 18 stored Gmail records and zero active. Remaining work includes better Nigerian yield, exact original dates and individual fit confirmation. Phase E stays on hold. Next task is to confirm the GiveDirectly hands-on timeline, personal work authorization and up to 20% international travel. Use npm.cmd test and .venv/Scripts/python.exe -m pytest -q services/worker. No new mail access, application or profile change.
+
+Verification passed on 21 December 2026. 291 worker tests, Ruff lint and formatting, strict mypy, web lint and TypeScript, npm.cmd test and git diff --check. Local changes remain uncommitted. The one-time Gmail permission is spent.
+
 ## Dashboard, application tracking and extension capture
 
 Main implementation f84cfbc7aee9cf1e59bedf0e6b5eb566297e0012 was pushed to origin/main and matched git ls-remote. Migration 02100 is active on the local app and the isolated stack. Existing events remain append-only. The earlier discovery changes in the working tree are outside this milestone and were left unstaged.
