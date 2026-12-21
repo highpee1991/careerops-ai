@@ -161,3 +161,11 @@ Pushed c44ce48 and d42efe9. Run 50727384158 failed TS2307 before build. The prof
 ### Hosted database check on main
 
 Run 50727693005 on 54a91f8 passed offline checks and document layouts, then Docker could not bind 54322 on the runner. Use database port 25432 in the disposable CI checkout only. Local config and REST API port remain unchanged. Verify the final run for the workflow commit with git log -1 --oneline -- .github/workflows/ci.yml and GitHub Actions.
+
+## Provider verification on main after e22d4df - 21 December 2026
+
+Both server-side settings were present. One authorized Jooble Nigeria POST for DevOps Engineer returned HTTP 200. All ten rows normalized and all lacked trustworthy original dates. They require date verification if otherwise eligible. One SerpApi account GET returned HTTP 200 with zero monthly price and 249 searches remaining at the check. Google Jobs search access is mock-tested only. The account lookup used the one authorized SerpApi request. No retries, paid calls, saved listings, changes to the approved profile or full scans. The private request counter recorded both attempts.
+
+Provider scope covers config/sources.json, services/worker/{discover,feeds,listings,search_providers,test_search_providers}.py, both discovery dashboard files, supabase/tests/discovery.sql and provider documentation. The separate pathway classifier and scoring edits remain local. Offline checks passed for 41 provider cases, including bounded searches, error sanitization, deduplication and date handling. Run .venv\Scripts\python.exe -m pytest -q services/worker/test_search_providers.py and npm.cmd test. See [setup](INTEGRATION_SETUP.md). Locate this checkpoint with git log -1 --oneline -- services/worker/search_providers.py.
+
+Next provider task is a separately authorized single Google Jobs results page after a fresh free allowance check. Do not repeat the Jooble probe or assume the current quota from this snapshot.

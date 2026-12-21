@@ -81,3 +81,7 @@ Use the existing owner preference preferences.days (1, 3, 7, 14, 21 or 30), defa
 ## 21 December 2026 — discovery evidence
 
 Require operational duties for adjacent titles. A vacancy-specific complete foreign hiring list overrides a worldwide feed label. Ambiguous lists stay in review. Reclassification of existing records remains a separate reviewed operation.
+
+## Explicit search providers · 21 December 2026
+
+The owner authorized one Jooble Nigeria search and one SerpApi account check on 21 December 2026. Both requests are complete. Further live verification requires new authorization. See [provider controls](INTEGRATION_SETUP.md). Use only the fixed regional Jooble endpoint and SerpApi account and search endpoints. No redirects, arbitrary URL fetching, CV text, automatic applications or scheduled scans. Preserve origin, snippet and update evidence independently. A search location or query keyword cannot establish eligibility. Treat provider results as partial and do not infer publication time from updates, retrieval or relative labels.

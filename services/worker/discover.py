@@ -13,6 +13,7 @@ from feeds import POLICY, ROOT, Result, collect
 from intelligence import candidate_rows, identity, queries
 from listings import Listing, canonical, dates, gate, link
 from pydantic import TypeAdapter, ValidationError
+from search_providers import search
 from status import refresh
 
 
@@ -116,16 +117,17 @@ def store(
     result = Result()
     saved = 0
     try:
-        result = (
-            collect(
+        if manual is not None:
+            result = Result(items=manual, seen=len(manual), pages=1)
+        elif source in {"jooble", "serpapi"}:
+            result = search(source, budget[0] if budget else POLICY[source]["pages"])
+        else:
+            result = collect(
                 source,
                 board,
                 searches=searches,
                 page_limit=budget[0] if budget else 100,
             )
-            if manual is None
-            else Result(items=manual, seen=len(manual), pages=1)
-        )
         if result.items:
             client.post(
                 "rpc/record_listings",
@@ -334,10 +336,21 @@ def main() -> None:
     args.add_argument("--status", action="store_true")
     parser.add_argument("--source", help="Approved provider or provider:slug")
     parser.add_argument(
+        "--search-pages",
+        type=int,
+        choices=range(1, 101),
+        metavar="1..100",
+        help="Lower the Jooble or SerpApi search page cap",
+    )
+    parser.add_argument(
         "--daily", action="store_true", help="Include scheduled summary"
     )
     parser.add_argument("--concurrency", type=int, choices=(1, 2, 3), default=1)
     options = parser.parse_args()
+    if options.search_pages and (
+        options.source not in ("jooble", "serpapi") or not options.live or options.daily
+    ):
+        parser.error("--search-pages requires an explicit Jooble or SerpApi search")
     guard = socket.socket()
     try:
         guard.bind(("127.0.0.1", 32819))
@@ -426,12 +439,14 @@ def main() -> None:
             prefs = (
                 client.get("discovery_preferences").raise_for_status().json() or [{}]
             )[0]
-            profiles = client.get("current_profile").raise_for_status().json()
-            words = queries(
-                profiles[0]["facts"] if profiles else [],
-                prefs,
-                POLICY["himalayas"]["queries"],
-            )
+            words = []
+            if options.source in (None, "himalayas"):
+                profiles = client.get("current_profile").raise_for_status().json()
+                words = queries(
+                    profiles[0]["facts"] if profiles else [],
+                    prefs,
+                    POLICY["himalayas"]["queries"],
+                )
             registry = read_registry(client)
             known = {e["identity_key"] for e in registry}
             approved = {
@@ -441,6 +456,10 @@ def main() -> None:
             }
             plan = []
             for source, policy in POLICY.items():
+                if policy.get("explicit_only") and (
+                    options.source != source or options.daily or not options.live
+                ):
+                    continue
                 if source in prefs.get("paused", []) or (
                     source == "himalayas" and not words
                 ):
@@ -470,6 +489,8 @@ def main() -> None:
             if options.source and not plan:
                 parser.error("Unknown or disabled target")
             remaining = int(prefs.get("budget", 50))
+            if options.search_pages:
+                remaining = min(remaining, options.search_pages)
             end = time.monotonic() + 900
             success = True
             pending = sorted(plan, key=lambda row: -row[0])

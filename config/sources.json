@@ -1,4 +1,18 @@
 {
+  "jooble": {
+    "docs": "https://help.jooble.org/en/support/solutions/articles/60001448238",
+    "credit": "Jooble Nigeria", "reviewed": "2026-12-21",
+    "date": "unknown unless originally published", "explicit_only": true,
+    "cooldown_hours": 6, "pages": 4, "daily_requests": 8,
+    "queries": ["DevOps Engineer", "Cloud Engineer", "IT support", "Systems administrator", "Application support", "QA automation", "Software developer", "Technical customer support", "IT operations manager", "IT project coordinator", "Linux administrator", "Cloud support", "Release engineer", "Production support", "Site reliability engineer", "Platform engineer", "Infrastructure engineer", "Technical operations"]
+  },
+  "serpapi": {
+    "docs": "https://serpapi.com/google-jobs-api",
+    "credit": "Google Jobs via SerpApi", "reviewed": "2026-12-21",
+    "date": "absolute posting only", "explicit_only": true,
+    "cooldown_hours": 12, "pages": 2, "daily_requests": 6,
+    "queries": ["Cloud infrastructure", "Technical support", "QA engineer", "Software developer", "IT operations", "Technical project manager", "Cloud support", "DevOps", "Systems administrator", "IT leadership", "Application support", "Release engineer", "Linux administrator", "Production support", "Platform engineer", "SRE", "Deployment engineer", "Technical customer support"]
+  },
   "himalayas": {
     "docs": "https://himalayas.app/docs/remote-jobs-api",
     "reviewed": "2026-12-19",

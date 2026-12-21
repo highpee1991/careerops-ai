@@ -4,6 +4,8 @@ Baseline audit at 51dfe5f, revised for Milestone 2 after 502ee58. Paths in the f
 
 ## User screens and server handlers
 
+Jooble Nigeria and SerpApi Google Jobs are explicit worker targets. The dashboard reports attempts under Source status and shows partial evidence on the current observation. See [limits and local setup](INTEGRATION_SETUP.md). Jooble Nigeria returned a live page. SerpApi account access was verified separately, with search results tested only by mocks.
+
 | Access and purpose | Files and behavior | Status, limits and acceptance |
 |---|---|---|
 | GET / and POST /session | page.tsx, session/route.ts, data.ts, layout.tsx, globals.css. Local owner password exchange, HTTP-only strict session, owner check, sign-out. | Implemented. Use local demo credentials privately. A1. No public service. |

@@ -77,6 +77,24 @@ begin
  or (public.run_quality(rid)->>'fresh')::int is distinct from 1
  then raise exception 'Old conflicting date counted as fresh'; end if;
 end $$;
+do $$
+declare
+ item jsonb:=jsonb_build_object('identity','fixture-api-Lagos','canonical','https://example.org/api-job',
+   'external_id','fixture-api-j','rule','Eligible','updated',now(),'closed',false);
+ target uuid;
+begin
+ perform public.record_listings('jooble',jsonb_build_array(item,item));
+ perform public.record_listings('serpapi',jsonb_build_array(item||'{"external_id":"fixture-api-s"}'));
+ select job_id into strict target from public.job_origins where source='jooble' and external_id='fixture-api-j';
+ if not exists(select from public.discovery where id=target and decision='Verify date'
+   and jsonb_array_length(sources)=2 and sources @> '[{"source":"jooble"},{"source":"serpapi"}]')
+ then raise exception 'Lost search attribution, duplicate vacancy or updated treated as posted'; end if;
+ insert into public.source_runs(source,outcome,detail) values
+ ('jooble','failed','Configuration needed'),('serpapi','success','');
+ if not exists(select from public.discovery_health where source='jooble' and outcome='failed')
+ or not exists(select from public.discovery_health where source='serpapi' and outcome='success')
+ then raise exception 'Missing search source health'; end if;
+end $$;
 select set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
 do $$ begin
  if exists(select from public.discovery_health) or exists(select from public.source_yield) or exists(select from public.discovery) or exists(select from public.job_versions) or exists(select from public.source_health)

@@ -314,6 +314,7 @@ def parse(n: str, raw: bytes) -> tuple[list[dict[str, Any]], dict[str, Any]]:
 
 @dataclass
 class Result:
+    failed: bool = False
     items: list[Listing] = field(default_factory=list)
     seen: int = 0
     pages: int = 0
@@ -328,6 +329,8 @@ class Result:
 
     @property
     def status(self) -> str:
+        if self.failed:
+            return "failed"
         if self.problem or self.invalid:
             return (
                 "partial"

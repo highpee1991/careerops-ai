@@ -28,6 +28,7 @@ type Row = Match & {
 		company: string;
 		location: string;
 		description: string;
+		provider_details?: { partial: boolean; source: string; snippet: string };
 		remote: boolean;
 	};
 };
@@ -46,6 +47,8 @@ const labels: Record<string, string> = {
 	remoteok: "Remote OK",
 	wwr: "We Work Remotely",
 	himalayas: "Himalayas",
+	jooble: "Jooble Nigeria",
+	serpapi: "Google Jobs via SerpApi",
 	jobicy: "Jobicy",
 	remotive: "Remotive",
 	manual: "Manual import",
@@ -474,6 +477,20 @@ export default async function Discovery({
 											· Updated or republished {s.updated || "unknown"}
 										</p>
 									))}
+									{j.provider_details?.partial && (
+										<p>
+											Partial listing
+											{typeof j.provider_details.source === "string" &&
+											j.provider_details.source
+												? ` via ${j.provider_details.source}`
+												: ""}
+											. Verify against the original posting.
+										</p>
+									)}
+									{typeof j.provider_details?.snippet === "string" &&
+										j.provider_details.snippet && (
+											<p>Provider snippet — {j.provider_details.snippet}</p>
+										)}
 									<p className="mt-4 wrap-anywhere">
 										{j.description || "No description supplied."}
 									</p>

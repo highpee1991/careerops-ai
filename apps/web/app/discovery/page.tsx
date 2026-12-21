@@ -268,8 +268,8 @@ export default async function Controls({
 							/>
 						</label>
 						<label>
-							Pause providers (himalayas, jobicy, wwr, remoteok, remotive,
-							greenhouse, lever, ashby, teamtailor)
+							Pause providers (jooble, serpapi, himalayas, jobicy, wwr,
+							remoteok, remotive, greenhouse, lever, ashby, teamtailor)
 							<input name="paused" defaultValue={prefs?.paused.join(", ")} />
 						</label>
 						<label>

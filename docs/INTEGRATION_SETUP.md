@@ -54,4 +54,33 @@ Use deterministic fallback on quota, timeout or refusal. Never switch to a paid 
 
 The ignored private/.env uses one unquoted NAME=value per line. GEMINI_API_KEY is read by semantic.py. GEMINI_FREE_ONLY=confirmed records owner verification of an unbilled free project. Remove that setting if billing changes. Google controls project billing and the worker cannot verify it. GEMINI_DAILY_LIMIT=3 allows three attempts per rolling 24 hours (range 1–10). GEMINI_INTERVAL_SECONDS=60 sets spacing (minimum 30). A 429 blocks further calls for at least 15 minutes. No retry or provider upgrade. A 25-second HTTP timeout applies. The ignored private/outline.sqlite stores hashes, quota reservations and validated codes. Cache hits require consent too. Review [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) before any live use.
 
-SERPAPI_API_KEY and JOOBLE_API_KEY are reserved locally for later connectors. No discovery calls were enabled. The installed client from config/client_secret.json was copied to private/gmail-client.json, the existing reader path. This supersedes the earlier missing-file note. No OAuth grant or mailbox read occurred. Originals including config/apis.txt remain ignored. Do not copy values into web environment variables, logs or support messages.
+The installed client from config/client_secret.json was copied to private/gmail-client.json, the existing reader path. This supersedes the earlier missing-file note. No OAuth grant or mailbox read occurred. Originals including config/apis.txt remain ignored. Do not copy values into web environment variables, logs or support messages.
+
+## Explicit discovery providers · 21 December 2026
+
+Set JOOBLE_API_KEY and SERPAPI_API_KEY only in ignored private/.env or in the worker environment. Environment variables take precedence. No web configuration or schema migration is required. The 21 December probe verified Jooble Nigeria search access and SerpApi account access only. No Google Jobs search was sent. Recheck free quota before future searches. The earlier public pricing estimates do not determine search allowance.
+
+The runner skips both sources in untargeted and scheduled scans. Use the existing local owner stack. Source pauses, cooldowns and the shared page budget still apply. No CV, personal identifier, profile query or application is sent to a provider. Edit the queries array for each provider to configure public search terms across job categories. A UTC-day rotation chooses two phrases per pool before pagination. Repeating a scan that day repeats the phrases. See config/sources.json for queries, pages, daily_requests and cooldown_hours.
+
+| Provider | Behavior and limits |
+|---|---|
+| [Jooble REST](https://help.jooble.org/en/support/solutions/articles/60001448238) | Nigeria regional POST for rotating role queries. Ten results requested per page, four pages per invocation across queries, eight attempts per UTC day locally, six-hour cooldown. Hard ceiling of 100 per day. Only use a Nigerian free key with sufficient remaining allowance. Other clients sharing that key consume the same provider limit. |
+| [SerpApi Google Jobs](https://serpapi.com/google-jobs-api) | One Nigerian search with location Nigeria and a separate worldwide remote query without a city filter. Both use gl=ng and hl=en. Two search pages per invocation, six total requests per UTC day including the [free account check](https://serpapi.com/account-api), twelve-hour cooldown. A nonzero or unknown monthly price or missing counters blocks searches. Keep at least one search unused from both plan and total allowance. Other clients may change the balance during a run. |
+
+First pages take priority over pagination. Extra pages require capacity in both budgets. The SQLite counter in ignored private/search-budget.sqlite3 reserves each attempt before sending it. Do not clear the counter or share the same key across independent installations. A page cap can yield a partial scan. HTTP failures, missing configuration and quota errors appear as failed runs with sanitized details. Check Source status on the dashboard after the first attempt.
+
+**Offline checks** from the project root need no provider credentials.
+
+```powershell
+.venv\Scripts\python.exe -m pytest -q services/worker/test_search_providers.py
+.venv\Scripts\python.exe services/worker/discover.py --help
+```
+
+**Live commands for later use only.** Confirm free access, permitted storage and quota before choosing a command. These save listings locally. Do not run them as automated tests. Jooble below makes at most one API request. SerpApi below makes a separate account check plus at most one search. It is not a single-request credential probe. A single page covers only the first query.
+
+```powershell
+npm.cmd run discover -- --source jooble --search-pages 1
+npm.cmd run discover -- --source serpapi --search-pages 1
+```
+
+Omitting the page override permits the configured multi-query run. Inspect Needs verification, the original job links and Listing and source evidence. Jooble update times, relative age labels and search timestamps cannot establish original publication. Unclear remote eligibility remains under review. No job pages are downloaded. Unusable links or missing required employer, title or ID are reported as invalid. Matching IDs keep their query history within a scan. Across providers the existing identity plus canonical URL or substantial identical description rule applies. Different links and shortened descriptions can prevent a safe merge.

@@ -5,7 +5,7 @@ from html import unescape
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class Plain(HTMLParser):
@@ -109,6 +109,9 @@ class Listing(BaseModel):
     timezone_evidence: str = ""
     arrangement: str = ""
     capture_source: str = ""
+    provider_details: dict[str, object] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     feed_date: str | None = None
     captured_at: str | None = None
     alert_source: str | None = None
@@ -229,6 +232,10 @@ def has_duty(pattern: re.Pattern[str], description: str) -> bool:
 
 
 def gate(j: Listing) -> str:
+    # Evaluate restrictions and duties in snippets without treating them as full descriptions.
+    snippet = (j.provider_details or {}).get("snippet")
+    if isinstance(snippet, str) and snippet:
+        j = j.model_copy(update={"description": f"{j.description} {snippet}".strip()})
     title = j.title.lower()
     if re.search(
         r"\b(?:interns?|internships?)\b", title + " " + j.employment.lower()
