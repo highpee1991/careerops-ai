@@ -12,6 +12,57 @@ type Origin = {
 
 import { Explanation, type Match } from "./match";
 
+type Opportunity = {
+	why: string;
+	profile_id: string | null;
+	category: "Direct fit" | "Adjacent / pathway" | null;
+	evidence: { capability: string; contexts: string[]; duty: string }[];
+	risks: string[];
+	unmatched: string[];
+	location: string;
+};
+
+function OpportunityEvidence({
+	fit,
+	profile,
+}: {
+	fit?: Opportunity;
+	profile: string | null;
+}) {
+	if (!fit || !profile || fit.profile_id !== profile)
+		return (
+			<p>Fit has not been assessed against the current approved evidence.</p>
+		);
+	return (
+		<section className="my-3 rounded-xl border border-slate-200 p-4">
+			<strong>{fit.category ?? "No confirmed fit"}</strong>
+			{fit.why && <p>{fit.why}</p>}
+			<ul>
+				{fit.evidence.map((e) => (
+					<li key={e.capability}>
+						<b>{e.capability}</b> · approved {e.contexts.join(", ")} evidence
+						<blockquote>“{e.duty}”</blockquote>
+					</li>
+				))}
+			</ul>
+			<p>
+				Location ·{" "}
+				{fit.location === "Eligible"
+					? "Listing permits Nigeria. Personal work authorization is unverified."
+					: fit.location}
+			</p>
+			{fit.unmatched.length > 0 && (
+				<p>No approved evidence found for {fit.unmatched.join(", ")}.</p>
+			)}
+			{fit.risks.map((r) => (
+				<p key={r} className="text-amber-900">
+					{r}
+				</p>
+			))}
+		</section>
+	);
+}
+
 type Row = Match & {
 	id: string;
 	coverage: number | null;
@@ -24,6 +75,7 @@ type Row = Match & {
 	decision: string;
 	sources: Origin[];
 	current_data: {
+		opportunity?: Opportunity;
 		title: string;
 		company: string;
 		location: string;
@@ -67,6 +119,7 @@ const decisions = [
 	"Eligible",
 	"Expired",
 	"Verify date",
+	"Verify fit",
 	"Verify restrictions",
 	"Verify location",
 	"Internship",
@@ -79,13 +132,17 @@ const views: Record<string, string> = {
 		decisions.map((d) => [d, `decision=eq.${encodeURIComponent(d)}`]),
 	),
 	"All leads": "or=(decision.eq.Eligible,decision.like.Verify*)",
+	"Direct fit":
+		"decision=eq.Eligible&current_data->opportunity->>category=eq.Direct%20fit",
+	"Adjacent / pathway":
+		"decision=eq.Eligible&current_data->opportunity->>category=eq.Adjacent%20%2F%20pathway",
 	"70%+ keywords": "coverage=gte.70",
 	Active: "decision=eq.Eligible",
 	Today: "today=eq.true&decision=eq.Eligible",
 	"Earlier active": "today=eq.false&decision=eq.Eligible",
 	"Needs Verification": "decision=like.Verify*",
 	Excluded:
-		"decision=not.in.(Eligible,Verify%20location,Verify%20restrictions,Verify%20date)",
+		"decision=not.in.(Eligible,Verify%20location,Verify%20restrictions,Verify%20date,Verify%20fit)",
 };
 const date = (v: string) =>
 	new Date(v).toLocaleString("en-GB", {
@@ -170,10 +227,21 @@ export default async function Discovery({
 			boards: number;
 			registry: number;
 		};
+	let profileId: string | null = null;
 	try {
+		const current = await api(
+			"/rest/v1/current_profile?select=id&limit=1",
+			token,
+		);
+		if (current.ok) profileId = (await current.json())[0]?.id ?? null;
+		if (view === "Direct fit" || view === "Adjacent / pathway")
+			filters.set(
+				"current_data->opportunity->>profile_id",
+				`eq.${profileId ?? "none"}`,
+			);
 		const [jobs, runs, stats, performance, daily] = await Promise.all([
 			api(
-				`/rest/v1/discovery_filters?${job ? `id=eq.${job}` : views[view]}&${filters}&order=score.desc.nullslast,coverage.desc.nullslast,latest.desc.nullslast,id&limit=11&offset=${(page - 1) * 10}`,
+				`/rest/v1/discovery_filters?${job ? `id=eq.${job}` : views[view]}&${filters}&order=latest.desc.nullslast,id&limit=11&offset=${(page - 1) * 10}`,
 				token,
 			),
 			api("/rest/v1/discovery_health?order=source", token),
@@ -250,6 +318,7 @@ export default async function Discovery({
 				</p>
 				<p>
 					{counts.dates} date checks / {counts.geography} geography checks /{" "}
+					{counts.review - counts.dates - counts.geography} fit checks /{" "}
 					{counts.excluded} excluded / {counts.expired} outside the window.
 				</p>
 				<p>
@@ -402,7 +471,8 @@ export default async function Discovery({
 						{!hidden && (
 							<>
 								<h2>{j.title}</h2>
-								{row.present && row.missing && (
+								<OpportunityEvidence fit={j.opportunity} profile={profileId} />
+								{!j.opportunity && row.present && row.missing && (
 									<div className="my-3 p-4 rounded-xl bg-slate-50">
 										<strong>
 											{row.coverage === null
@@ -432,7 +502,9 @@ export default async function Discovery({
 										Application packet &amp; history →
 									</a>
 								)}
-								{row.decision === "Eligible" && <Explanation row={row} />}
+								{row.decision === "Eligible" && !j.opportunity && (
+									<Explanation row={row} />
+								)}
 								<p>
 									{j.location || "Location unclear"}
 									{j.remote ? " · Remote" : ""}

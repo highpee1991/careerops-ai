@@ -85,3 +85,7 @@ Require operational duties for adjacent titles. A vacancy-specific complete fore
 ## Explicit search providers · 21 December 2026
 
 The owner authorized one Jooble Nigeria search and one SerpApi account check on 21 December 2026. Both requests are complete. Further live verification requires new authorization. See [provider controls](INTEGRATION_SETUP.md). Use only the fixed regional Jooble endpoint and SerpApi account and search endpoints. No redirects, arbitrary URL fetching, CV text, automatic applications or scheduled scans. Preserve origin, snippet and update evidence independently. A search location or query keyword cannot establish eligibility. Treat provider results as partial and do not infer publication time from updates, retrieval or relative labels.
+
+## Duty-based discovery · 21 December 2026
+
+Search phrases guide retrieval. New automated and manually captured opportunities are assessed locally without a title allowlist. Both categories require duties supported by approved evidence. Direct fit requires employment evidence for a core operational duty. Adjacent / pathway explains how a matching duty could build on transferable experience. Project work, skills and labs never establish professional tenure. Version changes suppress stale fit explanations. Compatibility, geography, work authorization and publication confidence remain separate. No internal transfer or progression is assumed.

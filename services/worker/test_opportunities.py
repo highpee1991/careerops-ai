@@ -1,0 +1,206 @@
+import json
+from typing import Any
+
+import pytest
+from discover import observation
+from feeds import POLICY, collect
+from search_providers import rotation
+from test_discovery import job
+
+PROFILE: dict[str, Any] = {
+    "id": "synthetic-v1",
+    "facts": [
+        {
+            "text": "Maintain Azure cloud infrastructure and Linux servers.",
+            "verified": True,
+            "context": "employment",
+            "status": "confirmed",
+        },
+        {
+            "text": "Lead technical teams and manage IT operations. Coordinate IT projects.",
+            "context": "employment",
+            "verified": True,
+        },
+        {
+            "text": "Resolve software issues. Provide technical support.",
+            "context": "employment",
+            "verified": True,
+        },
+        {
+            "text": "Build web applications with Python. Write automated tests.",
+            "context": "project",
+            "verified": True,
+        },
+        {"text": "Docker and CI/CD", "context": "lab", "verified": True},
+        {"text": "AWS", "context": "employment", "verified": False},
+        {
+            "text": "Terraform",
+            "context": "skills",
+            "verified": True,
+            "status": "disputed",
+        },
+        {"text": "Kubernetes", "context": "contact", "verified": True},
+    ],
+}
+
+
+@pytest.mark.parametrize(
+    ("title", "duties", "expected"),
+    [
+        ("Resource specialist", "Provision Azure infrastructure.", "Direct fit"),
+        (
+            "Quality analyst",
+            "Write automated tests for web applications.",
+            "Adjacent / pathway",
+        ),
+        ("Unexpected title", "Develop Python services.", "Adjacent / pathway"),
+        (
+            "Customer success technician",
+            "Resolve software issues and support tickets.",
+            "Adjacent / pathway",
+        ),
+        ("Service coordinator", "Manage IT operations.", "Adjacent / pathway"),
+        ("Delivery officer", "Coordinate technical projects.", "Adjacent / pathway"),
+        ("Team lead", "Lead technical teams.", "Adjacent / pathway"),
+        (
+            "Release coordinator",
+            "Build CI/CD pipelines with Docker.",
+            "Adjacent / pathway",
+        ),
+        ("Support specialist", "Administer Linux servers.", "Adjacent / pathway"),
+    ],
+)
+def test_duties_not_title(title: str, duties: str, expected: str) -> None:
+    data = observation(job(title=title, description=duties), PROFILE)
+    fit = data["opportunity"]
+    assert data["rule"] == "Eligible" and fit["category"] == expected
+    assert fit["evidence"] and all(
+        e["duty"] in duties and e["contexts"] for e in fit["evidence"]
+    )
+    assert fit["profile_id"] == PROFILE["id"]
+    assert fit["why"] and any(e["capability"] in fit["why"] for e in fit["evidence"])
+    assert "mobility" not in json.dumps(fit)
+
+
+@pytest.mark.parametrize(
+    ("duties", "rule"),
+    [
+        ("Sell AWS cloud products and manage sales targets.", "Outside scope"),
+        ("Write marketing copy about Linux servers and DevOps.", "Outside scope"),
+        ("Manage payroll and customer relationships using Azure.", "Outside scope"),
+        ("We provide Azure cloud infrastructure.", "Outside scope"),
+        ("Do not deploy Azure.", "Outside scope"),
+        ("Provision AWS using Terraform and Kubernetes.", "Verify fit"),
+        ("Azure experience required.", "Verify fit"),
+        ("", "Verify fit"),
+    ],
+)
+def test_no_unsupported_fit(duties: str, rule: str) -> None:
+    data = observation(job(title="Cloud Engineer", description=duties), PROFILE)
+    assert data["rule"] == rule
+    assert not data["opportunity"]["category"] and not data["opportunity"]["evidence"]
+
+
+@pytest.mark.parametrize(
+    ("fields", "rule"),
+    [
+        ({"employment": "Internship"}, "Internship"),
+        ({"location": "Remote", "remote": True}, "Verify location"),
+        (
+            {
+                "location": "Worldwide",
+                "remote": True,
+                "restrictions": "US residents only",
+            },
+            "Incompatible location",
+        ),
+        ({"location": "Lagos", "arrangement": "hybrid"}, "Eligible"),
+        ({"location": "Abuja", "arrangement": "onsite"}, "Eligible"),
+        ({"location": "Worldwide", "remote": True}, "Eligible"),
+        (
+            {"title": "Director of Service", "description": "Develop Python services."},
+            "Verify fit",
+        ),
+        (
+            {"description": "Deploy Azure. Must have 6 years of Terraform experience."},
+            "Verify fit",
+        ),
+    ],
+)
+def test_risks(fields: dict[str, Any], rule: str) -> None:
+    data = observation(job(**{"description": "Deploy Azure.", **fields}), PROFILE)
+    fit = data["opportunity"]
+    assert data["rule"] == rule
+    if rule == "Verify fit":
+        assert fit["risks"] and fit["category"] != "Direct fit"
+    if rule in ("Internship", "Incompatible location"):
+        assert fit["category"] is None
+
+
+def test_query_rotation(monkeypatch: pytest.MonkeyPatch) -> None:
+    for source in ("jooble", "serpapi"):
+        pool = ["a novel discipline", "service delivery", "quality assurance"]
+        monkeypatch.setitem(POLICY[source], "queries", pool)
+        pages = [rotation(source, i) for i in range(3)]
+        assert all(len(page) == 2 for page in pages)
+        assert all(any(q in item for page in pages for item in page) for q in pool)
+        if source == "serpapi":
+            assert all(
+                a.endswith(" Nigeria") and b.startswith("remote ") for a, b in pages
+            )
+
+
+def test_board_does_not_drop_unfamiliar_title() -> None:
+    payload = json.dumps(
+        {
+            "jobs": [
+                {
+                    "id": 1,
+                    "jobTitle": "Test designer",
+                    "companyName": "Example",
+                    "url": "https://example.org/test",
+                    "jobDescription": "Write automated tests.",
+                }
+            ]
+        }
+    ).encode()
+    item = collect("jobicy", read=lambda *_: payload).items[0]
+    evidence = observation(item, PROFILE)["opportunity"]["evidence"]
+    assert evidence[0]["contexts"] == ["project"]
+
+
+@pytest.mark.parametrize("source", ["jooble", "serpapi"])
+def test_provider_runner_assessment(
+    source: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import discover
+    import httpx
+    from feeds import Result
+
+    item = job(
+        title="Product quality specialist",
+        description="Write automated tests.",
+        capture_source=source,
+    )
+
+    def mock_search(name: str, limit: int) -> Result:
+        assert name == source and limit == 1
+        return Result(items=[item], pages=1, seen=1)
+
+    monkeypatch.setattr(discover, "search", mock_search)
+    saved = []
+
+    def handle(req: httpx.Request) -> httpx.Response:
+        if req.method == "GET":
+            return httpx.Response(200, json=[])
+        if req.url.path.endswith("record_listings"):
+            saved.extend(json.loads(req.content)["items"])
+        return httpx.Response(200, json=[{"id": "sample"}])
+
+    with httpx.Client(
+        base_url="https://example.invalid/", transport=httpx.MockTransport(handle)
+    ) as db:
+        assert discover.store(db, source, {}, budget=[1], profile=PROFILE)
+    assert saved[0]["rule"] == "Eligible"
+    assert saved[0]["opportunity"]["category"] == "Adjacent / pathway"
+    assert PROFILE["facts"][0]["text"] not in json.dumps(saved)

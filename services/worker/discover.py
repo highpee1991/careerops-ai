@@ -12,6 +12,7 @@ import httpx
 from feeds import POLICY, ROOT, Result, collect
 from intelligence import candidate_rows, identity, queries
 from listings import Listing, canonical, dates, gate, link
+from opportunities import approved, assess
 from pydantic import TypeAdapter, ValidationError
 from search_providers import search
 from status import refresh
@@ -38,9 +39,20 @@ def read_registry(client: httpx.Client) -> list[dict[str, Any]]:
             return registry
 
 
-def observation(j: Listing) -> dict[str, Any]:
+def observation(
+    j: Listing,
+    profile: dict[str, Any] | None = None,
+    known: dict[str, set[str]] | None = None,
+) -> dict[str, Any]:
     early, late = dates(j.posted)
     expiry, _ = dates(j.expires)
+    extra = {}
+    if profile is None:
+        rule = gate(j)
+    else:
+        rule, extra["opportunity"] = assess(
+            j, known if known is not None else approved(profile), profile.get("id")
+        )
     return dict(
         j.model_dump(),
         identity=json.dumps(
@@ -50,7 +62,8 @@ def observation(j: Listing) -> dict[str, Any]:
         early=early.isoformat() if early else None,
         late=late.isoformat() if late else None,
         expiry=expiry.isoformat() if expiry else None,
-        rule=gate(j),
+        rule=rule,
+        **extra,
     )
 
 
@@ -82,6 +95,7 @@ def store(
     budget: list[int] | None = None,
     employers: set[str] | None = None,
     frequency: int = 0,
+    profile: dict[str, Any] | None = None,
 ) -> bool:
     name = source + (":" + board["slug"] if board else "")
     last = (
@@ -128,12 +142,41 @@ def store(
                 searches=searches,
                 page_limit=budget[0] if budget else 100,
             )
-        if result.items:
+        known = approved(profile) if profile else {}
+        records = []
+        retained = []
+        for item in result.items:
+            record = observation(item, profile, known)
+            if (
+                record["rule"] == "Outside scope"
+                and manual is None
+                and source not in {"jooble", "serpapi"}
+            ):
+                result.irrelevant += 1
+                for concept in (
+                    "devops",
+                    "cloud",
+                    "platform",
+                    "infrastructure",
+                    "linux",
+                    "security",
+                    "support",
+                    "reliability",
+                ):
+                    if concept in item.title.casefold():
+                        result.near_misses[concept] = (
+                            result.near_misses.get(concept, 0) + 1
+                        )
+                continue
+            records.append(record)
+            retained.append(item)
+        result.items = retained
+        if records:
             client.post(
                 "rpc/record_listings",
                 json={
                     "provider": name,
-                    "items": [observation(j) for j in result.items],
+                    "items": records,
                 },
             ).raise_for_status()
             saved = len(result.items)
@@ -433,15 +476,16 @@ def main() -> None:
         if options.status:
             refresh(client)
             return
+        profiles = client.get("current_profile").raise_for_status().json()
+        profile = profiles[0] if profiles else {}
         if manual is not None:
-            success = store(client, "manual", {}, manual)
+            success = store(client, "manual", {}, manual, profile=profile)
         else:
             prefs = (
                 client.get("discovery_preferences").raise_for_status().json() or [{}]
             )[0]
             words = []
             if options.source in (None, "himalayas"):
-                profiles = client.get("current_profile").raise_for_status().json()
                 words = queries(
                     profiles[0]["facts"] if profiles else [],
                     prefs,
@@ -522,6 +566,7 @@ def main() -> None:
                             allowance,
                             known.copy(),
                             hours,
+                            profile,
                         )
                         batch.append((future, source, allowance))
                         if len(busy) == options.concurrency or remaining <= 0:

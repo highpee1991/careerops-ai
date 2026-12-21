@@ -231,7 +231,7 @@ def has_duty(pattern: re.Pattern[str], description: str) -> bool:
     )
 
 
-def gate(j: Listing) -> str:
+def gate(j: Listing, *, check_role: bool = True) -> str:
     # Evaluate restrictions and duties in snippets without treating them as full descriptions.
     snippet = (j.provider_details or {}).get("snippet")
     if isinstance(snippet, str) and snippet:
@@ -245,10 +245,13 @@ def gate(j: Listing) -> str:
         re.IGNORECASE,
     ):
         return "Internship"
-    if UNRELATED.search(title) or not (
-        ROLE.search(title)
-        or (ADJACENT.search(title) and has_duty(DUTY, j.description))
-        or (ENGINEERING.search(title) and has_duty(OPERATIONS, j.description))
+    if check_role and (
+        UNRELATED.search(title)
+        or not (
+            ROLE.search(title)
+            or (ADJACENT.search(title) and has_duty(DUTY, j.description))
+            or (ENGINEERING.search(title) and has_duty(OPERATIONS, j.description))
+        )
     ):
         return "Outside scope"
     loc = j.location.lower()

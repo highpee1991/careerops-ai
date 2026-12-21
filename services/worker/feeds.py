@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET
 
 import httpx
-from listings import Listing, gate
+from listings import Listing
 from pydantic import ValidationError
 
 ROOT = Path(__file__).parents[2]
@@ -389,25 +389,7 @@ def collect(
                         out.duplicates += 1
                         continue
                     seen_ids.add(item.external_id)
-                    if gate(item) != "Outside scope":
-                        out.items.append(item)
-                    else:
-                        out.irrelevant += 1
-                        # Count only allowlisted concepts, never external title text.
-                        for concept in (
-                            "devops",
-                            "cloud",
-                            "platform",
-                            "infrastructure",
-                            "linux",
-                            "security",
-                            "support",
-                            "reliability",
-                        ):
-                            if concept in item.title.casefold():
-                                out.near_misses[concept] = (
-                                    out.near_misses.get(concept, 0) + 1
-                                )
+                    out.items.append(item)
                 except (KeyError, ValueError, AttributeError, TypeError) as exc:
                     out.invalid += 1
                     reason = type(exc).__name__

@@ -362,7 +362,10 @@ try {
 	const page = await (await get("/")).text();
 	assert(
 		page.includes("100") &&
-			page.indexOf("Test DevOps 1") < page.indexOf("Test DevOps 0") &&
+			page.includes("Test DevOps 1") &&
+			page.includes("Test DevOps 0") &&
+			page.includes("Direct fit") &&
+			page.includes("Adjacent / pathway") &&
 			page.includes("Mandatory gaps"),
 	);
 	const matched = matches.find((m) => m.score === 100);
@@ -471,7 +474,7 @@ try {
 	await submit(new URLSearchParams({ action: "review", parent: next.id }));
 	assert((await rows("ranked_discovery")).every((row) => row.score === null));
 	console.log(
-		"PASS private upload, immutable original, owner isolation, draft review, score order, evidence, rerun and invalidation",
+		"PASS private upload, immutable original, owner isolation, draft review, opportunity filters, evidence, rerun and invalidation",
 	);
 	cv.set("parent", (await current()).id);
 	cv.set(

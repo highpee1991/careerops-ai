@@ -89,6 +89,12 @@ begin
  if not exists(select from public.discovery where id=target and decision='Verify date'
    and jsonb_array_length(sources)=2 and sources @> '[{"source":"jooble"},{"source":"serpapi"}]')
  then raise exception 'Lost search attribution, duplicate vacancy or updated treated as posted'; end if;
+ perform public.record_listings('jooble', jsonb_build_array(item||jsonb_build_object(
+  'identity','fixture-pathway','external_id','fixture-pathway','rule','Verify fit',
+  'early',now(),'late',now(),'opportunity',jsonb_build_object('category','Adjacent / pathway'))));
+ if not exists(select from public.discovery_filters where decision='Verify fit'
+   and current_data->'opportunity'->>'category'='Adjacent / pathway')
+ then raise exception 'Uncertain fit bypassed review';end if;
  insert into public.source_runs(source,outcome,detail) values
  ('jooble','failed','Configuration needed'),('serpapi','success','');
  if not exists(select from public.discovery_health where source='jooble' and outcome='failed')

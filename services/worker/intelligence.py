@@ -158,7 +158,7 @@ def control(
         if not existing:
             client.post(
                 "rest/v1/rpc/record_listings",
-                json={"provider": "manual", "items": [observation(j)]},
+                json={"provider": "manual", "items": [observation(j, profile)]},
             ).raise_for_status()
         origin = existing or client.get(path, params=params).raise_for_status().json()
         job_id = origin[0]["job_id"]

@@ -20,3 +20,8 @@
 5. If transfer fails, sign in again at the exact loopback address, reload the extension and reopen the job tab. Use [the same form directly](http://127.0.0.1:3000/discovery#capture) if needed. Avoid sensitive URLs and never capture an application form.
 
 The Edge synthetic transfer passed previously. Chrome's automated unpacked load failed. Manual toolbar use and full live extraction remain to be verified. The app works without the extension. Gmail is also optional. See [integration setup](INTEGRATION_SETUP.md) only when ready.
+
+## Duty-based discovery · 21 December 2026
+
+Search phrases guide retrieval. New automated and manually captured opportunities are assessed locally without a title allowlist. Both categories require duties supported by approved evidence. Direct fit requires employment evidence for a core operational duty. Adjacent / pathway explains how a matching duty could build on transferable experience. Project work, skills and labs never establish professional tenure. Version changes suppress stale fit explanations. Compatibility, geography, work authorization and publication confidence remain separate. No internal transfer or progression is assumed.
+On the dashboard open Direct fit or Adjacent / pathway to see eligible listings for the current profile. Read the duty excerpts, approved evidence contexts and gaps. Open Needs Verification for uncertain requirements, timing or location. All leads sorts by publication time with unknown dates last. Older unassessed records can still appear there.

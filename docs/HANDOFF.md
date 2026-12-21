@@ -162,6 +162,30 @@ Pushed c44ce48 and d42efe9. Run 50727384158 failed TS2307 before build. The prof
 
 Run 50727693005 on 54a91f8 passed offline checks and document layouts, then Docker could not bind 54322 on the runner. Use database port 25432 in the disposable CI checkout only. Local config and REST API port remain unchanged. Verify the final run for the workflow commit with git log -1 --oneline -- .github/workflows/ci.yml and GitHub Actions.
 
+## Jooble Nigeria and SerpApi Google Jobs · 21 December 2026
+
+Main e22d4df99c82eeb9354228494a060323955d3c0a with local milestone edits. Previous GitHub Actions run 50728051171 succeeded for that base. These new edits have only been checked locally.
+
+- Jooble Nigeria is implemented with fixed regional POST, page numbers, snippet and salary attribution, separate update time and unknown publication fallback. Eight daily requests locally with a hard 100 ceiling. Key setting present, validity and regional access unverified.
+- SerpApi is implemented with a free account check, separate Nigeria and worldwide remote queries, bounded page tokens, nested posting evidence and application options. Six daily requests including account lookups. Key setting present, actual quota and access unverified.
+- Both are explicit only. No live calls, credentials in output, daily sweep, new billing, historical rewrites or master profile changes. Provider permissions, inventory and actual yields remain unverified. Different links and incomplete evidence can prevent cross-source merges. No application links are fetched.
+- Files include config/sources.json, services/worker/{search_providers,discover,feeds,listings,test_search_providers}.py, apps/web/app/discovery.tsx, apps/web/app/discovery/page.tsx, supabase/tests/discovery.sql and the integration setup, source policy, inventory, roadmap, decisions, progress and handoff documents.
+- Passed 230 Python tests including 41 new synthetic cases, Ruff, strict mypy, web lint, typecheck, build, signed-out smoke and isolated rollback SQL covering replay, attribution, unknown dates and failed versus successful health. No real credentials used by automated tests.
+- Safe local checks are .venv\Scripts\python.exe -m pytest -q services/worker/test_search_providers.py and npm.cmd test. See [setup and request limits](INTEGRATION_SETUP.md). Keep other milestones on hold.
+- One next task is to verify a single Jooble Nigeria page after confirming the regional free key, remaining quota and permission to retain results. Check date verification and source health before any wider run.
+
+## Broad discovery and pathway opportunities · 21 December 2026
+
+Main e22d4df99c82eeb9354228494a060323955d3c0a with local provider and pathway changes. No live searches, profile edits, re-imports, historical writes or deployment.
+
+- config/sources.json and services/worker/search_providers.py rotate two phrases per UTC day within unchanged budgets. Jooble covers Nigeria. SerpApi runs one Nigerian and one worldwide remote query. No CV text is sent.
+- services/worker/feeds.py, discover.py, intelligence.py, listings.py, keywords.py and opportunities.py compare duties locally with approved capabilities. New source observations carry versioned evidence and gaps. Profile-aware discovery bypasses the legacy standalone title screen.
+- apps/web/app/discovery.tsx adds Direct fit and Adjacent / pathway views and publication-first ordering. Evidence uses the most recent origin. Older records need reassessment before they receive current labels.
+- services/worker/test_opportunities.py, test_search_providers.py, supabase/tests/discovery.sql and scripts/profile-check.mjs cover the revised flow. All 259 worker tests, strict mypy, Ruff, web lint, typecheck, build, isolated rollback SQL and authenticated dashboard route checks passed. Route checks verified loading on the synthetic D1 stack. They did not measure live yield or exercise the full profile suite.
+- English duty patterns can miss unfamiliar wording. Short snippets, seniority and work rights may need review. Provider credential validity and live coverage remain untested.
+- Safe checks are .venv\Scripts\python.exe -m pytest -q services/worker and npm.cmd test. See [user guide](USER_GUIDE.md) and [search controls](INTEGRATION_SETUP.md).
+- One next task is a read-only comparison of new duty-based decisions against the 105 cached audit records. Live provider checks and broader discovery remain pending.
+
 ## Provider verification on main after e22d4df - 21 December 2026
 
 Both server-side settings were present. One authorized Jooble Nigeria POST for DevOps Engineer returned HTTP 200. All ten rows normalized and all lacked trustworthy original dates. They require date verification if otherwise eligible. One SerpApi account GET returned HTTP 200 with zero monthly price and 249 searches remaining at the check. Google Jobs search access is mock-tested only. The account lookup used the one authorized SerpApi request. No retries, paid calls, saved listings, changes to the approved profile or full scans. The private request counter recorded both attempts.
@@ -169,3 +193,9 @@ Both server-side settings were present. One authorized Jooble Nigeria POST for D
 Provider scope covers config/sources.json, services/worker/{discover,feeds,listings,search_providers,test_search_providers}.py, both discovery dashboard files, supabase/tests/discovery.sql and provider documentation. The separate pathway classifier and scoring edits remain local. Offline checks passed for 41 provider cases, including bounded searches, error sanitization, deduplication and date handling. Run .venv\Scripts\python.exe -m pytest -q services/worker/test_search_providers.py and npm.cmd test. See [setup](INTEGRATION_SETUP.md). Locate this checkpoint with git log -1 --oneline -- services/worker/search_providers.py.
 
 Next provider task is a separately authorized single Google Jobs results page after a fresh free allowance check. Do not repeat the Jooble probe or assume the current quota from this snapshot.
+
+## Pathway checkpoint on main after e1cf32c
+
+Provider commit e1cf32c passed GitHub Actions run 50732129303. This checkpoint includes the remaining duty-based discovery, approved evidence, dashboard, regression and documentation changes. Find its SHA with git log -1 --oneline -- services/worker/opportunities.py. Earlier pending-commit notes are historical. The combined worker suite passed 259 tests, and isolated D1 checks verified review status and dashboard routes. No additional provider requests or historical updates.
+
+Next task is a read-only comparison with the 105 cached audit records before changing historical classifications. Run .venv\Scripts\python.exe -m pytest -q services/worker/test_opportunities.py first. Live Google Jobs verification remains pending separate authorization.
