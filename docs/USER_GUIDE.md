@@ -35,3 +35,7 @@ For an intentional live import on the local owner stack, run npm.cmd run discove
 ## Discovery review on 21 December 2026
 
 On the dashboard select Application forms, Forms without verified dates or Reviewed leads. Check both Applications and Freshness. A visible form can belong to an old job. Advertised means a listing was observed without a confirmed form. Recheck means the observation is over seven days old. Follow the evidence link and confirm requirements, geography and deadline before applying manually.
+
+## Gmail extraction and employer review, 21 December 2026
+
+Gmail alerts lists recognized leads from approved senders. A single digest can contain multiple listings. CareerOps needs an identifiable title, company, location and direct job link. It ignores redirect-only notices and does not follow links. A message received today cannot establish publication. Check employer evidence before taking action. The labelled import is manual and requires explicit permission.

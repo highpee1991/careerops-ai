@@ -93,3 +93,11 @@ Search phrases guide retrieval. New automated and manually captured opportunitie
 ## Discovery review on 21 December 2026
 
 Migration 01900 separates time-stamped application observations from rolling publication confidence. Use seven days as the initial recheck interval for application evidence. Explicit closure overrides a prior visible form. Aging alone never closes a job. Require a unique checked board and requisition plus matching identity for the additional cross-source join. Preserve version conflicts for review.
+
+## Gmail account binding on 21 December 2026
+
+Require an exact primary mailbox match before grant storage and before label access. Keep sender settings private and setup offline. Never infer an original posting date from receipt.
+
+## Gmail extraction and employer review, 21 December 2026
+
+Migration 02000 records Gmail imports under the owner lock. Use normalized employer, title and location plus canonical URL, shared recognized requisition link or substantial identical description. Preserve the prior manually verified employer link rule. Ambiguous shared links do not justify a merge. Preserve the stronger source for review when a Gmail alert has no duties. Keep internship and incompatible location exclusions. No retrospective merging or historical reclassification.

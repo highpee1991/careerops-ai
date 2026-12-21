@@ -435,38 +435,26 @@ def main() -> None:
             from gmail_reader import read
 
             try:
+                profiles = client.get("current_profile").raise_for_status().json()
+                profile = profiles[0] if profiles else {}
                 alerts = read()
-                fresh = []
-                for job in alerts:
-                    prior = (
-                        client.get(
-                            "job_origins",
-                            params={
-                                "source": "in.(manual,gmail)",
-                                "external_id": "eq." + job.external_id,
-                                "select": "external_id",
-                                "limit": 1,
-                            },
-                        )
-                        .raise_for_status()
-                        .json()
-                    )
-                    if not prior:
-                        fresh.append(job)
-                if fresh:
-                    client.post(
-                        "rpc/record_listings",
-                        json={
-                            "provider": "gmail",
-                            "items": [observation(j) for j in fresh],
-                        },
-                    ).raise_for_status()
+                items = [observation(j, profile) for j in alerts]
+                result_counts = (
+                    client.post("rpc/record_alerts", json={"items": items})
+                    .raise_for_status()
+                    .json()
+                )
+                added = result_counts["added"]
+                origins = result_counts["origins"]
                 print(
                     "Recognized",
                     len(alerts),
-                    "alerts. Added",
-                    len(fresh),
-                    "for verification.",
+                    "unique alert links. Added",
+                    added,
+                    "vacancies. Linked to existing vacancies",
+                    origins - added,
+                    ". Previously imported",
+                    len(alerts) - origins,
                 )
             except Exception:  # noqa: BLE001 - no mail or tokens in errors
                 parser.error(

@@ -141,6 +141,10 @@ def assess(
     location = gate(j, check_role=False)
     snippet = (j.provider_details or {}).get("snippet")
     text = j.description + "\n" + (snippet if isinstance(snippet, str) else "")
+    # An alert stores no job duties. Its fixed privacy placeholder is not
+    # evidence for either a recommendation or a definitive scope exclusion.
+    if j.alert_source and j.message_hash:
+        text = ""
     # A syndicator's title-only advert supplies no duties. Never use its title as proof.
     if (
         j.capture_source == "jooble"

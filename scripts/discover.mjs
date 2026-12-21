@@ -53,7 +53,8 @@ if (mode === "--providers") {
 	process.exitCode =
 		run(["services/worker/discover.py", ...process.argv.slice(2)]).status ?? 1;
 if (
-	["--compare", "--live", "--providers", "--manual", "--alerts"].includes(mode)
+	["--compare", "--live", "--providers", "--manual", "--alerts"].includes(mode) &&
+	(mode !== "--alerts" || process.exitCode === 0)
 ) {
 	const result = run(["services/worker/keywords.py"]);
 	if (result.status !== 0) process.exitCode = 1;

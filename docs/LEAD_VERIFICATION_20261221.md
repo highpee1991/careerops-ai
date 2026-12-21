@@ -27,3 +27,13 @@ Two original publication dates were verified after the board refresh. Three exac
 3. Preserve date precision, timezone, evidence URL and check time. Retain the existing conservative date-only bounds and review conflicting dates or uncertain cutoffs. Jooble updated, Google age labels, search dates, first discovery and repost dates do not independently establish freshness.
 4. Verify application availability separately. Check the exact vacancy for a visible application route, explicit closure or deadline. A broken link, age or inaccessible form leaves status uncertain. A past deadline applies only to its own requisition.
 5. Recheck work authorization and role requirements against approved evidence. None of the 11 cleared every gate. Keep the older Sand Tech role outside the fresh queue.
+
+## Follow-up on 21 December 2026
+
+The nine undated leads remain undated after a search of public employer and recruiting pages. The Talent Hackers board still lists both roles. The contract form shows no reliable original date. Renmoney, TeKnowledge and eHealth4everyone hiring pages or indexes did not establish an original timestamp for these specific openings. Searches of the relevant employer and ATS sites yielded no matching dated originals for Catilas, Chowdeck, Zedcrest or Black Pelican. No historical dates or application checks were overwritten.
+
+## New employer discovery
+
+The [GiveDirectly board](https://job-boards.greenhouse.io/givedirectly) returned 25 openings on one page. CareerOps retained four new vacancies, bringing the local total from 499 to 503. Three fell outside the 14-day window.
+
+[Technical Program Manager, Emergency Cash](https://job-boards.greenhouse.io/givedirectly/jobs/4765036005) was first published on 16 December 2026 at 13:22:53 Lagos time according to Greenhouse. The public posting showed a form and specified remote work in Africa or Europe within GMT+0 to GMT+4. Its linked [country policy](https://perfectwiki.page/p/iOeyfUha_9) explicitly supports Nigeria through an employer of record. Deployment of emergency response tools and technical delivery coordination make this a potential pathway. Keep Verify restrictions until individual work rights and fit are reviewed, including five years of professional experience with three in hands-on technical delivery. An owner-scoped availability check was recorded locally. No application was submitted.

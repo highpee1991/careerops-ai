@@ -111,6 +111,7 @@ const labels: Record<string, string> = {
 	wwr: "We Work Remotely",
 	himalayas: "Himalayas",
 	jooble: "Jooble Nigeria",
+	gmail: "Gmail job alerts",
 	serpapi: "Google Jobs via SerpApi",
 	jobicy: "Jobicy",
 	remotive: "Remotive",
@@ -147,6 +148,7 @@ const views: Record<string, string> = {
 	"Forms without verified dates":
 		"availability=eq.Form%20visible&freshness=in.(Date%20unknown,Date%20uncertain,Conflicting%20dates)",
 	"Reviewed leads": "checked_at=not.is.null",
+	"Gmail alerts": "providers=ilike.*gmail*",
 	"Jooble leads":
 		"providers=ilike.*jooble*&or=(decision.eq.Eligible,decision.like.Verify*)",
 	"Google Jobs leads":
@@ -466,6 +468,13 @@ export default async function Discovery({
 						</a>
 					))}
 			</nav>
+			{view === "Gmail alerts" && (
+				<p>
+					Only manually imported alerts appear here. Verify each original
+					posting date and application route. Email receipt time cannot prove
+					freshness.
+				</p>
+			)}
 			{[
 				"Application forms",
 				"Forms without verified dates",

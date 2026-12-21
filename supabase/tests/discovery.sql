@@ -124,6 +124,31 @@ begin
  if not exists(select from public.discovery_review where id=target and availability='Closed')
  then raise exception 'Closed listing marked open';end if;
 end $$;
+-- A single advert can appear under different public URLs. Preserve the
+-- employer's data, distinct requisitions, weak evidence and replay safety.
+do $$
+declare
+ alert jsonb:='{"identity":"fixture-alert","canonical":"https://www.linkedin.com/jobs/view/123456","external_id":"alert-1","rule":"Verify fit","closed":false}';
+ employer jsonb:=alert||jsonb_build_object('canonical','https://job-boards.greenhouse.io/demo/jobs/99999','external_id','99999','rule','Eligible','early',now(),'late',now());
+ search_result jsonb:=alert||'{"external_id":"serp-demo","canonical":"https://example.org/search/demo","rule":"Eligible","provider_details":{"apply_options":[{"link":"https://ng.linkedin.com/comm/jobs/view/demo-123456?tracking=x"},{"link":"https://job-boards.greenhouse.io/demo/jobs/99999?gh_src=x"}]}}';
+ target uuid;
+begin
+ perform public.record_listings('greenhouse:demo',jsonb_build_array(employer));
+ perform public.record_listings('serpapi',jsonb_build_array(search_result));
+ perform public.record_listings('jooble',jsonb_build_array(search_result||'{"canonical":"https://example.org/job/jooble","external_id":"jooble-demo"}'));
+ if public.record_alerts(jsonb_build_array(alert)) <> '{"origins":1,"added":0}'::jsonb
+ then raise exception 'Cross-provider duplicate counted as new'; end if;
+ select job_id into strict target from public.job_origins where source='gmail' and external_id='alert-1';
+ if not exists(select from public.discovery where id=target and jsonb_array_length(sources)=4
+  and decision='Eligible' and current_data->>'external_id'<>'alert-1') then raise exception 'Lost stronger evidence';end if;
+ if public.record_alerts(jsonb_build_array(alert)) <> '{"origins":0,"added":0}'::jsonb
+ then raise exception 'Gmail replay'; end if;
+ if public.record_alerts(jsonb_build_array(alert||'{"canonical":"https://www.linkedin.com/jobs/view/123457","external_id":"alert-2"}')) <> '{"origins":1,"added":1}'::jsonb
+ then raise exception 'Different job IDs collapsed'; end if;
+ if public.vacancy_links('{"url":"https://ng.indeed.com/viewjob?src=job&jk=abc123"}')<>array['indeed/abc123']
+ or public.vacancy_links('{"url":"https://evil.example.org/jobs/view/123456"}')<>'{}'::text[]
+ then raise exception 'Unsafe or missing job key';end if;
+end $$;
 select set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
 do $$ begin
  if exists(select from public.discovery_health) or exists(select from public.source_yield) or exists(select from public.discovery) or exists(select from public.job_versions) or exists(select from public.source_health)

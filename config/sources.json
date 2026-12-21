@@ -79,6 +79,14 @@
     "pages": 1,
     "boards": [
       {
+        "slug": "givedirectly",
+        "company": "GiveDirectly",
+        "domain": "www.givedirectly.org",
+        "proof": "https://www.givedirectly.org/careers/",
+        "reviewed": "2026-12-21",
+        "approved": true
+      },
+      {
         "slug": "sandtechholdingslimited",
         "company": "Sand Tech Holdings Limited",
         "domain": "www.sandtech.com",

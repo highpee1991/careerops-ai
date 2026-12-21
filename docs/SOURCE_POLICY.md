@@ -84,3 +84,5 @@ The owner authorized one Jooble Nigeria search and one SerpApi account check on 
 ## Discovery review on 21 December 2026
 
 [Sand Tech careers](https://www.sandtech.com/careers/) links to its [public Greenhouse board](https://job-boards.greenhouse.io/sandtechholdingslimited). Use only the existing public board GET adapter under the same bounds and cooldown. An owner-reviewed exact requisition and matching identity can link a syndicated record. No automated application-page retrieval or submission.
+
+[GiveDirectly careers](https://www.givedirectly.org/careers/) links to its [Greenhouse board](https://job-boards.greenhouse.io/givedirectly). Use one public GET page per six hours through the existing adapter. Use first_published only. Check each role's restrictions against the employer's [hiring countries](https://perfectwiki.page/p/iOeyfUha_9) manually. Never assume every remote position accepts Nigerian applicants.

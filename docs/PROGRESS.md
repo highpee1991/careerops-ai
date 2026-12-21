@@ -273,3 +273,38 @@ Read-only reassessment of 105 historical records projects 86 location exclusions
 Passed 273 worker tests, Ruff, strict mypy, isolated discovery SQL, npm.cmd test, lint, typecheck, production build and web smoke. Local authenticated dashboard returned three application forms spanning three distinct freshness states, one undated form, ten reviewed cards on the first page and zero active. Manual application checks need refreshing after seven days. No new paid searches or scheduled runs.
 
 Next task is to review the 80 proposed changes against current origin checksums before authorizing historical updates. Run git status -sb and .venv/Scripts/python.exe -m pytest -q services/worker. Keep Phase E on hold.
+
+## Gmail offline implementation on 21 December 2026
+
+Local main based on c99f203e70515043ab84677061c77ce96bac2d19. Added offline setup and preflight, existing Desktop client fallback, approved sender validation, primary mailbox check before grant storage and every read, profile-based review and Gmail alerts filter. Desktop client detected. No private sender settings or grant. No live connection, Gmail requests, profile edits or imported messages. Real template yield unknown. Plain text only, up to 20 labelled messages.
+
+Passed 280 worker tests, Ruff, strict mypy, npm.cmd test, lint, production build and signed-in local Gmail filter. Next task is owner configuration via npm.cmd run gmail:setup followed by npm.cmd run gmail:check. Follow [setup](INTEGRATION_SETUP.md). Obtain explicit approval before connecting and reading. A9 remains pending. Historical decision review, remaining original dates, employer expansion and discovery acceptance remain open. Phase E on hold.
+
+### Gmail setup checkpoint on 21 December 2026
+
+Main c99f203. Owner completed local setup. npm.cmd run gmail:check passed for Windows, Desktop client and account/sender configuration. No grant present. All 24 targeted Gmail and acceptance tests passed. Next task is explicit live authorization before npm.cmd run gmail:connect. No mailbox access at this checkpoint.
+
+### Gmail connection attempt on 21 December 2026
+
+Main c99f203. Owner authorized connection and one labelled import. The three-minute consent attempt ended without a saved grant. The connector returned a generic failure, so the exact browser outcome is unknown. Offline setup still passes, 24 targeted tests passed, and the local baseline was 499 vacancies with zero Gmail origins. No message read or import attempted. Next task is to confirm the browser outcome with the owner and retry npm.cmd run gmail:connect when ready. Only after a verified grant run npm.cmd run gmail:read once and compare aggregate local counts.
+Owner confirmed Google 403 access_denied for developer-approved testers only. Next task is for the owner to add the configured account under Google Auth Platform > Audience > Test users in the Desktop client's project, then retry consent. Keep the project in Testing.
+
+### Gmail consent retry after tester registration
+
+Main c99f203. Google read-only consent and expected account verification succeeded. Windows-encrypted grant saved outside Git. All 24 targeted tests passed. Docker Desktop engine was offline and automatic review blocked startup pending owner approval. No messages read. Next restore the local database with approval, verify counts and run npm.cmd run gmail:read once under the existing authorization.
+
+### Gmail single live import completed
+
+Main c99f203. After owner approval, started Docker Desktop and restored CareerOps. Verified local sign-in. One authorized npm.cmd run gmail:read succeeded after account and label verification. Zero alerts recognized, zero additions, 499 vacancies before and after, zero Gmail origins. 50 existing listings compared locally. No message counts or rejection reasons reported, so the cause is unknown. A9 positive import remains unverified. Authorization consumed. Revoke the test grant via Google Account connections. No further reads without explicit authorization.
+
+Next task is to add aggregate counters for labelled messages, sender matches, usable plain text and recognized listings with synthetic fixtures before requesting a new test. Keep messages and addresses private. Pending historical review, date verification, employer expansion and discovery acceptance remain open.
+
+## Gmail extraction and employer review, 21 December 2026
+
+Main based on c99f203e70515043ab84677061c77ce96bac2d19. Migration 02000 applied locally. Added inert HTML and plain-text digest parsing for four alert providers, aggregate skip diagnostics, bounded extraction and cross-source duplicate detection. No new live Gmail access. The prior zero-result read remains the only live trial. A9 positive live yield is unverified. No profile edits, outreach or applications.
+
+Passed 288 worker tests, Ruff and strict mypy, web lint, typecheck and production build. Six synthetic messages yielded two unique alerts in isolated database date review. Replay added zero. Cross-source, ownership and freshness SQL tests passed and rolled back. The signed-in dashboard showed four application forms including GiveDirectly and zero working Gmail jobs.
+
+[Historical review](HISTORICAL_REVIEW.md) confirmed 105 checksums. Of 80 changes, 77 are supported and three held. None applied. [Vacancy review](LEAD_VERIFICATION_20261221.md) retains nine unverified originals. GiveDirectly added four jobs, one fresh. Latest local totals were 503 saved, 51 in review, 301 outside the rolling window, 151 excluded and zero eligible.
+
+Next task is to review individual work authorization and the five-year professional and three-year technical delivery requirements for GiveDirectly 4765036005 against approved evidence. Use the Application forms view. Keep the three historical exceptions, any bulk application of the 77, further employer evidence and positive Gmail acceptance pending. No additional mailbox reads without fresh authorization. Phase E remains on hold. Safe check is .venv/Scripts/python.exe -m pytest -q services/worker.

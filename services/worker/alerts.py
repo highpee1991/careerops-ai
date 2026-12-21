@@ -1,4 +1,4 @@
-"""Bounded plain-text Gmail alert parser. No network or credential access."""
+"""Bounded Gmail alert parser. No network or credential access."""
 
 import base64
 import binascii
@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
+from alert_cards import safe_fields, templates
 from intelligence import mock_alerts
 from listings import Listing
 
@@ -20,13 +21,13 @@ PATHS = {
 
 def clean_job_url(provider: str, value: str) -> str:
     domain, pattern = PATHS[provider]
+    if len(value) > 2048 or re.search(r"[\s\\\x00-\x1f]", value):
+        raise ValueError
     u = urlsplit(value)
     if (
         u.scheme != "https"
         or u.hostname not in {domain, "www." + domain, "ng." + domain}
-        or u.username
-        or u.password
-        or u.port
+        or u.netloc.lower() != u.hostname
     ):
         raise ValueError
     found = re.fullmatch(pattern, u.path)
@@ -35,7 +36,10 @@ def clean_job_url(provider: str, value: str) -> str:
     if provider == "LinkedIn":
         return "https://www.linkedin.com/jobs/view/" + found[1]
     if provider == "Indeed":
-        key = parse_qs(u.query).get("jk", [""])[0]
+        keys = parse_qs(u.query, keep_blank_values=True).get("jk", [])
+        if len(keys) != 1:
+            raise ValueError
+        key = keys[0]
         if not re.fullmatch("[a-zA-Z0-9_-]{4,64}", key):
             raise ValueError
         return "https://" + str(u.hostname) + "/viewjob?jk=" + key
@@ -62,17 +66,30 @@ def parse_alerts(
             ):
                 continue
             part = msg["payload"]
-            if part["mimeType"] != "text/plain" or part.get("filename"):
+            html = part["mimeType"] == "text/html"
+            if (
+                (part["mimeType"] != "text/plain" and not (html and msg.get("live")))
+                or part.get("filename")
+                or part["body"].get("attachmentId")
+            ):
                 continue
             encoded = part["body"]["data"]
-            if len(encoded) > 100000:
+            if len(encoded) > (500000 if html else 100000):
                 continue
+            encoded += "=" * (-len(encoded) % 4)
             body = base64.b64decode(encoded, altchars=b"-_", validate=True).decode(
                 "utf8"
             )
             listings = []
             provider = authorized[mid]
-            for block in body.replace("\r\n", "\n").split("\n\n")[:25]:
+            if msg.get("live") and not html:
+                body = re.split(
+                    r"(?im)^(?:\s*>|On [^\n]{1,240} wrote:|--+ ?(?:Original|Forwarded) message)",
+                    body,
+                    maxsplit=1,
+                )[0]
+            blocks = [] if html else body.replace("\r\n", "\n").split("\n\n")[:25]
+            for block in blocks:
                 fields: dict[str, str] = {}
                 for line in block.splitlines():
                     k, sep, v = line.partition(":")
@@ -100,17 +117,32 @@ def parse_alerts(
                             break
                         fields[key] = v.strip()
                 if fields:
-                    if msg.get("live"):
-                        try:
-                            fields["url"] = clean_job_url(provider, fields["url"])
-                        except (KeyError, ValueError):
-                            continue
-                        fields.pop("posted", None)
-                        # Never persist free-form email summaries or quoted replies.
-                        fields["description"] = (
-                            "Job alert. Review the original listing."
-                        )
                     listings.append(fields)
+            if msg.get("live"):
+                candidates = listings + templates(body, provider, html)
+                listings = []
+                seen = set()
+                for row in candidates:
+                    if not safe_fields(row):
+                        continue
+                    try:
+                        url = clean_job_url(provider, row["url"])
+                    except (KeyError, ValueError):
+                        continue
+                    if url in seen:
+                        continue
+                    seen.add(url)
+                    listings.append(
+                        {
+                            "title": row["title"],
+                            "company": row["company"],
+                            "location": row["location"],
+                            "url": url,
+                            "description": "Job alert. Review the original listing.",
+                        }
+                    )
+                    if len(listings) == 25:
+                        break
             alerts.append(
                 {
                     "authorized": True,
@@ -131,6 +163,7 @@ def parse_alerts(
             binascii.Error,
             OSError,
             OverflowError,
+            AssertionError,
         ):
             continue
     return mock_alerts(alerts, label)

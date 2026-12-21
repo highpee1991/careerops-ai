@@ -74,3 +74,7 @@ Run npm.cmd test for receiver isolation, adapter navigation guards and daily out
 ### Milestone 2
 
 Apply 01700 on the dedicated stack before npm.cmd run test:profile. Run the suite only with at least three unused automatic packet slots. It restarts only the synthetic web server. Check Get-Content supabase/tests/profile_review.sql -Raw | docker exec -i supabase_db_careerops-phase-d1-check psql -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null after creating the synthetic profile. This separate transactional test rolls back. A3 in [manual acceptance](MANUAL_ACCEPTANCE_TESTS.md) covers the UI.
+
+## Gmail extraction and employer review, 21 December 2026
+
+Use the synthetic HTTP transport in test_gmail.fixture_batch. Six messages cover a rejected sender, oversized message, attachment, unsupported template and two matching HTML digests. Expect two unique vacancies. On an isolated database in a rollback transaction, submit the resulting observation objects to record_alerts, confirm two unknown dates in discovery_review, and replay for zero additions. The discovery SQL fixture separately checks a four-source match, different requisition IDs and retained richer evidence.

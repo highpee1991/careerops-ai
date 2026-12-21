@@ -190,18 +190,18 @@ Run npm.cmd run supabase -- migration up. On a new owner stack use npm.cmd run r
 
 With port 3000 free, node scripts/browser-extension.mjs exercises Edge against a synthetic receiver. Append chrome to try Chrome. A headless load failure requires the manual steps above. The harness never signs in or saves. Verify the Unlimit adapter manually in each browser.
 
-### Gmail preflight on hold
+### Gmail offline setup and live approval
 
 The replacement installed client is now present in config/client_secret.json. No mailbox access is authorized by this discovery. Follow [current setup](INTEGRATION_SETUP.md). Do not connect or read until explicit live authorization, account preflight and sender confirmation. No recurring grant for agent use. The [Google setup guide](https://developers.google.com/workspace/gmail/api/quickstart/python) and [scope list](https://developers.google.com/workspace/gmail/api/auth/scopes) describe the required Desktop client.
 
 1. In Gmail create the parent label CareerOps and nested JobAlerts. Manually label only permitted job notices. Confirm provider retention rights and exact senders. No broad inbox filter.
 2. In a Google Cloud project you control enable Gmail API under APIs & Services. In Google Auth Platform configure Branding and Audience. For an external testing app add your account under Test users. Under Data Access add only https://www.googleapis.com/auth/gmail.readonly. Google grants mailbox-wide read access. The client enforces [label filtering](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list).
-3. Under Clients create a Desktop app client. Download its JSON directly to ignored private/gmail-client.json, accessible only to your Windows user. Create private/gmail-alerts.json with a senders object mapping exact lowercase approved addresses to Jobberman, MyJobMag, LinkedIn or Indeed. Example shape only, replace the placeholder locally before use.
+3. Use the existing Desktop client in config/client_secret.json. The optional private/gmail-client.json takes precedence. Run npm.cmd run gmail:setup then npm.cmd run gmail:check locally. This creates private/gmail-alerts.json with a senders object mapping exact lowercase approved addresses to Jobberman, MyJobMag, LinkedIn or Indeed. Example shape only, replace the placeholder locally before use.
 
-    {"senders":{"replace@example.invalid":"Jobberman"}}
+    {"account":"replace@example.invalid","senders":{"replace@example.invalid":"Jobberman"}}
 
 4. Run npm.cmd run gmail:connect locally. Review the consent screen and approve only read access. Loopback PKCE stores a user-encrypted refresh token in private/gmail-refresh.dpapi. Never share files, callback links or tokens. If a grant already exists, stop and check it first.
-5. Once configured and senders confirmed, run npm.cmd run gmail:read exactly once. An optional labelId in the settings avoids listing label names. Otherwise the client resolves the exact label by metadata. It checks up to 20 labelled message headers and reads matching plain text only, never fetching attachments or following links. Check recognized and newly added counts and review results. Unrecognized templates, HTML-only notices and redirects can produce zero. Do not infer successful parsing from OAuth. Do not retry without approval. Revoke the connection in Google Account under third-party connections after the test. Keep all private files out of Git.
+5. Once configured and senders confirmed, run npm.cmd run gmail:read exactly once. An optional labelId in the settings avoids listing label names. Otherwise the client resolves the exact label by metadata. It checks up to 20 labelled message headers and processes bounded matching plain text and HTML, skipping attachment parts and never following links. Check recognized and newly added counts and review results. Unrecognized templates, missing fields and redirects can produce zero. Do not infer successful parsing from OAuth. Do not retry without approval. Revoke the connection in Google Account under third-party connections after the test. Keep all private files out of Git.
 
 ### Windows daily discovery
 
@@ -222,3 +222,7 @@ For an intentional live import on the local owner stack, run npm.cmd run discove
 ## Discovery review on 21 December 2026
 
 Apply migration 01900 after 01800 before starting the updated web build. Run supabase/tests/discovery.sql on the isolated test database. Inspect public.discovery_review in owner context. Manual evidence is appended to public.vacancy_checks with job_id, availability and HTTPS evidence_url. Supply board and requisition together only after checking the exact employer URL and identity. Checks have no dashboard editor. Never edit the original date to match an update. Verify the three review filters after npm.cmd run build and npm.cmd run start -w web.
+
+## Gmail extraction and employer review, 21 December 2026
+
+Apply 02000 after 01900 before using the new Gmail import. Run .venv/Scripts/python.exe -m pytest -q services/worker and the rollback checks in supabase/tests/discovery.sql on an isolated migrated stack. Never run gmail:read as a smoke test without specific approval. Review aggregate diagnostics and the Gmail alerts view. Unique alert links, linked origins and new jobs are separate counts. A repeated import needs its own authorization.

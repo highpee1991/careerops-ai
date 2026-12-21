@@ -7,9 +7,12 @@ import os
 import re
 import secrets
 import subprocess
+import sys
 import time
 import webbrowser
-from email.utils import parseaddr
+from collections import Counter
+from collections.abc import Iterator
+from email.utils import getaddresses
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from typing import Any
@@ -78,13 +81,68 @@ def token_request(data: dict[str, str]) -> dict[str, Any]:
 
 
 def credentials() -> dict[str, str]:
-    config = json.loads((PRIVATE / "gmail-client.json").read_text(encoding="utf8"))[
-        "installed"
-    ]
+    path = PRIVATE / "gmail-client.json"
+    if not path.exists():
+        path = PRIVATE.parent / "config" / "client_secret.json"
+    config = json.loads(path.read_text(encoding="utf8-sig"))["installed"]
+    if not all(
+        isinstance(config.get(k), str) and config[k].strip()
+        for k in ("client_id", "client_secret")
+    ):
+        raise ValueError
     return {key: config[key] for key in ("client_id", "client_secret")}
 
 
+def validate(prefs: dict[str, Any]) -> None:
+    address = r"[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+"
+    if not re.fullmatch(address, prefs["account"]) or prefs["account"].endswith(
+        ".invalid"
+    ):
+        raise ValueError
+    if "labelId" in prefs and not re.fullmatch(r"Label_[0-9]+", prefs["labelId"]):
+        raise ValueError
+    if not isinstance(prefs["senders"], dict) or not prefs["senders"]:
+        raise ValueError
+    for sender, provider in prefs["senders"].items():
+        if (
+            not re.fullmatch(address, sender)
+            or provider not in DOMAINS
+            or not ("." + sender.split("@")[1]).endswith("." + DOMAINS[provider])
+        ):
+            raise ValueError
+
+
+def settings() -> dict[str, Any]:
+    prefs: dict[str, Any] = json.loads(
+        (PRIVATE / "gmail-alerts.json").read_text(encoding="utf8-sig")
+    )
+    validate(prefs)
+    return prefs
+
+
+def verify_account(api: httpx.Client, account: str) -> None:
+    found = (
+        api.get("profile", params={"fields": "emailAddress"})
+        .raise_for_status()
+        .json()
+        .get("emailAddress")
+    )
+    if not isinstance(found, str) or found.lower() != account:
+        raise ValueError("Unexpected mailbox")
+
+
+def mailbox(token: str) -> httpx.Client:
+    return httpx.Client(
+        base_url="https://gmail.googleapis.com/gmail/v1/users/me/",
+        headers={"Authorization": "Bearer " + token},
+        timeout=20,
+        trust_env=False,
+        follow_redirects=False,
+    )
+
+
 def connect() -> None:
+    prefs = settings()
     config = credentials()
     if TOKEN.exists() or os.name != "nt":
         raise ValueError("Existing connection or unsupported OS")
@@ -150,27 +208,30 @@ def connect() -> None:
             "grant_type": "authorization_code",
         }
     )
+    with mailbox(grant["access_token"]) as api:
+        verify_account(api, prefs["account"])
     encrypted = protect(grant["refresh_token"])
     with TOKEN.open("x", encoding="ascii") as f:
         f.write(encrypted)
     print("Read-only grant saved for the current Windows user. No messages read.")
 
 
-def plain_part(part: dict[str, Any], depth: int = 0) -> dict[str, Any] | None:
+def body_parts(part: dict[str, Any], depth: int = 0) -> Iterator[dict[str, Any]]:
     if depth > 4 or part.get("filename") or part.get("body", {}).get("attachmentId"):
-        return None
-    if part.get("mimeType") == "text/plain":
-        return part
-    if part.get("mimeType") in (
-        "multipart/alternative",
-        "multipart/mixed",
-        "multipart/related",
+        return
+    if any(
+        h.get("name", "").lower() == "content-disposition"
+        and h.get("value", "").lower().strip().startswith("attachment")
+        for h in part.get("headers", [])
     ):
+        return
+    mime = part.get("mimeType", "").lower()
+    if mime in ("text/plain", "text/html"):
+        if part.get("body", {}).get("data"):
+            yield part
+    elif mime in ("multipart/alternative", "multipart/mixed", "multipart/related"):
         for child in part.get("parts", [])[:10]:
-            found = plain_part(child, depth + 1)
-            if found:
-                return found
-    return None
+            yield from body_parts(child, depth + 1)
 
 
 def read_label(api: httpx.Client, label: str, senders: dict[str, str]) -> list[Listing]:
@@ -195,9 +256,12 @@ def read_label(api: httpx.Client, label: str, senders: dict[str, str]) -> list[L
     selected = get(
         "messages", labelIds=label, maxResults="20", fields="messages/id,nextPageToken"
     )
+    stats: Counter[str] = Counter()
     for item in selected.get("messages", [])[:20]:
+        stats["labelled"] += 1
         mid = item["id"]
         if not re.fullmatch("[0-9a-fA-F]{1,64}", mid):
+            stats["invalid_id"] += 1
             continue
         path = "messages/" + mid
         meta = get(
@@ -206,48 +270,76 @@ def read_label(api: httpx.Client, label: str, senders: dict[str, str]) -> list[L
             metadataHeaders="From",
             fields="id,labelIds,sizeEstimate,payload/headers",
         )
-        if (
-            label not in meta.get("labelIds", [])
-            or meta.get("sizeEstimate", 1000000) > 500000
-        ):
+        if meta.get("id") != mid or label not in meta.get("labelIds", []):
+            stats["label_or_id_changed"] += 1
+            continue
+        if meta.get("sizeEstimate", 1000000) > 500000:
+            stats["oversized"] += 1
             continue
         headers = [
             h["value"]
             for h in meta.get("payload", {}).get("headers", [])
             if h["name"].lower() == "from"
         ]
-        if len(headers) != 1:
+        addresses = getaddresses(headers)
+        if len(headers) != 1 or len(addresses) != 1:
+            stats["invalid_sender"] += 1
             continue
-        sender = parseaddr(headers[0])[1].lower()
+        sender = addresses[0][1].lower()
         provider = senders.get(sender, "")
         domain = sender.partition("@")[2]
         if provider not in DOMAINS or not (
             domain == DOMAINS[provider] or domain.endswith("." + DOMAINS[provider])
         ):
+            stats["sender_not_approved"] += 1
             continue
+        stats["approved_sender"] += 1
         msg = get(
             path,
             format="full",
-            fields="id,labelIds,internalDate,payload(mimeType,filename,body/data,parts)",
+            fields="id,labelIds,internalDate,payload(mimeType,filename,body(data,attachmentId),parts)",
         )
         if msg.get("id") != mid or label not in msg.get("labelIds", []):
+            stats["label_or_id_changed"] += 1
             continue
-        part = plain_part(msg.get("payload", {}))
-        if not part:
-            continue
-        msg["payload"] = part
-        msg["live"] = True
-        for job in parse_alerts([msg], label, {mid: provider}):
-            # Alerts cannot prove original dates, and receipt is never a substitute.
-            jobs.setdefault(
-                job.external_id,
-                job.model_copy(
+        formats = set()
+        recognized = False
+        unique: set[str] = set()
+        for part in body_parts(msg.get("payload", {})):
+            formats.add(part["mimeType"])
+            envelope = {**msg, "payload": part, "live": True}
+            for job in parse_alerts([envelope], label, {mid: provider}):
+                recognized = True
+                if job.external_id not in unique and len(unique) >= 25:
+                    stats["message_limit"] += 1
+                    continue
+                unique.add(job.external_id)
+                if job.external_id in jobs:
+                    stats["repeated_link"] += 1
+                    continue
+                jobs[job.external_id] = job.model_copy(
                     update={
                         "posted": None,
                         "restrictions": "Email alert / verify employer evidence",
                     }
-                ),
+                )
+        for mime in formats:
+            stats[mime] += 1
+        if not formats:
+            stats["no_supported_body"] += 1
+        elif not recognized:
+            stats["no_valid_listing_or_public_url"] += 1
+        else:
+            stats["messages_with_jobs"] += 1
+    print(
+        "Gmail diagnostics (aggregate only)",
+        " ".join(
+            f"{k}={stats[k]}"
+            for k in sorted(
+                set(stats) | {"labelled", "approved_sender", "messages_with_jobs"}
             )
+        ),
+    )
     if selected.get("nextPageToken"):
         print(
             "Alert batch capped at 20. Older labelled messages remain unread by this run."
@@ -256,7 +348,7 @@ def read_label(api: httpx.Client, label: str, senders: dict[str, str]) -> list[L
 
 
 def read() -> list[Listing]:
-    prefs = json.loads((PRIVATE / "gmail-alerts.json").read_text(encoding="utf8"))
+    prefs = settings()
     token = token_request(
         {
             **credentials(),
@@ -264,13 +356,8 @@ def read() -> list[Listing]:
             "refresh_token": protect(TOKEN.read_text(encoding="ascii"), True),
         }
     )
-    with httpx.Client(
-        base_url="https://gmail.googleapis.com/gmail/v1/users/me/",
-        headers={"Authorization": "Bearer " + token["access_token"]},
-        timeout=20,
-        trust_env=False,
-        follow_redirects=False,
-    ) as api:
+    with mailbox(token["access_token"]) as api:
+        verify_account(api, prefs["account"])
         label = prefs.get("labelId")
         if not label:
             labels = (
@@ -282,9 +369,69 @@ def read() -> list[Listing]:
         return read_label(api, label, prefs["senders"])
 
 
+def setup() -> None:
+    path = PRIVATE / "gmail-alerts.json"
+    if path.exists() or not sys.stdin.isatty():
+        raise SystemExit(
+            "Use a local terminal. Edit existing private/gmail-alerts.json manually."
+        )
+    account = (
+        input("Expected primary Google email address (never enter a password): ")
+        .strip()
+        .lower()
+    )
+    senders: dict[str, str] = {}
+    print(
+        "Only enter approved job alert senders from LinkedIn, Indeed, MyJobMag or Jobberman."
+    )
+    while sender := input("Exact sender email (blank to finish): ").strip().lower():
+        domain = sender.partition("@")[2]
+        provider = next(
+            (
+                name
+                for name, host in DOMAINS.items()
+                if domain == host or domain.endswith("." + host)
+            ),
+            None,
+        )
+        if not provider:
+            raise SystemExit("Unsupported sender. Settings were not saved.")
+        senders[sender] = provider
+    prefs = {"account": account, "senders": senders}
+    validate(prefs)
+    PRIVATE.mkdir(exist_ok=True)
+    with path.open("x", encoding="utf8") as file:
+        json.dump(prefs, file, indent=2)
+    print("Saved private settings locally. No Google connection made.")
+
+
+def check() -> int:
+    ready = os.name == "nt"
+    print("Windows encryption platform:", "available" if ready else "unsupported")
+    for name, load in (
+        ("Desktop OAuth client", credentials),
+        ("Account and approved senders", settings),
+    ):
+        try:
+            load()
+            print(name, "configured")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            ready = False
+            print(name, "missing or invalid")
+    print("Local grant file:", "present, unverified" if TOKEN.is_file() else "absent")
+    return 0 if ready else 1
+
+
 if __name__ == "__main__":
     try:
-        connect()
+        if sys.argv[1:] == ["--check"]:
+            raise SystemExit(check())
+        if sys.argv[1:] == ["--setup"]:
+            setup()
+        elif sys.argv[1:] == ["--connect"]:
+            connect()
+        else:
+            raise SystemExit("Choose --setup, --check or --connect.")
     except Exception:  # noqa: BLE001 - avoid OAuth secrets in errors
         raise SystemExit(
             "Connection unavailable. Check local Desktop client, existing grant, consent and callback."
