@@ -497,3 +497,60 @@ def test_default_agrees_with_saved_preference() -> None:
     assert publication_days() == Preferences().days == 14
     for invalid in (True, 0, 8, -1, 31, "7"):
         assert publication_days(invalid) == 14
+
+
+@pytest.mark.parametrize(
+    ("title", "description", "expected"),
+    [
+        (
+            "Serverless Architect (AWS)",
+            "Design cloud infrastructure and maintain CI/CD.",
+            "Eligible",
+        ),
+        ("Principal Cloud Software Architect", "Build Terraform modules.", "Eligible"),
+        ("IT Operations Manager", "Own cloud infrastructure.", "Eligible"),
+        (
+            "Senior Backend Engineer",
+            "Take active ownership of DevOps responsibilities.",
+            "Eligible",
+        ),
+        ("Software Engineer - DevEx", "Automate CI/CD pipelines.", "Eligible"),
+        ("Backend Engineer", "Experience with AWS and Kubernetes.", "Outside scope"),
+        ("Partnerships Manager", "Manage AWS infrastructure.", "Outside scope"),
+        ("Product Manager", "Own cloud infrastructure.", "Outside scope"),
+        (
+            "SRE",
+            "This position can be hired in the following locations: Singapore Sydney Melbourne Why Example?",
+            "Incompatible location",
+        ),
+        (
+            "SRE",
+            "Hiring locations: Singapore, Sydney and Melbourne.",
+            "Incompatible location",
+        ),
+        (
+            "SRE",
+            "Hiring locations: Singapore, other regions on request.",
+            "Verify restrictions",
+        ),
+        ("SRE", "Hiring locations: Lagos, Singapore.", "Eligible"),
+        ("SRE", "Hiring locations: Singapore, Lagos.", "Eligible"),
+        ("SRE", "Hiring locations: South Africa.", "Verify restrictions"),
+        ("Backend Engineer", "You will not own cloud infrastructure.", "Outside scope"),
+        (
+            "IT Operations Manager",
+            "We never manage AWS infrastructure.",
+            "Outside scope",
+        ),
+        ("SRE", "Our offices are in Singapore and Sydney.", "Eligible"),
+    ],
+)
+def test_adjacent_and_worldwide(title: str, description: str, expected: str) -> None:
+    item = job(
+        title=title,
+        description=description,
+        location="Anywhere in the World",
+        remote=True,
+    )
+    assert observation(item)["rule"] == expected
+    assert classify(item, NOW) == expected

@@ -77,3 +77,7 @@ Use the hosted [Gemini 3.1 Flash-Lite model](https://ai.google.dev/gemini-api/do
 ### Discovery publication window · migration 01800
 
 Use the existing owner preference preferences.days (1, 3, 7, 14, 21 or 30), default 14. SQL reads it under owner isolation. The migration writes no profile data. Gate role and location at ingestion, then evaluate the rolling cutoff at query time so an old update cannot reset publication age. The Python classifier accepts the same days value for offline use. The internal Expired decision means outside the window, distinct from Closed. A contradictory publication history requires verification. Keep dated scan summaries historical. Apply the revised owner requirements over the original 168-hour guide.
+
+## 21 December 2026 — discovery evidence
+
+Require operational duties for adjacent titles. A vacancy-specific complete foreign hiring list overrides a worldwide feed label. Ambiguous lists stay in review. Reclassification of existing records remains a separate reviewed operation.

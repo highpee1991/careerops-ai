@@ -267,7 +267,28 @@ try {
 	);
 	const first = await current();
 	assert(first.facts.length === 4 && first.facts.every((f) => !f.verified));
-	assert((await (await get("/profile")).text()).includes("Skills: Linux"));
+	const masterPage = await (await get("/profile")).text();
+	assert(masterPage.includes("Open supporting evidence and history"));
+	const organize = new FormData();
+	organize.set("parent", first.id);
+	organize.set("action", "organize");
+	organize.set("payload", "{}");
+	const plan = await submit(organize);
+	assert.equal(plan.status, 200);
+	const { rows: claims } = await plan.json();
+	assert(
+		claims.some(
+			(c) =>
+				c.ids.includes(first.facts[0].id) &&
+				c.text.includes("Linux") &&
+				!c.verified,
+		),
+	);
+	assert(
+		(await (await get("/profile?section=skills")).text()).includes(
+			"Skills: Linux",
+		),
+	);
 	const file = `/storage/v1/object/career-masters/${first.master}`;
 	assert((await call(file, a.token)).ok);
 	assert(!(await call(file, b.token)).ok);

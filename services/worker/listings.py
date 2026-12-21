@@ -159,14 +159,18 @@ ROLE = re.compile(
 ADJACENT = re.compile(
     r"\b(?:technical support|production support|it support|support engineer|systems? engineer|sysadmin|"
     r"systems? administrator|deployment|technical operations|developer (?:platform|productivity|experience)|"
-    r"reliability|automation engineer|finops|infrastructure|platform operations)\b",
+    r"reliability|automation engineer|finops|infrastructure|platform operations|"
+    r"serverless architect|cloud software architect|it operations|devex|mlops|"
+    r"workplace engineering|linux kernel|cloud sme|ai compute|observability|"
+    r"container images|security automation|zero trust|ci/?cd)\b",
     re.IGNORECASE,
 )
 DUTY = re.compile(
     r"\b(?:deploy|provision|troubleshoot|administer|maintain|manag|operat|automat|monitor|"
-    r"configur|support|build|debug|implement|diagnos|resolv)\w*\b[^.!?;]{0,85}"
+    r"configur|support|build|debug|implement|diagnos|resolv|own|design)\w*\b[^.!?;]{0,85}"
     r"\b(?:cloud (?:infrastructure|services|platforms?|resources?|environments?|deployments?)|"
-    r"linux|aws|azure|gcp|terraform|kubernetes|k8s|docker|ci[ /-]*cd|infrastructure as code)\b",
+    r"linux|aws|azure|gcp|terraform|kubernetes|k8s|docker|ci[ /-]*cd|"
+    r"infrastructure[ -]as[ -]code|gpu clusters?|container images?)\b",
     re.IGNORECASE,
 )
 UNRELATED = re.compile(
@@ -187,6 +191,43 @@ FOREIGN_OFFICE_LIST = re.compile(
 )
 
 
+ENGINEERING = re.compile(
+    r"\b(?:engineer\w*|architect|developer|technical lead)\b", re.IGNORECASE
+)
+OPERATIONS = re.compile(
+    r"\b(?:own|operate|maintain|provision|administer|automate|manage|run|build|"
+    r"take (?:active )?ownership of) (?:the |our |production |shared )*"
+    r"(?:devops responsibilities|(?:kubernetes|gpu|eks|gke|aks) clusters?|"
+    r"(?:cloud|aws|azure|gcp) infrastructure|ci[ /-]*cd pipelines?|"
+    r"terraform modules?|linux servers?|container image pipelines?)\b",
+    re.IGNORECASE,
+)
+HIRING_LIST = re.compile(
+    r"\b(?:can (?:only )?be hired in (?:the )?following locations?|"
+    r"(?:eligible |permitted )?hiring locations?|only hiring in)\s*[:-]\s*",
+    re.IGNORECASE,
+)
+FOREIGN_HIRING_SITE = (
+    rf"(?:{FOREIGN_OFFICE}|sydney|melbourne|canada|usa|uk|spain|ireland)"
+)
+FOREIGN_HIRING_LIST = re.compile(
+    rf"{FOREIGN_HIRING_SITE}(?:(?:\s*,\s*|\s+(?:and |or )?){FOREIGN_HIRING_SITE}){{0,15}}"
+    r"(?=$|[.!?](?:\s|$)|\s+(?:why \w+|about the role|what you.ll do)\b)",
+    re.IGNORECASE,
+)
+
+
+def has_duty(pattern: re.Pattern[str], description: str) -> bool:
+    return any(
+        not re.search(
+            r"\b(?:not|never|no need to|won't|don't|doesn't)\s+(?:be required to\s+)?$",
+            description[max(0, match.start() - 40) : match.start()],
+            re.IGNORECASE,
+        )
+        for match in pattern.finditer(description)
+    )
+
+
 def gate(j: Listing) -> str:
     title = j.title.lower()
     if re.search(
@@ -198,7 +239,9 @@ def gate(j: Listing) -> str:
     ):
         return "Internship"
     if UNRELATED.search(title) or not (
-        ROLE.search(title) or (ADJACENT.search(title) and DUTY.search(j.description))
+        ROLE.search(title)
+        or (ADJACENT.search(title) and has_duty(DUTY, j.description))
+        or (ENGINEERING.search(title) and has_duty(OPERATIONS, j.description))
     ):
         return "Outside scope"
     loc = j.location.lower()
@@ -224,6 +267,19 @@ def gate(j: Listing) -> str:
         return "Incompatible location"
     body = f"{loc} {title} {j.description.lower()} {j.restrictions.lower()}"
     body = re.sub(r"\bu\.s\.(?:a\.)?", "us", body)
+    # A vacancy-specific hiring list takes precedence over a global feed label.
+    uncertain_hiring = False
+    for field in (j.description, j.restrictions, j.location):
+        for hiring in HIRING_LIST.finditer(field):
+            sites = field[hiring.end() :].strip()
+            if FOREIGN_HIRING_LIST.match(sites):
+                return "Incompatible location"
+            if not re.search(
+                r"(?:^|,\s*|\s+(?:and|or)\s+)(?:nigeria|lagos|abuja|worldwide|africa)(?=$|[,.!]|\s+(?:and|or)\b)",
+                re.split(r"[.!?;]", sites, maxsplit=1)[0].strip(),
+                re.IGNORECASE,
+            ):
+                uncertain_hiring = True
     if re.search(
         r"\b(?:must be (?:a )?(?:us|usa|united states) (?:citizen|resident)|(?:us|usa|united states) (?:residency|residence) required)\b",
         body,
@@ -327,6 +383,8 @@ def gate(j: Listing) -> str:
         r"\b(?:restricted to|candidates (?:in|from)|must (?:live|reside|work)|only (?:hiring|considering|accepting)|limited to|eligible countries|country list)\b",
         body,
     ):
+        return "Verify restrictions"
+    if uncertain_hiring:
         return "Verify restrictions"
     if j.arrangement.lower() in ("hybrid", "onsite", "on-site") and not nigeria:
         return "Verify location"
