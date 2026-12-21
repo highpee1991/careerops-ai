@@ -153,3 +153,7 @@ Next task is to verify the synthetic skills evidence in the accepted profile int
 Main after c44ce48. The default page loads organized rows asynchronously. The isolated D1 profile check now verifies the source ID and unapproved Linux claim from organize and the original line in the skills editor. Full test passed including restart and private history. Run $env:CAREEROPS_DISCOVERY_TEST='1' then npm.cmd run test:profile only with the isolated D1 stack.
 
 Added duty-based adjacent engineering review and vacancy hiring-list checks. Complete recognized foreign-only hiring lists override worldwide labels. Unrecognized lists require verification. 189 worker tests passed including 17 new synthetic cases. Ruff and strict mypy passed. No historical writes, real profile changes, source refresh or provider access. GitHub Actions must be checked for the pushed SHA via git rev-parse HEAD. Next task after CI is a read-only comparison of the revised rules with the 105 private audit decisions before any source refresh. Coverage and connector work remain pending.
+
+### Hosted CI follow-up on main, 21 December
+
+Pushed c44ce48 and d42efe9. Run 50727384158 failed TS2307 before build. The profile stylesheet was tracked but framework types depended on generated next-env.d.ts. Added apps/web/framework.d.ts referencing Next types. Reproduced one error with generated files excluded, then zero after the fix. Check the replacement run for git rev-parse HEAD before the offline audit.
