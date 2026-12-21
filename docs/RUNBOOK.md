@@ -212,3 +212,13 @@ Inspect Get-Content private/daily.jsonl -Tail 4 and source_runs. Exit 0 means co
 ## Verify migration 01800 locally
 
 Already applied on the working database on 20 December 2026. Use node_modules\.bin\supabase.cmd migration list --local to confirm the ledger. Do not replay an applied migration. Check the publication window on the dashboard and compare search_counts with discovery_filters grouped by decision in the same owner context. Active plus review plus outside window plus other exclusions must equal total. Today counts first discovery. No source scan, credential access or profile save is needed. Do not treat historical eligibility flags as current validation.
+
+## Saving provider results
+
+Open Jooble leads or Google Jobs leads on the dashboard. Both include eligible and review records with the original source links. Google Jobs can include alternate application links under Listing and source evidence. A provider age label describes the time of capture and cannot prove original publication. Verify original dates, work rights, requirements and deadlines before using the links.
+
+For an intentional live import on the local owner stack, run npm.cmd run discover:providers once. It runs Jooble and SerpApi independently and compares results locally. Each honors pauses, cooldowns and budgets. No scheduler is enabled. The default Jooble rotation uses four distinct first pages before pagination. Google Jobs uses one Nigeria and one remote search plus the free quota lookup. Results already received can be saved even if a later request fails. Check Source status before repeating a scan. Do not reset the private request ledger.
+
+## Discovery review on 21 December 2026
+
+Apply migration 01900 after 01800 before starting the updated web build. Run supabase/tests/discovery.sql on the isolated test database. Inspect public.discovery_review in owner context. Manual evidence is appended to public.vacancy_checks with job_id, availability and HTTPS evidence_url. Supply board and requisition together only after checking the exact employer URL and identity. Checks have no dashboard editor. Never edit the original date to match an update. Verify the three review filters after npm.cmd run build and npm.cmd run start -w web.

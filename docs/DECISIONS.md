@@ -89,3 +89,7 @@ The owner authorized one Jooble Nigeria search and one SerpApi account check on 
 ## Duty-based discovery · 21 December 2026
 
 Search phrases guide retrieval. New automated and manually captured opportunities are assessed locally without a title allowlist. Both categories require duties supported by approved evidence. Direct fit requires employment evidence for a core operational duty. Adjacent / pathway explains how a matching duty could build on transferable experience. Project work, skills and labs never establish professional tenure. Version changes suppress stale fit explanations. Compatibility, geography, work authorization and publication confidence remain separate. No internal transfer or progression is assumed.
+
+## Discovery review on 21 December 2026
+
+Migration 01900 separates time-stamped application observations from rolling publication confidence. Use seven days as the initial recheck interval for application evidence. Explicit closure overrides a prior visible form. Aging alone never closes a job. Require a unique checked board and requisition plus matching identity for the additional cross-source join. Preserve version conflicts for review.

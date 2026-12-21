@@ -101,10 +101,35 @@ begin
  or not exists(select from public.discovery_health where source='serpapi' and outcome='success')
  then raise exception 'Missing search source health'; end if;
 end $$;
+do $$
+declare j jsonb:='{"identity":"fixture-employer","canonical":"https://example.org/origin","external_id":"fixture-review","rule":"Eligible","closed":false}';
+ target uuid;
+begin
+ perform public.record_listings('jooble',jsonb_build_array(j));
+ select job_id into strict target from public.job_origins where source='jooble' and external_id='fixture-review';
+ insert into public.vacancy_checks(job_id,availability,evidence_url,board,requisition)
+ values(target,'Form visible','https://job-boards.greenhouse.io/demo/jobs/123','greenhouse:demo','123');
+ if not exists(select from public.discovery_review where id=target and availability='Form visible'
+   and freshness='Date unknown' and decision='Verify date') then raise exception 'Unverified date promoted';end if;
+ j:=j||jsonb_build_object('external_id','123','canonical','https://job-boards.greenhouse.io/demo/jobs/123',
+    'early',now()-interval '45 days','late',now()-interval '45 days');
+ perform public.record_listings('greenhouse:demo',jsonb_build_array(j));
+ if not exists(select from public.discovery_review where id=target and availability='Form visible'
+   and freshness='Outside window' and decision='Expired' and employer_date is not null
+   and jsonb_array_length(sources)=2) then raise exception 'Employer match or age treated as closure';end if;
+ perform public.record_listings('greenhouse:demo',jsonb_build_array(j||jsonb_build_object('early',now(),'late',now())));
+ if not exists(select from public.discovery_review where id=target and freshness='Conflicting dates')
+ then raise exception 'Date conflict ignored';end if;
+ perform public.record_listings('greenhouse:demo',jsonb_build_array(j||'{"closed":true}'));
+ if not exists(select from public.discovery_review where id=target and availability='Closed')
+ then raise exception 'Closed listing marked open';end if;
+end $$;
 select set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
 do $$ begin
  if exists(select from public.discovery_health) or exists(select from public.source_yield) or exists(select from public.discovery) or exists(select from public.job_versions) or exists(select from public.source_health)
  then raise exception 'Owner isolation'; end if;
+ if exists(select from public.vacancy_checks) or exists(select from public.discovery_review)
+ then raise exception 'Check visibility';end if;
  begin
  insert into public.source_runs(source,outcome) values('test','running');
  raise exception 'Unexpected insert';

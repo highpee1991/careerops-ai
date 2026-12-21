@@ -64,6 +64,11 @@ function OpportunityEvidence({
 }
 
 type Row = Match & {
+	availability: string;
+	freshness: string;
+	checked_at: string | null;
+	evidence_url: string | null;
+	employer_date: string | null;
 	id: string;
 	coverage: number | null;
 	present: string[] | null;
@@ -80,7 +85,13 @@ type Row = Match & {
 		company: string;
 		location: string;
 		description: string;
-		provider_details?: { partial: boolean; source: string; snippet: string };
+		provider_details?: {
+			partial: boolean;
+			source: string;
+			snippet: string;
+			posted_label?: string;
+			apply_options?: { title: string; link: string }[];
+		};
 		remote: boolean;
 	};
 };
@@ -132,6 +143,14 @@ const views: Record<string, string> = {
 		decisions.map((d) => [d, `decision=eq.${encodeURIComponent(d)}`]),
 	),
 	"All leads": "or=(decision.eq.Eligible,decision.like.Verify*)",
+	"Application forms": "availability=eq.Form%20visible",
+	"Forms without verified dates":
+		"availability=eq.Form%20visible&freshness=in.(Date%20unknown,Date%20uncertain,Conflicting%20dates)",
+	"Reviewed leads": "checked_at=not.is.null",
+	"Jooble leads":
+		"providers=ilike.*jooble*&or=(decision.eq.Eligible,decision.like.Verify*)",
+	"Google Jobs leads":
+		"providers=ilike.*serpapi*&or=(decision.eq.Eligible,decision.like.Verify*)",
 	"Direct fit":
 		"decision=eq.Eligible&current_data->opportunity->>category=eq.Direct%20fit",
 	"Adjacent / pathway":
@@ -241,7 +260,7 @@ export default async function Discovery({
 			);
 		const [jobs, runs, stats, performance, daily] = await Promise.all([
 			api(
-				`/rest/v1/discovery_filters?${job ? `id=eq.${job}` : views[view]}&${filters}&order=latest.desc.nullslast,id&limit=11&offset=${(page - 1) * 10}`,
+				`/rest/v1/discovery_review?${job ? `id=eq.${job}` : views[view]}&${filters}&order=latest.desc.nullslast,first_seen_at.desc,id&limit=11&offset=${(page - 1) * 10}`,
 				token,
 			),
 			api("/rest/v1/discovery_health?order=source", token),
@@ -447,6 +466,23 @@ export default async function Discovery({
 						</a>
 					))}
 			</nav>
+			{[
+				"Application forms",
+				"Forms without verified dates",
+				"Reviewed leads",
+			].includes(view) && (
+				<p>
+					Form visible means the application form was present when checked.
+					Confirm it is still accepting applications. Publication age and
+					profile fit are assessed separately.
+				</p>
+			)}
+			{(view === "Jooble leads" || view === "Google Jobs leads") && (
+				<p>
+					These leads include unverified jobs. Open the listing to check the
+					original date, location restrictions and application deadline.
+				</p>
+			)}
 			{!rows.length && (
 				<p>
 					{health.length
@@ -471,6 +507,38 @@ export default async function Discovery({
 						{!hidden && (
 							<>
 								<h2>{j.title}</h2>
+								<div className="my-3 grid gap-2 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
+									<div>
+										<strong>Applications</strong>
+										<p>{row.availability}</p>
+										{row.checked_at && (
+											<small>Checked {date(row.checked_at)}</small>
+										)}
+										{row.evidence_url && safe(row.evidence_url) && (
+											<p>
+												<a
+													href={row.evidence_url}
+													target="_blank"
+													rel="noreferrer"
+												>
+													{row.availability === "Form visible"
+														? "View application form"
+														: "Check listing evidence"}{" "}
+													↗
+												</a>
+											</p>
+										)}
+									</div>
+									<div>
+										<strong>Freshness</strong>
+										<p>{row.freshness}</p>
+										{row.employer_date && (
+											<small>
+												Greenhouse first publication · {date(row.employer_date)}
+											</small>
+										)}
+									</div>
+								</div>
 								<OpportunityEvidence fit={j.opportunity} profile={profileId} />
 								{!j.opportunity && row.present && row.missing && (
 									<div className="my-3 p-4 rounded-xl bg-slate-50">
@@ -520,6 +588,13 @@ export default async function Discovery({
 								: "unconfirmed or approximate"}{" "}
 							· First seen {date(row.first_seen_at)}
 						</p>
+						{!hidden &&
+							typeof j.provider_details?.posted_label === "string" && (
+								<p>
+									Provider age label at capture:{" "}
+									{j.provider_details.posted_label} (unverified)
+								</p>
+							)}
 						{!hidden && (
 							<>
 								<div className="flex gap-4 my-3">
@@ -559,6 +634,23 @@ export default async function Discovery({
 											. Verify against the original posting.
 										</p>
 									)}
+									{j.provider_details?.apply_options
+										?.filter(
+											(option, index, options) =>
+												safe(option.link) &&
+												options.findIndex(
+													(other) => other.link === option.link,
+												) === index &&
+												!row.sources.some((s) => s.url === option.link),
+										)
+										.map((option) => (
+											<p key={option.link}>
+												<a href={option.link} target="_blank" rel="noreferrer">
+													View listing on {option.title || "another job board"}{" "}
+													↗
+												</a>
+											</p>
+										))}
 									{typeof j.provider_details?.snippet === "string" &&
 										j.provider_details.snippet && (
 											<p>Provider snippet — {j.provider_details.snippet}</p>

@@ -19,7 +19,7 @@ ACTIVITIES = {
     "IT operations": r"it operations|it services?|technology operations|it infrastructure|it assets?|it systems?",
     "technical leadership": r"(?:engineering|it|technical|software|support) teams?|it leadership|technical staff",
     "project delivery": r"(?:software|it|technical|technology|infrastructure) projects?|project delivery|project management|project timelines?",
-    "application operations": r"(?:maintain|deploy|monitor|support|troubleshoot)\w* (?:production |business )?(?:software )?applications?|production systems?",
+    "application operations": r"(?:maintain|deploy|monitor|support|troubleshoot)\w* (?:production |business )?(?:software )?applications?\b(?! to\b)|production systems?",
     "access administration": r"access control|access management|permissions?|identity management|user provisioning",
     "network operations": r"network (?:devices?|operations|connectivity|infrastructure|services?|administration)|routers?|switches?",
 }
@@ -52,6 +52,7 @@ GENERIC = {
     "collaboration",
     "production",
     "automation",
+    "deployment",
     "DevOps",
     "SRE",
     "security",
@@ -63,11 +64,18 @@ GENERIC = {
     "LLM",
 }
 NONWORK = re.compile(
+    r"\b(?:strategic partnerships?|(?:aws|azure|gcp|vendor|partner) relationships?|provisioned (?:aws )?workspace|track record of (?:selling|driving revenue))\b|"
     r"\b(?:selling|sell|marketing|advertis\w*|recruit\w*|sales|prospecting|payroll|brand awareness|cold calling|our clients|our product|we are a|we provide|customer relationships|commission targets?)\b",
     re.IGNORECASE,
 )
 SENIOR = re.compile(
     r"\b(?:senior|sr\.?|principal|staff|director|head of|lead|manager)\b", re.IGNORECASE
+)
+TECH_HINT = re.compile(
+    r"\b(?:devops|sre|site reliability|linux|cloud infrastructure|backend|frontend|software|"
+    r"technical support|platform engineering|IT support|IT operations|systems? admin\w*|"
+    r"information technology|cybersecurity|network support|forward deployed|QA automation)\b",
+    re.IGNORECASE,
 )
 
 
@@ -133,6 +141,20 @@ def assess(
     location = gate(j, check_role=False)
     snippet = (j.provider_details or {}).get("snippet")
     text = j.description + "\n" + (snippet if isinstance(snippet, str) else "")
+    # A syndicator's title-only advert supplies no duties. Never use its title as proof.
+    if (
+        j.capture_source == "jooble"
+        and not j.description
+        and re.match(
+            r"\s*we are recruiting to fill the position below:\s*job title:",
+            text,
+            re.IGNORECASE,
+        )
+        and not re.search(
+            r"\b(?:responsibilities|duties|requirements)\b", text, re.IGNORECASE
+        )
+    ):
+        text = ""
     duties: set[str] = set()
     required: set[str] = set()
     examples: dict[str, str] = {}
@@ -148,6 +170,12 @@ def assess(
             required.update(capabilities(clause))
         for action in ACTION.finditer(clause):
             fragment = clause[action.start() : action.end() + 120]
+            if re.match(
+                r"(?:track record|development experience|management experience|leadership experience)\b",
+                fragment,
+                re.IGNORECASE,
+            ):
+                continue
             found = capabilities(fragment)
             if re.match(
                 r"(?:deploy|automat|maintain|build|manag|operate|administ|configure|provision|implement|monitor|own|run|optim|troubleshoot)",
@@ -213,14 +241,41 @@ def assess(
             if (years or required_gaps or level_gap) and rule == "Eligible":
                 rule = "Verify fit"
         elif (
+            not TECH_HINT.search(j.title)
+            and text.strip()
+            and capabilities(text)
+            <= {
+                "Agile",
+                "Scrum",
+                "Tableau",
+                "Power BI",
+                "project delivery",
+                "data engineering",
+            }
+            and not re.search(
+                r"\b(?:technical|software|IT|infrastructure) projects?\b",
+                text,
+                re.IGNORECASE,
+            )
+        ):
+            rule = "Outside scope"
+        elif (
             duties
             or required
-            or not text.strip()
             or (
-                not NONWORK.search(text)
+                not text.strip()
+                and (
+                    not j.provider_details
+                    or TECH_HINT.search(j.title)
+                    or capabilities(j.title)
+                )
+            )
+            or (
+                text.strip()
+                and not NONWORK.search(text)
                 and not NEGATIVE.search(text)
                 and not UNSAFE.search(text)
-                and (j.provider_details or capabilities(text))
+                and (capabilities(text) or TECH_HINT.search(j.title))
             )
         ):
             risks.append(

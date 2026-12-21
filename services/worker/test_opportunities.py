@@ -45,6 +45,34 @@ PROFILE: dict[str, Any] = {
 
 
 @pytest.mark.parametrize(
+    "duties",
+    [
+        "Manage Azure relationships.",
+        "Development experience in Azure.",
+        "Track record with Azure.",
+        "Manage strategic partnerships with Azure.",
+    ],
+)
+def test_incidental_cloud_reference(duties: str) -> None:
+    data = observation(job(title="Business partner", description=duties), PROFILE)
+    assert data["rule"] in {"Outside scope", "Verify fit"}
+    assert not data["opportunity"]["category"]
+    assert not data["opportunity"]["evidence"]
+
+
+def test_title_limits_worldwide_feed() -> None:
+    data = observation(
+        job(
+            title="Platform Engineer | Sweden | Remote",
+            location="Anywhere in the World",
+            description="Deploy Azure.",
+        ),
+        PROFILE,
+    )
+    assert data["rule"] == "Incompatible location"
+
+
+@pytest.mark.parametrize(
     ("title", "duties", "expected"),
     [
         ("Resource specialist", "Provision Azure infrastructure.", "Direct fit"),
@@ -142,7 +170,7 @@ def test_query_rotation(monkeypatch: pytest.MonkeyPatch) -> None:
         pool = ["a novel discipline", "service delivery", "quality assurance"]
         monkeypatch.setitem(POLICY[source], "queries", pool)
         pages = [rotation(source, i) for i in range(3)]
-        assert all(len(page) == 2 for page in pages)
+        assert all(len(page) == (3 if source == "jooble" else 2) for page in pages)
         assert all(any(q in item for page in pages for item in page) for q in pool)
         if source == "serpapi":
             assert all(
@@ -204,3 +232,43 @@ def test_provider_runner_assessment(
     assert saved[0]["rule"] == "Eligible"
     assert saved[0]["opportunity"]["category"] == "Adjacent / pathway"
     assert PROFILE["facts"][0]["text"] not in json.dumps(saved)
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("Site Reliability Engineer at Example", "Verify fit"),
+        ("DevOps and Automation Engineer", "Verify fit"),
+        ("Civil Engineer", "Outside scope"),
+        ("Software Engineering Intern", "Internship"),
+    ],
+)
+def test_short_advert(title: str, expected: str) -> None:
+    listing = job(
+        title=title,
+        capture_source="jooble",
+        provider_details={
+            "snippet": "We are recruiting to fill the position below: Job Title: "
+            + title
+            + " Location: Lagos"
+        },
+    )
+    result = observation(listing, PROFILE)
+    assert result["rule"] == expected
+    assert (
+        not result["opportunity"]["category"] and not result["opportunity"]["evidence"]
+    )
+
+
+def test_lekki_worksite() -> None:
+    item = job(location="Lekki", description="Maintain Linux servers.")
+    assert observation(item, PROFILE)["rule"] == "Eligible"
+
+
+@pytest.mark.parametrize("tool", ["Agile", "Tableau", "Power BI"])
+def test_tool_alone_does_not_establish_fit(tool: str) -> None:
+    listing = job(
+        title="Account Representative",
+        description=f"Experience with {tool} is required.",
+    )
+    assert observation(listing, PROFILE)["rule"] == "Outside scope"

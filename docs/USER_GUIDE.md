@@ -25,3 +25,13 @@ The Edge synthetic transfer passed previously. Chrome's automated unpacked load 
 
 Search phrases guide retrieval. New automated and manually captured opportunities are assessed locally without a title allowlist. Both categories require duties supported by approved evidence. Direct fit requires employment evidence for a core operational duty. Adjacent / pathway explains how a matching duty could build on transferable experience. Project work, skills and labs never establish professional tenure. Version changes suppress stale fit explanations. Compatibility, geography, work authorization and publication confidence remain separate. No internal transfer or progression is assumed.
 On the dashboard open Direct fit or Adjacent / pathway to see eligible listings for the current profile. Read the duty excerpts, approved evidence contexts and gaps. Open Needs Verification for uncertain requirements, timing or location. All leads sorts by publication time with unknown dates last. Older unassessed records can still appear there.
+
+## Saving provider results
+
+Open Jooble leads or Google Jobs leads on the dashboard. Both include eligible and review records with the original source links. Google Jobs can include alternate application links under Listing and source evidence. A provider age label describes the time of capture and cannot prove original publication. Verify original dates, work rights, requirements and deadlines before using the links.
+
+For an intentional live import on the local owner stack, run npm.cmd run discover:providers once. It runs Jooble and SerpApi independently and compares results locally. Each honors pauses, cooldowns and budgets. No scheduler is enabled. The default Jooble rotation uses four distinct first pages before pagination. Google Jobs uses one Nigeria and one remote search plus the free quota lookup. Results already received can be saved even if a later request fails. Check Source status before repeating a scan. Do not reset the private request ledger.
+
+## Discovery review on 21 December 2026
+
+On the dashboard select Application forms, Forms without verified dates or Reviewed leads. Check both Applications and Freshness. A visible form can belong to an old job. Advertised means a listing was observed without a confirmed form. Recheck means the observation is over seven days old. Follow the evidence link and confirm requirements, geography and deadline before applying manually.

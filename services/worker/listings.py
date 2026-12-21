@@ -255,6 +255,12 @@ def gate(j: Listing, *, check_role: bool = True) -> str:
     ):
         return "Outside scope"
     loc = j.location.lower()
+    # Some remote feeds label the entire board worldwide despite a narrower job title.
+    if re.search(
+        r"\|\s*(?:sweden|spain|ireland|germany|uk|united kingdom|usa?|canada|united states)\s*\|\s*remote\s*$",
+        title,
+    ):
+        return "Incompatible location"
     # Permit an explicit worksite when a feed supplies only the arrangement.
     if loc in {"", "on-site", "onsite", "hybrid", "in-office", "remote"}:
         worksite = re.search(
@@ -343,7 +349,7 @@ def gate(j: Listing, *, check_role: bool = True) -> str:
         return "Incompatible location"
     nigeria = bool(
         re.search(
-            r"\b(nigeria|lagos|abuja|port harcourt|ibadan|enugu|ilorin|kano|kaduna|benin city|abeokuta|uyo|owerri)\b",
+            r"\b(nigeria|lagos|lekki|ikeja|abuja|port harcourt|ibadan|enugu|ilorin|kano|kaduna|benin city|abeokuta|uyo|owerri)\b",
             loc,
         )
     )

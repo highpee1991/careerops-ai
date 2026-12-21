@@ -58,9 +58,9 @@ The installed client from config/client_secret.json was copied to private/gmail-
 
 ## Explicit discovery providers · 21 December 2026
 
-Set JOOBLE_API_KEY and SERPAPI_API_KEY only in ignored private/.env or in the worker environment. Environment variables take precedence. No web configuration or schema migration is required. The 21 December probe verified Jooble Nigeria search access and SerpApi account access only. No Google Jobs search was sent. Recheck free quota before future searches. The earlier public pricing estimates do not determine search allowance.
+Set JOOBLE_API_KEY and SERPAPI_API_KEY only in ignored private/.env or in the worker environment. Environment variables take precedence. No web configuration or schema migration is required. Separate 21 December checks verified Jooble Nigeria, SerpApi account access and one Google Jobs Nigeria page. Recheck free quota before future searches. The earlier public pricing estimates do not determine search allowance.
 
-The runner skips both sources in untargeted and scheduled scans. Use the existing local owner stack. Source pauses, cooldowns and the shared page budget still apply. No CV, personal identifier, profile query or application is sent to a provider. Edit the queries array for each provider to configure public search terms across job categories. A UTC-day rotation chooses two phrases per pool before pagination. Repeating a scan that day repeats the phrases. See config/sources.json for queries, pages, daily_requests and cooldown_hours.
+The runner skips both sources in untargeted and scheduled scans. Use the existing local owner stack. Source pauses, cooldowns and the shared page budget still apply. No CV, personal identifier, profile query or application is sent to a provider. Edit the queries array for each provider to configure public search terms across job categories. The UTC-day rotation chooses four Jooble phrases and two SerpApi phrases before pagination. Repeating a scan that day repeats the phrases. See config/sources.json for queries, pages, daily_requests and cooldown_hours.
 
 | Provider | Behavior and limits |
 |---|---|
@@ -84,3 +84,9 @@ npm.cmd run discover -- --source serpapi --search-pages 1
 ```
 
 Omitting the page override permits the configured multi-query run. Inspect Needs verification, the original job links and Listing and source evidence. Jooble update times, relative age labels and search timestamps cannot establish original publication. Unclear remote eligibility remains under review. No job pages are downloaded. Unusable links or missing required employer, title or ID are reported as invalid. Matching IDs keep their query history within a scan. Across providers the existing identity plus canonical URL or substantial identical description rule applies. Different links and shortened descriptions can prevent a safe merge.
+
+## Saving provider results
+
+Open Jooble leads or Google Jobs leads on the dashboard. Both include eligible and review records with the original source links. Google Jobs can include alternate application links under Listing and source evidence. A provider age label describes the time of capture and cannot prove original publication. Verify original dates, work rights, requirements and deadlines before using the links.
+
+For an intentional live import on the local owner stack, run npm.cmd run discover:providers once. It runs Jooble and SerpApi independently and compares results locally. Each honors pauses, cooldowns and budgets. No scheduler is enabled. The default Jooble rotation uses four distinct first pages before pagination. Google Jobs uses one Nigeria and one remote search plus the free quota lookup. Results already received can be saved even if a later request fails. Check Source status before repeating a scan. Do not reset the private request ledger.

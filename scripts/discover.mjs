@@ -38,10 +38,23 @@ const run = (args) =>
 		},
 	});
 const mode = process.argv[2];
-if (mode !== "--compare")
+if (mode === "--providers") {
+	assert(process.argv.length === 3, "Use --providers without extra arguments");
+	for (const source of ["jooble", "serpapi"]) {
+		const result = run([
+			"services/worker/discover.py",
+			"--live",
+			"--source",
+			source,
+		]);
+		if (result.status !== 0) process.exitCode = 1;
+	}
+} else if (mode !== "--compare")
 	process.exitCode =
 		run(["services/worker/discover.py", ...process.argv.slice(2)]).status ?? 1;
-if (["--compare", "--live", "--manual", "--alerts"].includes(mode)) {
+if (
+	["--compare", "--live", "--providers", "--manual", "--alerts"].includes(mode)
+) {
 	const result = run(["services/worker/keywords.py"]);
 	if (result.status !== 0) process.exitCode = 1;
 }

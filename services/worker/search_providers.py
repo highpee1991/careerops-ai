@@ -51,7 +51,7 @@ def reserve(source: str, limit: int) -> bool:
 
 def request(transport: httpx.BaseTransport, req: httpx.Request) -> dict[str, Any]:
     # Direct transport avoids HTTP client's INFO request URL logging and redirects.
-    req.extensions["timeout"] = httpx.Timeout(15).as_dict()
+    req.extensions["timeout"] = httpx.Timeout(15, read=35).as_dict()
     response = transport.handle_request(req)
     try:
         if response.status_code != 200:
@@ -209,7 +209,7 @@ def page(
 
 
 def rotation(source: str, day: int) -> list[str]:
-    """Rotate two searches per UTC day without increasing request limits."""
+    """Diversify first pages before following pagination within the same budget."""
     pool = list(
         dict.fromkeys(q.strip() for q in POLICY[source]["queries"] if q.strip())
     )
@@ -220,7 +220,8 @@ def rotation(source: str, day: int) -> list[str]:
             pool[day % len(pool)] + " Nigeria",
             "remote " + pool[(day + 1) % len(pool)] + " worldwide",
         ]
-    return [pool[(day * 2 + i) % len(pool)] for i in range(min(2, len(pool)))]
+    width = min(len(pool), int(POLICY[source].get("queries_per_run", 2)))
+    return [pool[(day * width + i) % len(pool)] for i in range(width)]
 
 
 def search(
@@ -291,6 +292,15 @@ def search(
             out.problem = "Search budget reached"
     except Failure as exc:
         out.problem = str(exc)
+        out.failed = True
+    except httpx.TimeoutException:
+        out.problem = "Provider timeout"
+        out.failed = True
+    except httpx.TransportError:
+        out.problem = "Provider connection failed"
+        out.failed = True
+    except (json.JSONDecodeError, UnicodeError):
+        out.problem = "Invalid provider JSON"
         out.failed = True
     except Exception:  # noqa: BLE001 - exceptions can contain credential-bearing URLs
         out.problem = "Provider connection, configuration or response failure"

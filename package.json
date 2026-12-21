@@ -18,6 +18,7 @@
     "supabase": "supabase",
     "compare": "node scripts/discover.mjs --compare",
     "discover": "node scripts/discover.mjs --live",
+    "discover:providers": "node scripts/discover.mjs --providers",
     "gmail:connect": ".venv/Scripts/python.exe services/worker/gmail_reader.py",
     "gmail:read": "node scripts/discover.mjs --alerts",
     "register:board": "node scripts/discover.mjs --register",

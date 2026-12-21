@@ -241,3 +241,35 @@ Next provider task is a separately authorized single Google Jobs results page af
 Provider commit e1cf32c passed GitHub Actions run 50732129303. This checkpoint includes the remaining duty-based discovery, approved evidence, dashboard, regression and documentation changes. Find its SHA with git log -1 --oneline -- services/worker/opportunities.py. Earlier pending-commit notes are historical. The combined worker suite passed 259 tests, and isolated D1 checks verified review status and dashboard routes. No additional provider requests or historical updates.
 
 Next task is a read-only comparison with the 105 cached audit records before changing historical classifications. Run .venv\Scripts\python.exe -m pytest -q services/worker/test_opportunities.py first. Live Google Jobs verification remains pending separate authorization.
+
+## SerpApi live page verified on main acd5d308390466fce07d5bf933c68dbcf0255490, 21 December 2026
+
+The owner authorized this one-page check. Free account preflight returned HTTP 200 with 249 searches available before the search. Google Jobs returned HTTP 200 for IT leadership Nigeria, location Nigeria, gl=ng, hl=en. Ten unique results normalized, zero invalid and zero duplicates. All had IDs, attribution, employer, location, description, apply options and an HTTPS link. No links were opened. Six had posting labels. None supplied a reliable original publication date. Five passed geography alone, two required restriction checks and three needed location checks. No fit, freshness or application eligibility was established. Partial means another page was available and the one-page cap stopped pagination.
+
+All 41 mocked provider tests passed. No retry, additional search, post-search quota lookup, saved listings, profile access or provider key output. Only the local request counter changed outside these notes. Safe check is .venv\Scripts\python.exe -m pytest -q services/worker/test_search_providers.py. Next task is a read-only comparison of the 105 cached audit decisions with the pathway classifier. Wider live discovery remains pending.
+
+## Saved discovery results on main acd5d30, 21 December 2026
+
+Owner requested actual additions. Baseline 401 saved, 44 review, zero eligible. Jooble returned 40 results over four pages, 17 duplicates, 23 new jobs. Google Jobs returned ten unique jobs before the second search failed with a generic transport or response error. The first page persisted and the failed source status was retained. No retry. The free allowance was checked first and the local SerpApi daily budget was exhausted. Four approved Greenhouse boards added 37 records. Only the 70 new records were reassessed. Updated 22 classification and explanation fields without changing profile data or the 401 older vacancies.
+
+Final 471 saved, 55 review, 265 outside window, 151 otherwise excluded and zero eligible. Of 70 additions, 11 are review leads (8 Jooble, 2 Google Jobs, 1 Moniepoint), 28 outside window, 31 otherwise excluded. None of the 33 aggregator listings had a verified original date. No job was submitted. Provider links and relative ages need independent confirmation. Source-run counters reflect ingestion, dashboard counts reflect corrections.
+
+Local edits diversify Jooble first pages, narrow the broad IT leadership phrase, report transport errors safely, preserve incomplete technical ads for review, improve location recognition, reject weak signals, and add provider views and a manual two-source command. 268 worker tests, Ruff, strict mypy, production build, TypeScript, lint and a mocked two-source command passed. Authenticated local dashboard verified 8 Jooble cards, 2 Google Jobs cards and 0 active. The combined command was simulated after the real individual imports. No automatic schedule.
+
+Next task is to verify original publication and current application availability for the Renmoney SRE lead from permitted employer evidence before marking it eligible. Keep the 105 historical comparisons separate. Safe check is .venv\Scripts\python.exe -m pytest -q services/worker. No further live requests in this session.
+
+## Verification of 11 imported review leads on 21 December 2026
+
+Main acd5d308390466fce07d5bf933c68dbcf0255490 with pending local discovery changes. [Review by vacancy](LEAD_VERIFICATION_20261221.md) records exact links, date confidence, application availability and verification rules. Three employer forms visible, four additional hiring-channel leads and four unconfirmed current routes. The only verified original date was 15 December for Moniepoint / TeamApt 4034390101. Fit, work rights and travel still require review. No changes to job decisions, candidate evidence, provider configuration or application state. Check documentation with npm.cmd test.
+
+Next task is to review a permitted, dated employer record for the Talent Hackers Cloud / Deployment Engineer contract sHDejl54LA against the current posting before any freshness decision. Keep the other unknown dates in review and the 105 older classifications separate.
+
+## Discovery review on 21 December 2026
+
+Main based on acd5d308390466fce07d5bf933c68dbcf0255490. Migration 01900 active locally. [11 reviewed leads](LEAD_VERIFICATION_20261221.md) include three visible forms, four advertised and four unconfirmed. Two verified publication dates, nine unknown. Sand Tech added 28 distinct records and dated one existing lead. Dashboard totals were 499 saved, 0 active, 50 needing verification, 151 excluded and 298 aged out. Private compatibility notes cover all 11. No profile changes or applications.
+
+Read-only reassessment of 105 historical records projects 86 location exclusions, 15 restriction checks, one fit check, one outside scope and two aged out. 80 decisions would change. Twelve possible pathways, zero eligible. No bulk writes. Private files compatibility-20261221.md and pathway-reassessment-20261221.csv remain outside Git.
+
+Passed 273 worker tests, Ruff, strict mypy, isolated discovery SQL, npm.cmd test, lint, typecheck, production build and web smoke. Local authenticated dashboard returned three application forms spanning three distinct freshness states, one undated form, ten reviewed cards on the first page and zero active. Manual application checks need refreshing after seven days. No new paid searches or scheduled runs.
+
+Next task is to review the 80 proposed changes against current origin checksums before authorizing historical updates. Run git status -sb and .venv/Scripts/python.exe -m pytest -q services/worker. Keep Phase E on hold.

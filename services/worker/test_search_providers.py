@@ -50,7 +50,8 @@ def isolated(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         monkeypatch.setenv(source.upper() + "_API_KEY", secrets.token_hex(24))
 
 
-def test_jooble() -> None:
+def test_jooble(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(POLICY["jooble"], "queries_per_run", 2)
     pages = []
 
     def reply(req: httpx.Request) -> httpx.Response:
@@ -190,7 +191,9 @@ def test_errors(source: str, failure: str, caplog: pytest.LogCaptureFixture) -> 
             200, json={} if failure == "schema" else {"jobs": [], "jobs_results": []}
         )
 
-    result = providers.search(source, 2, httpx.MockTransport(reply))
+    result = providers.search(
+        source, POLICY[source]["pages"], httpx.MockTransport(reply)
+    )
     assert result.status == ("success" if failure == "zero" else "failed")
     assert providers.credential(source) not in repr(result) + caplog.text
     assert "https://" not in result.problem
@@ -313,3 +316,16 @@ def test_explicit_page_limit() -> None:
 
     out = providers.search("jooble", 1, httpx.MockTransport(reply))
     assert out.pages == 1 and out.status == "partial" and len(out.items) == 1
+
+
+def test_jooble_rotates_distinct_first_pages() -> None:
+    seen = []
+
+    def reply(req: httpx.Request) -> httpx.Response:
+        body = json.loads(req.content)
+        seen.append((body["keywords"], body["page"]))
+        return httpx.Response(200, json={"jobs": [JOOBLE], "totalCount": 45})
+
+    result = providers.search("jooble", 4, httpx.MockTransport(reply))
+    assert len(set(seen)) == 4 and all(page == 1 for _, page in seen)
+    assert result.duplicates == 3 and len(result.items) == 1

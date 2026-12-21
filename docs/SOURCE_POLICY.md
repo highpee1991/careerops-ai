@@ -79,4 +79,8 @@ Gmail live checks are on hold under the revised audit boundary. Require explicit
 
 ## Explicit search providers · 21 December 2026
 
-The owner authorized one Jooble Nigeria search and one SerpApi account check on 21 December 2026. Both requests are complete. Further live verification requires new authorization. See [provider controls](INTEGRATION_SETUP.md). Use only the fixed regional Jooble endpoint and SerpApi account and search endpoints. No redirects, arbitrary URL fetching, CV text, automatic applications or scheduled scans. Preserve origin, snippet and update evidence independently. A search location or query keyword cannot establish eligibility. Treat provider results as partial and do not infer publication time from updates, retrieval or relative labels.
+The owner authorized one Jooble Nigeria search and one SerpApi account check on 21 December 2026. Both requests are complete. A separately authorized SerpApi account preflight and one Google Jobs page also completed on 21 December. Further live verification requires new authorization. See [provider controls](INTEGRATION_SETUP.md). Use only the fixed regional Jooble endpoint and SerpApi account and search endpoints. No redirects, arbitrary URL fetching, CV text, automatic applications or scheduled scans. Preserve origin, snippet and update evidence independently. A search location or query keyword cannot establish eligibility. Treat provider results as partial and do not infer publication time from updates, retrieval or relative labels.
+
+## Discovery review on 21 December 2026
+
+[Sand Tech careers](https://www.sandtech.com/careers/) links to its [public Greenhouse board](https://job-boards.greenhouse.io/sandtechholdingslimited). Use only the existing public board GET adapter under the same bounds and cooldown. An owner-reviewed exact requisition and matching identity can link a syndicated record. No automated application-page retrieval or submission.
