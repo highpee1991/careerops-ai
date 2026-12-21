@@ -157,3 +157,7 @@ Added duty-based adjacent engineering review and vacancy hiring-list checks. Com
 ### Hosted CI follow-up on main, 21 December
 
 Pushed c44ce48 and d42efe9. Run 50727384158 failed TS2307 before build. The profile stylesheet was tracked but framework types depended on generated next-env.d.ts. Added apps/web/framework.d.ts referencing Next types. Reproduced one error with generated files excluded, then zero after the fix. Check the replacement run for git rev-parse HEAD before the offline audit.
+
+### Hosted database check on main
+
+Run 50727693005 on 54a91f8 passed offline checks and document layouts, then Docker could not bind 54322 on the runner. Use database port 25432 in the disposable CI checkout only. Local config and REST API port remain unchanged. Verify the final run for the workflow commit with git log -1 --oneline -- .github/workflows/ci.yml and GitHub Actions.

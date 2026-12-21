@@ -43,6 +43,9 @@ jobs:
           npm run check:layout
       - name: Migrate fresh local database and verify owner isolation
         run: |
+          # Keep the database binding out of the runner's ephemeral port range.
+          sed -i 's/^port = 54322$/port = 25432/' supabase/config.toml
+          grep -qx 'port = 25432' supabase/config.toml
           npm run supabase -- start > /dev/null
           npm run integration
           docker exec -i supabase_db_careerops-ai psql -U postgres -v ON_ERROR_STOP=1 -q -o /dev/null < supabase/tests/discovery.sql
