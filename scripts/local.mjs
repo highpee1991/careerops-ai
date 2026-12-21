@@ -201,8 +201,8 @@ if (process.argv[2] === "test") {
 				!html.includes(owner.creds.password) &&
 				!html.includes(cookie.slice(8)),
 		);
-		assert(html.includes("SYNTHETIC DATA"));
-		for (const row of rows) assert(html.includes(row.title));
+		assert(html.includes("Job dashboard") && html.includes("Follow-ups due"));
+		for (const row of rows) assert(!html.includes(row.title));
 		const logout = await post({ logout: "1" }, cookie);
 		assert(logout.headers.get("set-cookie")?.startsWith("session=;"));
 		assert(!(await page("session=")).includes(rows[0].title));

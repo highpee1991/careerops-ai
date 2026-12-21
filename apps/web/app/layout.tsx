@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./tracking.css";
 import type { ReactNode } from "react";
 export const metadata = { title: "CareerOps AI · Local workspace" };
 export default function Layout({ children }: { children: ReactNode }) {

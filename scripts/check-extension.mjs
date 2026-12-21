@@ -104,3 +104,76 @@ location.origin = "https://example.org";
 location.pathname = path;
 assert.equal(read(location.origin + path), null);
 console.log("PASS employer, page path, visibility and navigation guards");
+
+async function openPopup(url) {
+	const inputs = {};
+	const field = (name) =>
+		(inputs[name] ??= {
+			value: name === "arrangement" ? "Unspecified" : "",
+			maxLength: 50000,
+			style: {},
+		});
+	const form = { elements: { namedItem: field }, addEventListener() {} };
+	const dom = {
+		querySelector(selector) {
+			if (selector === "form") return form;
+			if (selector.includes(".posting-headline h2")) return node("Engineer");
+			if (selector.includes("workplaceTypes")) return node("Hybrid");
+			if (selector.includes(".location")) return node("London");
+			return field(selector);
+		},
+		querySelectorAll(selector) {
+			return selector.includes("time")
+				? [node("Originally posted: 2026-12-03"), node("Updated: 2026-12-04")]
+				: [node("Public duties"), node("Hidden content", false)];
+		},
+	};
+	let calls = 0;
+	vm.runInNewContext(popup, {
+		document: dom,
+		location: new URL(url),
+		URL,
+		chrome: {
+			tabs: { query: async () => [{ url, id: 12 }] },
+			scripting: {
+				executeScript: async ({ func, args }) => {
+					calls++;
+					return [{ result: func(...args) }];
+				},
+			},
+		},
+	});
+	await new Promise((resolve) => setImmediate(resolve));
+	assert.equal(calls, 0);
+	return field;
+}
+const supported = await openPopup(expected + "?utm_source=test");
+assert.equal(supported("url").value, expected);
+assert.equal(supported("company").value, "Unlimit");
+await supported("#extract").onclick();
+for (const [name, value] of Object.entries({
+	title: "Engineer",
+	location: "London",
+	arrangement: "Hybrid",
+	description: "Public duties",
+	posted: "2026-12-03",
+}))
+	assert.equal(supported(name).value, value);
+supported("title").value = "Corrected title";
+await supported("#extract").onclick();
+assert.equal(supported("title").value, "Corrected title");
+const manual = await openPopup(
+	"https://example.org/jobs?id=44&token=private#fragment",
+);
+assert.equal(manual("url").value, "https://example.org/jobs?id=44");
+assert.equal(manual("#extract").onclick, undefined);
+assert.equal(manual("posted").value, "");
+assert(manual("#missing").textContent.includes("original date"));
+assert.equal(
+	(await openPopup("https://name:password@example.org/")).call(null, "url")
+		.value,
+	"",
+);
+console.log(
+	"PASS visible draft, explicit dates, editable review and safe manual fallback",
+);

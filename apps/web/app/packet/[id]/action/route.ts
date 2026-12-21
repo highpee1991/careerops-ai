@@ -19,9 +19,15 @@ export async function POST(
 	const token = (await cookies()).get("session")?.value;
 	if (!token || !(await allowed(token)))
 		return new Response(null, { status: 403 });
+	let tracker = false;
 	const back = (message: string) =>
 		NextResponse.redirect(
-			new URL(`/packet/${id}?result=${message}`, `http://${host}`),
+			new URL(
+				tracker
+					? `/?tab=applications&job=${id}&result=${message}#applications`
+					: `/packet/${id}?result=${message}`,
+				`http://${host}`,
+			),
 			303,
 		);
 	if (
@@ -32,6 +38,26 @@ export async function POST(
 	try {
 		const f = await req.formData();
 		const action = f.get("action");
+		tracker = f.get("tracker") === "yes";
+		if (action === "schedule" || action === "complete") {
+			const event = f.get("event"),
+				due = f.get("due");
+			if (
+				typeof event !== "string" ||
+				!/^[a-f0-9-]{36}$/.test(event) ||
+				(action === "schedule" &&
+					(typeof due !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(due)))
+			)
+				return back("error");
+			const r = await api("/rest/v1/rpc/set_follow_up", token, {
+				job: id,
+				event,
+				due: action === "complete" ? null : due,
+			});
+			return back(
+				r.ok ? (action === "complete" ? "complete" : "reminded") : "error",
+			);
+		}
 		if (action === "event") {
 			const status = f.get("status");
 			if (status === "applied" && f.get("confirmed") !== "yes")

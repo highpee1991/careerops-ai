@@ -1,39 +1,18 @@
 import { cookies } from "next/headers";
-import { allowed, api } from "./data";
+import { allowed } from "./data";
 import Discovery from "./discovery";
 
-type Job = {
-	id: string;
-	title: string;
-	company: string;
-	location: string;
-	skills: string[];
-};
-async function load(token?: string): Promise<Job[] | null | "offline"> {
-	if (!token) return null;
-	try {
-		if (!(await allowed(token))) return null;
-	} catch {
-		return null;
-	}
-	try {
-		const res = await api(
-			"/rest/v1/jobs?select=id,title,company,location,skills&synthetic=eq.true&order=source_key",
-			token,
-		);
-		return res.ok ? await res.json() : "offline";
-	} catch {
-		return "offline";
-	}
-}
+import { Applications, Summary } from "./tracker";
 export default async function Home({
 	searchParams,
 }: {
-	searchParams: Promise<{ error?: string; view?: string; page?: string }>;
+	searchParams: Promise<Record<string, string | undefined>>;
 }) {
 	const error = (await searchParams).error;
 	const token = (await cookies()).get("session")?.value;
-	const jobs = await load(token);
+	const params = await searchParams;
+	const tracking = params.tab === "applications";
+	const jobs = token && (await allowed(token).catch(() => false));
 	if (!jobs || !token)
 		return (
 			<main>
@@ -75,45 +54,34 @@ export default async function Home({
 			</main>
 		);
 	return (
-		<main>
-			<div className="flex items-center justify-between">
-				<small>PRIVATE WORKSPACE</small>
+		<main className="discovery workspace">
+			<div className="next-step">
+				<h1>Job dashboard</h1>
 				<form action="/session" method="post">
 					<button type="submit" name="logout">
 						Sign out
 					</button>
 				</form>
 			</div>
-			<Discovery token={token} params={await searchParams} />
-			<details className="mt-10">
-				<summary>SYNTHETIC DATA · Demo workspace</summary>
-				{jobs === "offline" ? (
-					<p role="alert">Could not load jobs. Check local Supabase.</p>
-				) : (
-					<>
-						<p>
-							{jobs.length
-								? jobs.length +
-									" sample vacancies · Skills identified by the mock worker"
-								: "No sample vacancies imported yet."}
-						</p>
-						<div className="grid gap-4 mt-8 md:grid-cols-2">
-							{jobs.map((job) => (
-								<article key={job.id}>
-									<small>{job.company}</small>
-									<h2>{job.title}</h2>
-									<p>{job.location}</p>
-									<ul className="flex flex-wrap gap-2 mt-5">
-										{job.skills.map((s) => (
-											<li key={s}>{s}</li>
-										))}
-									</ul>
-								</article>
-							))}
-						</div>
-					</>
-				)}
-			</details>
+			<nav aria-label="Workspace" className="toolbar">
+				<a href="/" aria-current={!tracking ? "page" : undefined}>
+					Jobs
+				</a>
+				<a
+					href="/?tab=applications"
+					aria-current={tracking ? "page" : undefined}
+				>
+					Applications
+				</a>
+				<a href="/discovery">Import &amp; sources</a>
+				<a href="/profile">Career profile</a>
+			</nav>
+			<Summary token={token} />
+			{tracking ? (
+				<Applications token={token} params={params} />
+			) : (
+				<Discovery token={token} params={params} />
+			)}
 		</main>
 	);
 }

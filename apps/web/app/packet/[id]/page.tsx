@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { allowed, api } from "../../data";
+import { EventForm, stages } from "../../tracker";
 import Copy from "../copy";
 
 type Line = {
@@ -30,7 +31,12 @@ type Packet = {
 		answers: { question: string; answer: string; id: string }[];
 	};
 };
-type Event = { id: string; status: string; created_at: string; note: string };
+type Event = {
+	id: string;
+	status: keyof typeof stages;
+	created_at: string;
+	note: string;
+};
 const stamp = (time: string) =>
 	new Date(time).toLocaleString("en-GB", { timeZone: "Africa/Lagos" });
 const messages: Record<string, string> = {
@@ -112,9 +118,19 @@ export default async function PacketPage({
 			</h2>
 			<p>
 				{job.decision} · {job.score ? `${job.score}/100` : "No current score"} ·{" "}
-				{events[0]?.status || "Not tracked"}
+				{events[0] ? stages[events[0].status][0] : "Not tracked"}
 			</p>
-			{result && messages[result] && <p role="status">{messages[result]}</p>}
+			{result && Object.hasOwn(messages, result) && (
+				<p
+					role={
+						["error", "confirm", "blocked"].includes(result)
+							? "alert"
+							: "status"
+					}
+				>
+					{messages[result]}
+				</p>
+			)}
 			{job.decision === "Eligible" && /^https:\/\//.test(j.url) && (
 				<p className="mt-4">
 					<a href={j.url} target="_blank" rel="noreferrer">
@@ -348,43 +364,15 @@ export default async function PacketPage({
 					<p>No approved files yet.</p>
 				)}
 			</article>
-			<article>
+			<article id="history">
 				<h2>Application history</h2>
-				<form method="post" action={action}>
-					<label>
-						Status{" "}
-						<select name="status" defaultValue={events[0]?.status || "saved"}>
-							{[
-								"saved",
-								"preparing",
-								"ready",
-								"applied",
-								"interview",
-								"offer",
-								"rejected",
-								"archived",
-							].map((s) => (
-								<option value={s} key={s}>
-									{s}
-								</option>
-							))}
-						</select>
-					</label>
-					<label>
-						Private note
-						<textarea name="note" maxLength={1000} />
-					</label>
-					<label>
-						<input name="confirmed" type="checkbox" value="yes" />
-						For Applied only, I confirm I submitted the application myself.
-					</label>
-					<button type="submit" name="action" value="event">
-						Record status
-					</button>
-				</form>
+				<a href="/?tab=applications#applications">Applications and reminders</a>
+				<p>Ready to apply requires an approved packet. Only you can submit.</p>
+				<EventForm id={id} status={events[0]?.status} />
+				{!events.length && <p>No status recorded yet.</p>}
 				{events.map((e) => (
 					<p key={e.id}>
-						{stamp(e.created_at)} Lagos · {e.status} · {e.note}
+						{stamp(e.created_at)} Lagos · {stages[e.status][0]} · {e.note}
 					</p>
 				))}
 			</article>

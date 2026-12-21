@@ -1,5 +1,7 @@
 # Using CareerOps locally
 
+See the [dashboard, application tracker and extension guide](APPLICATION_TRACKING.md) for filters, manual submission confirmation, reminder dates and supported capture pages.
+
 **Start here.** Open [Career profile](http://127.0.0.1:3000/profile) and open **Personal & professional details**. Your current CV is already stored. Follow [the profile guide](CAREER_PROFILE.md) at your own pace. No external API key is needed. Use Edit to correct a claim or Add fact for a new one. Choose a context and explicitly confirm only accurate wording. Save as unconfirmed never grants approval. Use Download private JSON for a sensitive local snapshot.
 
 ## Everyday use

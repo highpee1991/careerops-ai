@@ -140,6 +140,8 @@ const decisions = [
 	"Outside scope",
 ];
 const views: Record<string, string> = {
+	"All saved listings": "",
+	"Recently added": "",
 	...Object.fromEntries(
 		decisions.map((d) => [d, `decision=eq.${encodeURIComponent(d)}`]),
 	),
@@ -194,7 +196,9 @@ export default async function Discovery({
 	const view =
 		params.view && Object.hasOwn(views, params.view)
 			? params.view
-			: "All leads";
+			: params.country
+				? "All saved listings"
+				: "All leads";
 	const job =
 		typeof params.job === "string" && /^[a-f0-9-]{36}$/.test(params.job)
 			? params.job
@@ -218,6 +222,30 @@ export default async function Discovery({
 		} else filters.set(f, `ilike.*${v.replace(/[^a-zA-Z0-9 .+-]/g, "")}*`);
 		keep.set(f, v);
 	}
+	const country =
+		typeof params.country === "string" &&
+		["ng", "uk", "us", "other", "remote"].includes(params.country)
+			? params.country
+			: "";
+	if (country) {
+		keep.set("country", country);
+		if (country === "remote") filters.set("mode", "eq.Remote");
+		else
+			filters.set(
+				"countries",
+				country === "other" ? "eq.{}" : `cs.{${country}}`,
+			);
+	}
+	const order =
+		params.sort === "match"
+			? "score.desc.nullslast,first_seen_at.desc,id"
+			: "first_seen_at.desc,id";
+	if (params.sort === "match") keep.set("sort", "match");
+	if (view === "Recently added")
+		filters.set(
+			"first_seen_at",
+			`gte.${new Date(Date.now() - 168 * 3600000).toISOString()}`,
+		);
 	const href = (key: string, num = 1) =>
 		`/?view=${encodeURIComponent(key)}&page=${num}&${keep}`;
 	let cohort: { new_open: number; new_review: number },
@@ -262,7 +290,7 @@ export default async function Discovery({
 			);
 		const [jobs, runs, stats, performance, daily] = await Promise.all([
 			api(
-				`/rest/v1/discovery_review?${job ? `id=eq.${job}` : views[view]}&${filters}&order=latest.desc.nullslast,first_seen_at.desc,id&limit=11&offset=${(page - 1) * 10}`,
+				`/rest/v1/job_browser?${job ? `id=eq.${job}` : views[view]}&${filters}&order=${order}&limit=11&offset=${(page - 1) * 10}`,
 				token,
 			),
 			api("/rest/v1/discovery_health?order=source", token),
@@ -287,7 +315,7 @@ export default async function Discovery({
 	return (
 		<div className="discovery">
 			<div className="flex flex-wrap justify-between items-center">
-				<h1>Job discovery</h1>
+				<h2 id="jobs">Job discovery</h2>
 				{job && rows[0] && (
 					<article role="status">
 						<h2>
@@ -314,97 +342,142 @@ export default async function Discovery({
 						<a href="/">All leads</a>
 					</article>
 				)}
-				<a href="/discovery">Watchlist, imports &amp; scan history</a>
-				<a href="/profile">Career profile &amp; scoring →</a>
 			</div>
-			<p>Nigeria & eligible remote roles · All times in Lagos</p>
-			<article className="my-4">
-				<h2>
-					{counts.active} eligible · {counts.review} need verification
-				</h2>
-				<p>
-					{counts.publication_days ? (
-						<>
-							Original publication within the last {counts.publication_days}{" "}
-							{counts.publication_days === 1 ? "day" : "days"} ·{" "}
-							<a href="/profile?section=preferences#review">Change window</a>
-						</>
-					) : (
-						"Legacy window active. Apply discovery migration 01800 to enable the publication setting."
-					)}
-				</p>
-				<p>
-					{counts.today} eligible first seen today / {counts.previous} earlier
-					active / {counts.scored} scored / {counts.high_fit} scored 70+.
-				</p>
-				<p>
-					{counts.dates} date checks / {counts.geography} geography checks /{" "}
-					{counts.review - counts.dates - counts.geography} fit checks /{" "}
-					{counts.excluded} excluded / {counts.expired} outside the window.
-				</p>
-				<p>
-					{counts.boards} enabled boards across {counts.registry} employers.{" "}
-					{health.filter((h) => h.state === "Failed").length} failed /{" "}
-					{health.filter((h) => h.state === "Partial").length} partial /{" "}
-					{
-						health.filter(
-							(h) =>
-								!["Paused", "Disabled"].includes(h.state) &&
-								h.retry_at &&
-								Date.parse(h.retry_at) > Date.now(),
-						).length
-					}{" "}
-					cooling down.
-				</p>
-				<p>
-					{cohort.new_open} first seen today excluding older and closed
-					listings, including {cohort.new_review} awaiting review.
-				</p>
-				<p>
-					Of {counts.total} saved listings, {counts.strong} eligible and{" "}
-					{counts.promising} unverified roles share at least 70% of detected job
-					keywords with your CV.
-				</p>
-				<p>
-					Coverage counts distinct terms from a fixed vocabulary. It includes
-					optional skills and does not measure experience, eligibility or ATS
-					success.
-				</p>
-				<Compare />
-				<details>
-					<summary>Filter results</summary>
-					<form>
-						<input type="hidden" name="view" value={view} />
-						<div className="grid gap-3 sm:grid-cols-2">
-							{[...fields, "score", "since"].map((f) => (
-								<label key={f}>
-									{f === "providers"
-										? "Source"
-										: f === "score"
-											? "Minimum score"
-											: f === "since"
-												? "Published since (Lagos)"
-												: f === "mode"
-													? "Work mode"
-													: f[0].toUpperCase() + f.slice(1)}
-									<input
-										name={f}
-										defaultValue={keep.get(f) ?? ""}
-										type={
-											f === "since" ? "date" : f === "score" ? "number" : "text"
-										}
-										maxLength={100}
-									/>
-								</label>
-							))}
-						</div>
-						<button className="mt-3 mr-4" type="submit">
-							Apply filters
-						</button>
-						<a href="/">Clear</a>
-					</form>
-				</details>
-			</article>
+			<p>
+				{counts.active} eligible · {counts.review} need review · {counts.total}{" "}
+				found overall
+			</p>
+			<form className="toolbar" action="/#jobs">
+				<label>
+					Listed location
+					<select name="country" defaultValue={country}>
+						<option value="">All locations</option>
+						<option value="ng">Nigeria</option>
+						<option value="uk">United Kingdom</option>
+						<option value="us">United States</option>
+						<option value="other">Other locations</option>
+						<option value="remote">Remote</option>
+					</select>
+				</label>
+				<label>
+					Sort jobs
+					<select name="sort" defaultValue={keep.get("sort") || "new"}>
+						<option value="new">Newest added</option>
+						<option value="match">Highest match</option>
+					</select>
+				</label>
+				<label>
+					Results
+					<select name="view" defaultValue={params.view ? view : ""}>
+						<option value="">Suggested results</option>
+						{Object.keys(views).map((k) => (
+							<option key={k} value={k}>
+								{k === "All leads" ? "Eligible & review" : k}
+							</option>
+						))}
+					</select>
+				</label>
+				<button type="submit">Show jobs</button>
+				<a href="/#jobs">Reset</a>
+			</form>
+			<p>
+				Suggested results show eligible and review jobs, or all records when a
+				location is selected. Location is as listed. Remote work does not
+				guarantee hiring eligibility. Highest match uses verified scores, with
+				unscored jobs last.
+			</p>
+			<details>
+				<summary>Discovery totals and keyword comparison</summary>
+				<article className="my-4">
+					<h2>
+						{counts.active} eligible · {counts.review} need verification
+					</h2>
+					<p>
+						{counts.publication_days ? (
+							<>
+								Original publication within the last {counts.publication_days}{" "}
+								{counts.publication_days === 1 ? "day" : "days"} ·{" "}
+								<a href="/profile?section=preferences#review">Change window</a>
+							</>
+						) : (
+							"Legacy window active. Apply discovery migration 01800 to enable the publication setting."
+						)}
+					</p>
+					<p>
+						{counts.today} eligible first seen today / {counts.previous} earlier
+						active / {counts.scored} scored / {counts.high_fit} scored 70+.
+					</p>
+					<p>
+						{counts.dates} date checks / {counts.geography} geography checks /{" "}
+						{counts.review - counts.dates - counts.geography} fit checks /{" "}
+						{counts.excluded} excluded / {counts.expired} outside the window.
+					</p>
+					<p>
+						{counts.boards} enabled boards across {counts.registry} employers.{" "}
+						{health.filter((h) => h.state === "Failed").length} failed /{" "}
+						{health.filter((h) => h.state === "Partial").length} partial /{" "}
+						{
+							health.filter(
+								(h) =>
+									!["Paused", "Disabled"].includes(h.state) &&
+									h.retry_at &&
+									Date.parse(h.retry_at) > Date.now(),
+							).length
+						}{" "}
+						cooling down.
+					</p>
+					<p>
+						{cohort.new_open} first seen today excluding older and closed
+						listings, including {cohort.new_review} awaiting review.
+					</p>
+					<p>
+						Of {counts.total} saved listings, {counts.strong} eligible and{" "}
+						{counts.promising} unverified roles share at least 70% of detected
+						job keywords with your CV.
+					</p>
+					<p>
+						Coverage counts distinct terms from a fixed vocabulary. It includes
+						optional skills and does not measure experience, eligibility or ATS
+						success.
+					</p>
+					<Compare />
+				</article>
+			</details>
+			<details>
+				<summary>More filters</summary>
+				<form>
+					<input type="hidden" name="view" value={view} />
+					<input type="hidden" name="country" value={country} />
+					<input type="hidden" name="sort" value={keep.get("sort") || "new"} />
+					<div className="grid gap-3 sm:grid-cols-2">
+						{[...fields, "score", "since"].map((f) => (
+							<label key={f}>
+								{f === "providers"
+									? "Source"
+									: f === "score"
+										? "Minimum score"
+										: f === "since"
+											? "Published since (Lagos)"
+											: f === "mode"
+												? "Work mode"
+												: f[0].toUpperCase() + f.slice(1)}
+								<input
+									name={f}
+									defaultValue={keep.get(f) ?? ""}
+									type={
+										f === "since" ? "date" : f === "score" ? "number" : "text"
+									}
+									maxLength={100}
+								/>
+							</label>
+						))}
+					</div>
+					<button className="mt-3 mr-4" type="submit">
+						Apply filters
+					</button>
+					<a href="/">Clear</a>
+				</form>
+			</details>
 			<details>
 				<summary>Source status · {health.length} feeds and boards</summary>
 				<p>
@@ -455,18 +528,22 @@ export default async function Discovery({
 					))}
 				</div>
 			</details>
-			<nav className="flex flex-wrap gap-2 my-6">
-				{Object.keys(views)
-					.filter((k) => !decisions.includes(k) || view === k)
-					.map((key) => (
-						<a
-							key={key}
-							aria-current={view === key ? "page" : undefined}
-							href={href(key)}
-						>
-							{key === "Expired" ? "Outside window" : key}
-						</a>
-					))}
+			<nav aria-label="Quick filters" className="toolbar">
+				{[
+					"All leads",
+					"Active",
+					"Needs Verification",
+					"Application forms",
+					"Gmail alerts",
+				].map((key) => (
+					<a
+						key={key}
+						aria-current={view === key ? "page" : undefined}
+						href={href(key)}
+					>
+						{key}
+					</a>
+				))}
 			</nav>
 			{view === "Gmail alerts" && (
 				<p>
@@ -495,8 +572,8 @@ export default async function Discovery({
 			{!rows.length && (
 				<p>
 					{health.length
-						? "No listings in this view. Check source status above."
-						: "No sources have run yet."}
+						? "No jobs match these filters. Try All saved listings or reset the location."
+						: "No jobs in this view. Reset the filters or import a job."}
 				</p>
 			)}
 			{rows.slice(0, 10).map((row) => {
@@ -516,9 +593,15 @@ export default async function Discovery({
 						{!hidden && (
 							<>
 								<h2>{j.title}</h2>
+								<p>
+									{row.score == null
+										? "Match not scored"
+										: `Verified match · ${row.score}/100`}
+								</p>
+								<a href={`/packet/${row.id}#history`}>Track application</a>
 								<div className="my-3 grid gap-2 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
 									<div>
-										<strong>Applications</strong>
+										<strong>Application availability</strong>
 										<p>{row.availability}</p>
 										{row.checked_at && (
 											<small>Checked {date(row.checked_at)}</small>
@@ -606,7 +689,7 @@ export default async function Discovery({
 							)}
 						{!hidden && (
 							<>
-								<div className="flex gap-4 my-3">
+								<div className="flex flex-wrap gap-4 my-3">
 									{row.sources.map(
 										(s) =>
 											safe(s.url) && (

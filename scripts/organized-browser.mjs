@@ -57,7 +57,7 @@ const rows = async (path) => {
 	return response.json();
 };
 const current = async () => (await rows("current_profile"))[0];
-assert(
+if (!process.argv.includes("--tracker")) assert(
 	(await rows("ranked_discovery?decision=eq.Eligible&select=id")).length,
 	"Need eligible synthetic jobs",
 );
@@ -144,6 +144,10 @@ try {
 		await wait(400);
 	}
 	assert.equal(server.exitCode, null);
+	if (process.argv.includes("--tracker")) {
+		const {verifyTracker} = await import("./tracker-browser.mjs");
+		await verifyTracker({url,key,creds,rows,send,sid,base,until,check});
+	} else {
 	await send("Page.navigate", { url: base + "/profile" }, sid);
 	await until('!!document.querySelector("input[name=cv]")');
 
@@ -325,6 +329,7 @@ try {
 		'location.hash.startsWith("#fact-")&&!!document.querySelector(location.hash+" .bank-claim")',
 	);
 	console.log("PASS tailored packet context, approval and evidence navigation");
+	}
 } finally {
 	server.kill();
 	await send("Browser.close").catch(() => child.kill());
