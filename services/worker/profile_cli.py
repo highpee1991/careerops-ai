@@ -16,9 +16,19 @@ from provider import ROOT, requirements
 
 
 def run_matches(
-    client: httpx.Client, profile: dict[str, Any], external: bool
+    client: httpx.Client,
+    profile: dict[str, Any],
+    external: bool,
+    *,
+    personal: str | None = None,
 ) -> dict[str, int]:
-    facts = [Fact.model_validate(f) for f in profile["facts"]]
+    if personal is not None and external:
+        raise ValueError("Local comparison only")
+    facts = [
+        Fact.model_validate(f)
+        for f in profile["facts"]
+        if f.get("status") in (None, "confirmed")
+    ]
     facts = [f for f in facts if f.verified]
     if not facts:
         raise ValueError("Review facts first")
@@ -39,9 +49,19 @@ def run_matches(
     while True:
         rows = (
             client.get(
-                "rest/v1/ranked_discovery",
+                "rest/v1/ranked_discovery"
+                if personal is None
+                else "rest/v1/personal_jobs",
                 params={
-                    "decision": "eq.Eligible",
+                    **(
+                        {"decision": "eq.Eligible"}
+                        if personal is None
+                        else {"id": "eq." + personal}
+                        if personal
+                        else {
+                            "or": "(decision.eq.Eligible,decision.like.Verify*,providers.like.*manual*)"
+                        }
+                    ),
                     "order": "id",
                     "offset": offset,
                     "limit": 50,
@@ -51,8 +71,10 @@ def run_matches(
             .json()
         )
         for row in rows:
-            if row["rubric"] == rubric:
-                stats["ranked" if row["score"] else "pending"] += 1
+            if row.get("match_rubric", row["rubric"]) == rubric:
+                stats[
+                    "ranked" if row.get("match_score", row["score"]) else "pending"
+                ] += 1
                 continue
             try:
                 if external and len(row["sources"]) != 1:
@@ -115,12 +137,29 @@ def execute(client: httpx.Client, data: dict[str, Any]) -> dict[str, Any]:
         or not client.get("rest/v1/app_owner").raise_for_status().json()
     ):
         raise PermissionError
+    if (
+        data["action"] == "discovery"
+        and data["fields"].get("operation") == "preview_url"
+    ):
+        from personal_jobs import preview
+
+        return preview(client, data["fields"]["url"])
     profiles = client.get("rest/v1/current_profile").raise_for_status().json()
     current = profiles[0] if profiles else {}
     if data["action"] == "discovery":
         from intelligence import control
 
-        return control(client, data["fields"], current)
+        op = data["fields"]["operation"]
+        if op == "rank_jobs":
+            return run_matches(client, current, False, personal="")
+        saved = control(client, data["fields"], current)
+        if op in ("capture", "edit") and current:
+            try:
+                result = run_matches(client, current, False, personal=saved["job"])
+                saved["pending"] = bool(result["failed"])
+            except (ValueError, httpx.HTTPError, KeyError, TypeError):
+                saved["pending"] = True
+        return saved
     if data["action"] == "compare":
         from keywords import overlap, terms
 

@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import taxonomy from "../../../../config/taxonomy.json";
 import { allowed, api } from "../data";
+import { ImportForm, type ImportRow } from "./import-form";
 
 type Employer = {
 	reason: string;
@@ -110,11 +111,16 @@ function Editor({ row }: { row?: Employer }) {
 export default async function Controls({
 	searchParams,
 }: {
-	searchParams: Promise<{ saved?: string; company?: string; offset?: string }>;
+	searchParams: Promise<{
+		edit?: string;
+		saved?: string;
+		company?: string;
+		offset?: string;
+	}>;
 }) {
 	const token = (await cookies()).get("session")?.value;
 	if (!token || !(await allowed(token))) redirect("/");
-	const { saved, company = "", offset } = await searchParams;
+	const { edit, saved, company = "", offset } = await searchParams;
 	const start = Math.max(
 		0,
 		Math.min(50000, Number.parseInt(offset || "0", 10) || 0),
@@ -124,6 +130,13 @@ export default async function Controls({
 		if (!r.ok) throw Error("Check local discovery migrations");
 		return r.json();
 	}
+	const [editing] =
+		edit && typeof edit === "string" && /^[0-9a-f-]{36}$/.test(edit)
+			? await get<ImportRow>(
+					"personal_jobs?select=id,revision,current_data&editable=eq.true&id=eq." +
+						edit,
+				)
+			: [];
 	const term =
 		typeof company === "string"
 			? company.replace(/[^a-zA-Z0-9 -]/g, "").slice(0, 80)
@@ -156,7 +169,14 @@ export default async function Controls({
 	return (
 		<main className="discovery space-y-5">
 			<a href="/">← Job discovery</a>
-			<h1>Discovery controls</h1>
+			<h1>Jobs and sources</h1>
+			{edit && !editing ? (
+				<p role="alert">
+					This job cannot be edited. Check its sources on the dashboard.
+				</p>
+			) : (
+				<ImportForm edit={editing} />
+			)}
 			{saved === "1" && (
 				<p role="status">
 					Saved. Review jobs and verification queues on the dashboard.
@@ -175,68 +195,7 @@ export default async function Controls({
 					))}
 				</div>
 			</article>
-			<article id="capture">
-				<details open>
-					<summary>Save a permitted job</summary>
-					<p>
-						Use a public HTTPS listing link without tracking or credentials.
-						Leave the original timestamp blank if uncertain. No page will be
-						fetched.
-					</p>
-					<form method="post" action="/discovery/action">
-						<input type="hidden" name="operation" value="capture" />
-						<label>
-							Job URL
-							<input type="url" required name="url" maxLength={2048} />
-						</label>
-						<label>
-							Job title
-							<input name="title" required maxLength={250} />
-						</label>
-						<label>
-							Employer
-							<input name="company" required maxLength={160} />
-						</label>
-						<label>
-							Location as posted
-							<input name="location" required maxLength={400} />
-						</label>
-						<label>
-							Work arrangement
-							<select
-								name="arrangement"
-								className="block w-full border rounded p-2"
-							>
-								<option>Unspecified</option>
-								<option>Remote</option>
-								<option>Hybrid</option>
-								<option>Onsite</option>
-							</select>
-						</label>
-						<label>
-							Original publication with time zone
-							<input
-								name="posted"
-								placeholder="YYYY-MM-DDThh:mm:ssZ"
-								maxLength={60}
-							/>
-						</label>
-						<label>
-							Permitted description
-							<textarea
-								className="block border rounded p-3 w-full"
-								name="description"
-								rows={5}
-								required
-								maxLength={50000}
-							/>
-						</label>
-						<button className="mt-4" type="submit">
-							Confirm and save job
-						</button>
-					</form>
-				</details>
-			</article>
+
 			<article>
 				<details>
 					<summary>Search preferences &amp; source pauses</summary>

@@ -90,3 +90,7 @@ The owner authorized one Jooble Nigeria search and one SerpApi account check on 
 ## Discovery follow-up on 21 December 2026
 
 [Karat](https://karat.com/become-an-interview-engineer/) links to [Interview Engineering](https://job-boards.greenhouse.io/interviewengineering). [Alpaca](https://alpaca.markets/hiring) links to its [public board](https://job-boards.greenhouse.io/alpaca). Use the existing public Greenhouse adapter, one page per board and six-hour cooldown. Generic company geography is insufficient. The Himalayas search keeps the NG filter and 15-query cap, with explicit preferences first and a mix of technical skill and pathway queries.
+
+## Owner-requested single posting preview, 22 December 2026
+
+Accept only a recognized Greenhouse or Lever public job URL as an identifier. Require a configured, approved, enabled and verified board. Rebuild one [Greenhouse](https://developers.greenhouse.io/job-board.html) or [Lever](https://github.com/lever/postings-api) public job GET on the fixed API host with a validated posting ID. Drop query parameters. Preserve pauses, board frequency, cooldown, run diagnostics, DNS pinning, response limits and redirect refusal. Never request the submitted page, credentials, application fields or authenticated content. A preview saves no vacancy until owner review. Fall back to manual paste on any restriction or failure.

@@ -105,3 +105,7 @@ Migration 02000 records Gmail imports under the owner lock. Use normalized emplo
 ## Discovery follow-up on 21 December 2026
 
 A location specific to the requisition outweighs general distributed-work messaging. Commercial partner pipeline ownership is insufficient for operational engineering. Preserve leadership duties around machine learning, while keeping negative claims excluded. Treat explicitly required production tools without employment evidence as fit risks. The 15-query budget interleaves categories when generated searches would crowd out configured duties.
+
+## Personal tracker, 22 December 2026
+
+Keep compatibility separate from eligibility. The owner-scoped personal_jobs view reads local matches for the latest profile and listing revision. Eligible packet gates remain independent. A stale manual edit fails before changing job versions or the application timeline. Reuse the existing application event log, explicit submission confirmation and local follow-ups. No new model or automation.

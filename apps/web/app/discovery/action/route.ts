@@ -31,11 +31,36 @@ export async function POST(req: NextRequest) {
 			owner: process.env.OWNER_ID,
 			key: process.env.SUPABASE_PUBLISHABLE_KEY,
 		});
-		if (fields.operation === "capture") {
+		if (fields.operation === "preview_url")
+			return NextResponse.json(JSON.parse(output));
+		if (fields.operation === "rank_jobs") {
+			const stats = JSON.parse(output);
+			return NextResponse.redirect(
+				new URL(
+					"/?ranked=" +
+						stats.ranked +
+						"&pending=" +
+						stats.pending +
+						"&failed=" +
+						stats.failed +
+						"#jobs",
+					`http://${host}`,
+				),
+				303,
+			);
+		}
+		if (fields.operation === "capture" || fields.operation === "edit") {
 			const result = JSON.parse(output);
 			const href = new URL("/", `http://${host}`);
 			href.searchParams.set("job", result.job);
-			href.searchParams.set("saved", result.duplicate ? "duplicate" : "saved");
+			href.searchParams.set(
+				"saved",
+				result.duplicate
+					? "duplicate"
+					: fields.operation === "edit"
+						? "updated"
+						: "saved",
+			);
 			return NextResponse.redirect(href, 303);
 		}
 		return NextResponse.redirect(`http://${host}/discovery?saved=1`, 303);

@@ -37,12 +37,22 @@ class Failure(Exception):
     pass
 
 
-def request(name: str, slug: str, params: dict[str, str]) -> bytes:
+def request(
+    name: str, slug: str, params: dict[str, str], *, posting: str = ""
+) -> bytes:
     if name == "teamtailor" and slug != "paystack":
         raise Failure("Unreviewed RSS site")
     if "{slug}" in ENDPOINTS[name] and not re.fullmatch("[a-zA-Z0-9_-]+", slug):
         raise Failure("Invalid board")
     url = urlsplit(ENDPOINTS[name].format(slug=slug))
+    if posting and not (
+        (name == "greenhouse" and re.fullmatch(r"[0-9]{1,20}", posting))
+        or (
+            name == "lever"
+            and re.fullmatch(r"[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}", posting)
+        )
+    ):
+        raise Failure("Invalid posting")
     host = url.netloc
     answers = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
     ips = [ip_address(str(a[4][0])) for a in answers]
@@ -55,7 +65,7 @@ def request(name: str, slug: str, params: dict[str, str]) -> bytes:
         start = time.monotonic()
         with c.stream(
             "GET",
-            f"https://{address}{url.path}",
+            f"https://{address}{url.path}" + ("/" + posting if posting else ""),
             params=params,
             headers={
                 "Host": host,

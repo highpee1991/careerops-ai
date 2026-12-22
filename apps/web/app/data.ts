@@ -1,5 +1,10 @@
 import "server-only";
-export async function api(path: string, token?: string, body?: unknown) {
+export async function api(
+	path: string,
+	token?: string,
+	body?: unknown,
+	count = false,
+) {
 	const key = process.env.SUPABASE_PUBLISHABLE_KEY;
 	if (
 		!key ||
@@ -16,6 +21,7 @@ export async function api(path: string, token?: string, body?: unknown) {
 		redirect: "error",
 		headers: {
 			apikey: key,
+			...(count ? { Prefer: "count=exact" } : {}),
 			"Content-Type": "application/json",
 			...(token ? { Authorization: `Bearer ${token}` } : {}),
 		},

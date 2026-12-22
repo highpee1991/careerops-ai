@@ -115,6 +115,12 @@ export async function verifyTracker({
 			{ width, height: 850, deviceScaleFactor: 1, mobile: width === 375 },
 			sid,
 		);
+		await visit("/discovery", "#capture form");
+		await visit("/?country=ng&employer=" + prefix, "article.mb-4");
+		assert.equal(
+			await check('document.querySelector("article.mb-4 h2").innerText'),
+			"Support 0",
+		);
 		for (const country of ["ng", "uk", "us"])
 			for (const sort of ["new", "match"]) {
 				await visit(
@@ -207,6 +213,36 @@ export async function verifyTracker({
 		(await rows("application_events?job_id=eq." + job.id)).length,
 		9,
 	);
+	await visit("/discovery", "#capture form");
+	await check(
+		`document.querySelector('[name="url"]').value='https://example.org/unsupported';document.querySelector('#capture button').click();true`,
+	);
+	await until(
+		"document.querySelector('#capture [role=status]').innerText.includes('Paste')",
+	);
+	// Only the preview response is synthetic. Save, database and ranking are real.
+	await check(`(()=>{
+const form=document.querySelector("#capture form");
+const original=window.fetch;
+window.fetch=async (...args)=>{
+window.fetch=original;
+if(args[1].body.get("operation")!=="preview_url")throw Error();
+return Response.json({title:"Preview title",company:"Synthetic preview",description:"Linux required. Terraform required."});
+};
+form.elements.url.value="https://job-boards.greenhouse.io/alpaca/jobs/${Date.now()}";
+form.querySelector("button").click();
+return true;
+})()`);
+	await until(
+		"document.querySelector('#capture [name=title]').value==='Preview title'",
+	);
+	await check(
+		`document.querySelector('#capture [name=title]').value='Reviewed role';document.querySelector('#capture form').requestSubmit();true`,
+	);
+	await until(
+		"location.search.includes('saved=saved')&&document.body.innerText.includes('Reviewed role')",
+	);
+	assert(await check("document.body.innerText.includes('Review match')"));
 	for (const outcome of ["saved", "duplicate"]) {
 		const response = await fetch(base + "/discovery/action", {
 			method: "POST",
@@ -217,7 +253,7 @@ export async function verifyTracker({
 				title: "Support Engineer",
 				company: prefix,
 				location: "Lagos, Nigeria",
-				description: "Provide technical support for Linux servers.",
+				description: "Required skills: Linux, AWS, Docker and Terraform.",
 				arrangement: "Onsite",
 				posted: "",
 			}),
@@ -232,6 +268,51 @@ export async function verifyTracker({
 		);
 		assert.equal(captured.freshness, "Date unknown");
 		assert.notEqual(captured.decision, "Eligible");
+		const id = target.searchParams.get("job");
+		const [before] = await rows("personal_jobs?id=eq." + id);
+		assert(before.editable);
+		assert(
+			before.match_score >= 1 && before.match_score <= 100,
+			"Local match on undated job",
+		);
+		assert(before.match_report.rows.length);
+		assert.equal(before.application, "saved");
+		assert.equal((await rows("application_events?job_id=eq." + id)).length, 1);
+		if (outcome === "duplicate") {
+			await visit("/discovery?edit=" + id, "#capture form");
+			assert.equal(
+				await check("document.querySelector('#capture [name=title]').value"),
+				"Support Engineer",
+			);
+			const update = () =>
+				fetch(base + "/discovery/action", {
+					method: "POST",
+					headers: { Origin: base, Cookie: "session=" + creds.access_token },
+					body: new URLSearchParams({
+						operation: "edit",
+						job: id,
+						revision: before.revision,
+						url: before.current_data.url,
+						title: "Edited Support",
+						company: prefix,
+						description: "Synthetic duties.",
+						salary: "Fixture salary",
+					}),
+					redirect: "manual",
+				});
+			assert.equal((await update()).status, 303);
+			assert.equal((await update()).status, 400);
+			const [after] = await rows("personal_jobs?id=eq." + id);
+			assert.equal(after.current_data.salary, "Fixture salary");
+			assert.equal(after.match_score, null);
+			assert.equal(after.application, "saved");
+			assert.equal(after.first_seen_at, before.first_seen_at);
+			assert.equal(after.current_data.location, "");
+			await visit("/?job=" + id, "article.mb-4");
+			assert(
+				await check('document.body.innerText.includes("Not enough evidence")'),
+			);
+		}
 	}
 	console.log(
 		"PASS dashboard, regional sorts, restricted jobs, history and reminders at 375px and 1280px",

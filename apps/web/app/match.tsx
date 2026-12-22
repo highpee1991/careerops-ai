@@ -24,7 +24,9 @@ export function Explanation({ row }: { row: Match }) {
 	if (!m || !row.score)
 		return (
 			<p>
-				{m?.reason || "Match pending"} · <a href="/profile">Review profile</a>
+				{m?.reason ||
+					"Not enough evidence. Check the description and refresh local matches"}{" "}
+				· <a href="/profile">Review profile</a>
 			</p>
 		);
 	return (
@@ -34,7 +36,7 @@ export function Explanation({ row }: { row: Match }) {
 			</strong>{" "}
 			· {m.confidence} confidence
 			<p>Mandatory gaps: {m.mandatory_gaps.join(", ") || "None detected"}</p>
-			<details>
+			<details open>
 				<summary>Match evidence and gaps</summary>
 				<p>
 					Internal fit estimate · {row.rubric}. Only detected requirements are
@@ -60,7 +62,7 @@ export function Explanation({ row }: { row: Match }) {
 								className="mr-3"
 								href={`/profile?section=evidence#fact-${id}`}
 							>
-								Fact {id.slice(0, 8)}
+								Approved fact {id.slice(0, 8)}
 							</a>
 						))}
 					</div>

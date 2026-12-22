@@ -73,7 +73,8 @@ export default async function Home({
 				>
 					Applications
 				</a>
-				<a href="/discovery">Import &amp; sources</a>
+				<a href="/discovery#capture">Add job</a>
+				<a href="/discovery">Sources</a>
 				<a href="/profile">Career profile</a>
 			</nav>
 			<Summary token={token} />

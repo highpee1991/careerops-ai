@@ -88,11 +88,20 @@ export function EventForm({
 }
 
 export async function Summary({ token }: { token: string }) {
+	let saved = 0;
 	let t: Totals;
 	try {
 		const r = await api("/rest/v1/application_totals", token);
 		if (!r.ok) throw Error();
 		[t] = await r.json();
+		const counts = await api(
+			"/rest/v1/application_tracker?select=id&status=eq.saved&limit=1",
+			token,
+			undefined,
+			true,
+		);
+		saved = Number(counts.headers.get("content-range")?.split("/")[1]);
+		if (!counts.ok || !Number.isInteger(saved)) throw Error();
 		if (!t) throw Error();
 	} catch {
 		return (
@@ -170,8 +179,9 @@ export async function Summary({ token }: { token: string }) {
 					)}
 				</div>
 				<div>
-					{t.tracked} tracked · {t.rejected} rejected · {t.withdrawn} withdrawn
-					or cancelled
+					<a href={`${tracker}&filter=saved#applications`}>{saved} saved</a> /{" "}
+					{t.positive + t.rejected} responses / {t.tracked} tracked ·{" "}
+					{t.rejected} rejected · {t.withdrawn} withdrawn or cancelled
 				</div>
 			</div>
 			<details>

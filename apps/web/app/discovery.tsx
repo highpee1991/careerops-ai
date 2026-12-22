@@ -1,5 +1,6 @@
 import Compare from "./compare";
 import { api } from "./data";
+import { EventForm, stages } from "./tracker";
 
 type Origin = {
 	source: string;
@@ -64,6 +65,11 @@ function OpportunityEvidence({
 }
 
 type Row = Match & {
+	match_score: Match["score"];
+	match_report: Match["report"];
+	match_rubric: Match["rubric"];
+	editable: boolean;
+	application: keyof typeof stages | "untracked";
 	availability: string;
 	freshness: string;
 	checked_at: string | null;
@@ -80,6 +86,11 @@ type Row = Match & {
 	decision: string;
 	sources: Origin[];
 	current_data: {
+		url: string;
+		salary?: string;
+		employment?: string;
+		arrangement?: string;
+		capture_source?: string;
 		opportunity?: Opportunity;
 		title: string;
 		company: string;
@@ -145,7 +156,9 @@ const views: Record<string, string> = {
 	...Object.fromEntries(
 		decisions.map((d) => [d, `decision=eq.${encodeURIComponent(d)}`]),
 	),
-	"All leads": "or=(decision.eq.Eligible,decision.like.Verify*)",
+	"My imports": "imported=eq.true",
+	"All leads":
+		"or=(decision.eq.Eligible,decision.like.Verify*,imported.eq.true)",
 	"Application forms": "availability=eq.Form%20visible",
 	"Forms without verified dates":
 		"availability=eq.Form%20visible&freshness=in.(Date%20unknown,Date%20uncertain,Conflicting%20dates)",
@@ -214,7 +227,7 @@ export default async function Discovery({
 		if (typeof v !== "string" || !v || v.length > 100) continue;
 		if (f === "score") {
 			if (!/^([0-9]{1,2}|100)$/.test(v)) continue;
-			filters.set("score", `gte.${v}`);
+			filters.set("match_score", `gte.${v}`);
 		} else if (f === "since") {
 			if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v)))
 				continue;
@@ -237,10 +250,10 @@ export default async function Discovery({
 			);
 	}
 	const order =
-		params.sort === "match"
-			? "score.desc.nullslast,first_seen_at.desc,id"
+		params.sort !== "new"
+			? "match_score.desc.nullslast,first_seen_at.desc,id"
 			: "first_seen_at.desc,id";
-	if (params.sort === "match") keep.set("sort", "match");
+	if (params.sort === "new") keep.set("sort", "new");
 	if (view === "Recently added")
 		filters.set(
 			"first_seen_at",
@@ -290,7 +303,7 @@ export default async function Discovery({
 			);
 		const [jobs, runs, stats, performance, daily] = await Promise.all([
 			api(
-				`/rest/v1/job_browser?${job ? `id=eq.${job}` : views[view]}&${filters}&order=${order}&limit=11&offset=${(page - 1) * 10}`,
+				`/rest/v1/personal_jobs?${job ? `id=eq.${job}` : views[view]}&${filters}&order=${order}&limit=11&offset=${(page - 1) * 10}`,
 				token,
 			),
 			api("/rest/v1/discovery_health?order=source", token),
@@ -301,7 +314,12 @@ export default async function Discovery({
 		if (!daily.ok || !performance.ok || !jobs.ok || !runs.ok || !stats.ok)
 			throw Error();
 		[cohort] = await daily.json();
-		rows = await jobs.json();
+		rows = (await jobs.json()).map((r: Row) => ({
+			...r,
+			score: r.match_score,
+			rubric: r.match_rubric,
+			report: r.match_report,
+		}));
 		health = await runs.json();
 		yields = await performance.json();
 		[counts] = await stats.json();
@@ -321,7 +339,9 @@ export default async function Discovery({
 						<h2>
 							{params.saved === "duplicate"
 								? "Duplicate / already saved"
-								: "Saved"}{" "}
+								: params.saved === "updated"
+									? "Updated"
+									: "Saved"}{" "}
 							/{" "}
 							{rows[0].decision.startsWith("Verify")
 								? "Needs verification"
@@ -335,7 +355,7 @@ export default async function Discovery({
 								: rows[0].decision}{" "}
 							/{" "}
 							{rows[0].score == null
-								? "No verified compatibility score"
+								? "Not enough evidence"
 								: `Score ${rows[0].score}`}
 						</p>
 						<a href="/profile">Review facts and run scoring</a> /{" "}
@@ -346,6 +366,25 @@ export default async function Discovery({
 			<p>
 				{counts.active} eligible · {counts.review} need review · {counts.total}{" "}
 				found overall
+			</p>
+			<form
+				method="post"
+				action="/discovery/action"
+				className="flex items-center gap-3 flex-wrap"
+			>
+				<input type="hidden" name="operation" value="rank_jobs" />
+				<button type="submit">Refresh local matches</button>
+				<a href="/discovery#capture">Add job</a>
+			</form>
+			{params.ranked && (
+				<p role="status">
+					{params.ranked} scored / {params.pending} without enough evidence /{" "}
+					{params.failed} failed
+				</p>
+			)}
+			<p>
+				Scores compare requirements with approved evidence. They do not predict
+				hiring probability or confirm eligibility.
 			</p>
 			<form className="toolbar" action="/#jobs">
 				<label>
@@ -361,7 +400,7 @@ export default async function Discovery({
 				</label>
 				<label>
 					Sort jobs
-					<select name="sort" defaultValue={keep.get("sort") || "new"}>
+					<select name="sort" defaultValue={keep.get("sort") || "match"}>
 						<option value="new">Newest added</option>
 						<option value="match">Highest match</option>
 					</select>
@@ -372,7 +411,7 @@ export default async function Discovery({
 						<option value="">Suggested results</option>
 						{Object.keys(views).map((k) => (
 							<option key={k} value={k}>
-								{k === "All leads" ? "Eligible & review" : k}
+								{k === "All leads" ? "Imports, eligible & review" : k}
 							</option>
 						))}
 					</select>
@@ -448,7 +487,11 @@ export default async function Discovery({
 				<form>
 					<input type="hidden" name="view" value={view} />
 					<input type="hidden" name="country" value={country} />
-					<input type="hidden" name="sort" value={keep.get("sort") || "new"} />
+					<input
+						type="hidden"
+						name="sort"
+						value={keep.get("sort") || "match"}
+					/>
 					<div className="grid gap-3 sm:grid-cols-2">
 						{[...fields, "score", "since"].map((f) => (
 							<label key={f}>
@@ -595,10 +638,47 @@ export default async function Discovery({
 								<h2>{j.title}</h2>
 								<p>
 									{row.score == null
-										? "Match not scored"
+										? "Not enough evidence"
 										: `Verified match · ${row.score}/100`}
 								</p>
-								<a href={`/packet/${row.id}#history`}>Track application</a>
+								<div className="flex flex-wrap gap-4">
+									{safe(j.url) && (
+										<a href={j.url} target="_blank" rel="noreferrer">
+											Open original listing
+										</a>
+									)}
+									{row.editable && (
+										<a href={`/discovery?edit=${row.id}#capture`}>
+											Edit imported details
+										</a>
+									)}
+									<a href={`/packet/${row.id}#history`}>Track application</a>
+								</div>
+								<p>
+									{[j.arrangement, j.employment, j.salary, j.capture_source]
+										.filter(Boolean)
+										.join(" / ")}
+								</p>
+								<details>
+									<summary>Review match</summary>
+									<Explanation row={row} />
+								</details>
+								<details>
+									<summary>
+										{row.application === "untracked"
+											? "Save or update status"
+											: `${stages[row.application]?.[0]} / Update status`}
+									</summary>
+									<EventForm
+										id={row.id}
+										status={
+											row.application === "untracked"
+												? undefined
+												: row.application
+										}
+										fromTracker
+									/>
+								</details>
 								<div className="my-3 grid gap-2 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
 									<div>
 										<strong>Application availability</strong>
@@ -662,9 +742,6 @@ export default async function Discovery({
 										Application packet &amp; history →
 									</a>
 								)}
-								{row.decision === "Eligible" && !j.opportunity && (
-									<Explanation row={row} />
-								)}
 								<p>
 									{j.location || "Location unclear"}
 									{j.remote ? " · Remote" : ""}
@@ -677,7 +754,9 @@ export default async function Discovery({
 							row.earliest &&
 							row.earliest === row.latest
 								? date(row.earliest)
-								: "unconfirmed or approximate"}{" "}
+								: !row.earliest
+									? "unknown"
+									: "unconfirmed or approximate"}{" "}
 							· First seen {date(row.first_seen_at)}
 						</p>
 						{!hidden &&

@@ -104,12 +104,15 @@ def capture(fields: dict[str, str]) -> Listing:
         raise ValueError
     return Listing(
         arrangement=mode,
-        capture_source=urlsplit(url).hostname or "",
+        capture_source=plain(fields.get("source", ""))[:100]
+        or urlsplit(url).hostname
+        or "",
         external_id=hashlib.sha256(url.encode()).hexdigest(),
         url=url,
         title=fields["title"],
         company=fields["company"],
-        location=fields["location"],
+        location=fields.get("location", ""),
+        employment=fields.get("employment", "")[:120],
         description=fields["description"],
         posted=fields.get("posted") or None,
         remote=mode == "Remote"
@@ -153,36 +156,10 @@ def control(
     client: httpx.Client, fields: dict[str, str], profile: dict[str, Any]
 ) -> dict[str, Any]:
     action = fields["operation"]
-    if action == "capture":
-        from discover import observation
-        from keywords import compare
+    if action in ("capture", "edit"):
+        from personal_jobs import save
 
-        j = capture(fields)
-        path = "rest/v1/job_origins"
-        params = {
-            "source": "eq.manual",
-            "external_id": "eq." + j.external_id,
-            "select": "job_id",
-        }
-        existing = client.get(path, params=params).raise_for_status().json()
-        if not existing:
-            client.post(
-                "rest/v1/rpc/record_listings",
-                json={"provider": "manual", "items": [observation(j, profile)]},
-            ).raise_for_status()
-        origin = existing or client.get(path, params=params).raise_for_status().json()
-        job_id = origin[0]["job_id"]
-        row = (
-            client.get(
-                "rest/v1/discovery",
-                params={"id": "eq." + job_id, "select": "decision,sources"},
-            )
-            .raise_for_status()
-            .json()[0]
-        )
-        if profile and not existing:
-            compare(client, profile)
-        return {"job": job_id, "duplicate": bool(existing or len(row["sources"]) > 1)}
+        return save(client, fields, profile)
     elif action == "test_board":
         import os
         import socket
